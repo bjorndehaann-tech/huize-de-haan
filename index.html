@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Huize de Haan</title>
+<meta name="theme-color" content="#fdf4ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="De Haan">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap">
+<style>
+  /* Huize de Haan – warm & gezellig: room, perzik, saliegroen, boterbloem en een kamrood accent */
+  :root {
+    --bg: #fdf4ea; --card: #fffaf5; --ink: #3b2f2a; --muted: #8c7b70; --line: #f1e3d4;
+    --coral: #e07a5f; --coral-soft: #fde4da; --on-coral: #ffffff;
+    --sage: #5f9a80; --sage-soft: #e3f0e8;
+    --butter: #b9822a; --butter-soft: #fcefd6;
+    --comb: #d1495b; --hero1: #fde3c8; --hero2: #fbd3c4;
+    --radius: 26px; --shadow: 0 2px 0 rgba(150,100,70,.06), 0 10px 24px -10px rgba(150,100,70,.25);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #221a16; --card: #2e2420; --ink: #f6ebe2; --muted: #b5a397; --line: #3d302a;
+      --coral: #f09a80; --coral-soft: #4a2c24; --on-coral: #2a1712;
+      --sage: #93cbb1; --sage-soft: #26372f; --butter: #f2cc8f; --butter-soft: #3d3121;
+      --comb: #ef6f80; --hero1: #3f2c22; --hero2: #46281f; --shadow: 0 10px 24px -12px rgba(0,0,0,.6);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 500 16px/1.45 ui-rounded, "Nunito", -apple-system, "SF Pro Rounded", system-ui, sans-serif; }
+  body { min-height: 100vh; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  input, textarea, select { font: inherit; color: var(--ink); }
+  .hidden { display: none !important; }
+  svg.haan { display: block; }
+
+  /* Kop */
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg);
+    padding: calc(10px + env(safe-area-inset-top)) 18px 8px; display: flex; align-items: center; gap: 8px; }
+  header svg.haan { width: 38px; height: 38px; margin-left: -4px; }
+  header .brand { flex: 1; font-weight: 900; font-size: 20px; letter-spacing: -.2px; }
+  header .brand small { display: block; font-weight: 700; font-size: 12.5px; color: var(--muted); margin-top: -2px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--sage); color: #fff; font-weight: 900; font-size: 16px; flex: none; border: 3px solid var(--card); box-shadow: var(--shadow); }
+  .avatar.b { background: var(--coral); }
+  .avatar.sm { width: 30px; height: 30px; font-size: 12.5px; border-width: 2px; box-shadow: none; }
+  .demo-bar { margin: 0 18px 6px; padding: 8px 14px; border-radius: 99px; background: var(--butter-soft); color: var(--ink);
+    font-size: 13px; display: flex; gap: 8px; align-items: center; }
+  .demo-bar button { margin-left: auto; font-weight: 800; text-decoration: underline; font-size: 13px; }
+
+  main { padding: 4px 16px 100px; max-width: 640px; margin: 0 auto; }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; border-radius: 30px; padding: 20px 130px 20px 20px; min-height: 132px; margin: 6px 0 4px;
+    background: linear-gradient(135deg, var(--hero1), var(--hero2)); display: flex; flex-direction: column; justify-content: center; }
+  .hero h1 { margin: 0; font-size: 26px; line-height: 1.1; font-weight: 900; letter-spacing: -.4px; text-wrap: balance; }
+  .hero p { margin: 6px 0 0; color: var(--ink); opacity: .75; font-weight: 700; font-size: 15px; }
+  .hero svg.haan { position: absolute; right: 6px; bottom: -6px; width: 128px; height: 128px; transform-origin: 50% 90%; }
+  .hero.small { min-height: 96px; padding-right: 100px; }
+  .hero.small h1 { font-size: 22px; }
+  .hero.small svg.haan { width: 96px; height: 96px; }
+  .hero .sun { position: absolute; right: 70px; top: -30px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.35); }
+  @keyframes peck { 0%,100% { transform: rotate(0); } 40% { transform: rotate(-9deg) translateY(2px); } 55% { transform: rotate(-3deg); } }
+  .hero svg.haan.peck { animation: peck .7s ease-in-out 2; }
+  .section-title { font-size: 14px; color: var(--muted); margin: 22px 8px 10px; font-weight: 800; }
+
+  /* Kaarten */
+  .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 16px 16px 14px; margin-bottom: 12px; border: 1.5px solid var(--line); }
+  .card .top { display: flex; gap: 10px; align-items: flex-start; }
+  .card .title { font-weight: 800; font-size: 17.5px; flex: 1; word-break: break-word; }
+  .card .note { color: var(--muted); font-size: 14.5px; margin-top: 2px; white-space: pre-wrap; word-break: break-word; }
+  .meta { font-size: 13px; color: var(--muted); margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px;
+    font-size: 12.5px; font-weight: 800; background: var(--sage-soft); color: var(--sage); }
+  .pill.warm { background: var(--coral-soft); color: var(--coral); }
+  .pill.gold { background: var(--butter-soft); color: var(--butter); }
+  .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .btn { padding: 10px 16px; border-radius: 99px; font-weight: 800; font-size: 14.5px; min-height: 42px;
+    background: var(--sage-soft); color: var(--sage); display: inline-flex; gap: 6px; align-items: center; transition: transform .12s; }
+  .btn.primary { background: var(--coral); color: var(--on-coral); box-shadow: 0 6px 14px -6px var(--coral); }
+  .btn.warm { background: var(--coral-soft); color: var(--coral); }
+  .btn.gold { background: var(--butter-soft); color: var(--butter); }
+  .btn.ghost { background: transparent; color: var(--muted); padding-left: 8px; padding-right: 8px; box-shadow: none; }
+  .btn.block { width: 100%; justify-content: center; padding: 15px; font-size: 16.5px; }
+  .btn:active { transform: scale(.95); }
+  .kebab { color: var(--muted); padding: 0 6px; font-size: 22px; line-height: 1; font-weight: 900; }
+  .kudos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .kudo { background: var(--butter-soft); border-radius: 16px 16px 16px 4px; padding: 7px 12px; font-size: 14px; }
+  .kudo b { font-weight: 800; }
+
+  .empty { text-align: center; color: var(--muted); padding: 26px 20px; font-weight: 700; }
+  .empty svg.haan { width: 92px; height: 92px; margin: 0 auto 8px; }
+
+  /* Berichten */
+  .msg { display: flex; gap: 10px; padding: 14px 16px; }
+  .msg .body { flex: 1; min-width: 0; }
+  .msg .text { font-size: 16px; font-weight: 700; word-break: break-word; }
+  .msg .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .msg.unread { border-color: var(--coral); background: linear-gradient(var(--card), var(--card)) padding-box; }
+
+  /* Tabbalk */
+  nav.tabs { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 10; background: var(--card);
+    border: 1.5px solid var(--line); border-radius: 26px; display: flex; padding: 6px; box-shadow: 0 12px 30px -12px rgba(120,70,40,.35);
+    max-width: 520px; margin: 0 auto; }
+  nav.tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 20px;
+    font-size: 12px; font-weight: 800; color: var(--muted); padding: 7px 0 6px; position: relative; }
+  nav.tabs svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  nav.tabs button.on { color: var(--coral); background: var(--coral-soft); }
+  .badge { position: absolute; top: 2px; left: calc(50% + 7px); background: var(--comb); color: #fff;
+    font-size: 11px; font-weight: 900; min-width: 19px; height: 19px; border-radius: 10px; display: grid; place-items: center; padding: 0 5px; border: 2px solid var(--card); }
+  .fab { position: fixed; right: 20px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 11;
+    width: 62px; height: 62px; border-radius: 22px; background: var(--coral); color: var(--on-coral); font-size: 34px; font-weight: 700;
+    box-shadow: 0 10px 24px -8px var(--coral); display: grid; place-items: center; transition: transform .12s; }
+  .fab:active { transform: scale(.92); }
+
+  /* Pop-ups */
+  .scrim { position: fixed; inset: 0; background: rgba(59,47,42,.35); z-index: 20; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .scrim.on { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--card);
+    border-radius: 30px 30px 0 0; padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
+    max-height: 90vh; overflow-y: auto; transform: translateY(105%); transition: transform .28s cubic-bezier(.2,.9,.3,1.1);
+    max-width: 640px; margin: 0 auto; }
+  .sheet.on { transform: translateY(0); }
+  .sheet .grip { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 14px; }
+  .sheet-x { position: absolute; top: 14px; right: 16px; width: 34px; height: 34px; border-radius: 50%; background: var(--bg); color: var(--muted); font-size: 15px; font-weight: 900; }
+  .sheet h2 { padding-right: 36px; margin: 0 0 4px; font-size: 22px; font-weight: 900; }
+  .sheet p.lead { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+  label.f { display: block; font-size: 13.5px; font-weight: 800; color: var(--muted); margin: 14px 0 6px; }
+  .input { width: 100%; padding: 14px 16px; border-radius: 18px; border: 1.5px solid var(--line); background: var(--bg); font-size: 16px; font-weight: 600; }
+  .input:focus { outline: none; border-color: var(--coral); box-shadow: 0 0 0 4px var(--coral-soft); }
+  textarea.input { resize: vertical; min-height: 72px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 10px 14px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--bg); font-size: 14.5px; font-weight: 700; }
+  .chip.on { background: var(--coral); color: var(--on-coral); border-color: var(--coral); }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .check { display: flex; gap: 10px; align-items: center; margin-top: 16px; font-size: 15px; font-weight: 700; }
+  .check input { width: 22px; height: 22px; accent-color: var(--coral); }
+  .spacer { height: 18px; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .menu-item { display: flex; gap: 12px; align-items: center; width: 100%; padding: 15px 4px; border-bottom: 1.5px solid var(--line); font-size: 16px; font-weight: 700; text-align: left; }
+  .menu-item:last-child { border-bottom: 0; }
+  .menu-item.danger { color: var(--comb); }
+
+  /* Inloggen */
+  .login { max-width: 420px; margin: 0 auto; padding: calc(40px + env(safe-area-inset-top)) 24px 40px; text-align: center; }
+  .login svg.haan { width: 150px; height: 150px; margin: 0 auto; }
+  .login h1 { margin: 4px 0 4px; font-size: 32px; font-weight: 900; }
+  .login p { color: var(--muted); margin-top: 0; }
+  .login form { text-align: left; }
+  .err { color: var(--comb); font-size: 14px; margin-top: 10px; min-height: 1em; font-weight: 700; }
+
+  /* Melding bovenin + veren */
+  .toast { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translate(-50%, -160%);
+    z-index: 40; background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 99px; font-size: 15px; font-weight: 800;
+    max-width: calc(100% - 32px); transition: transform .3s cubic-bezier(.2,.9,.3,1.2); box-shadow: 0 10px 26px rgba(0,0,0,.25); }
+  .toast.on { transform: translate(-50%, 0); }
+  .feather { position: fixed; z-index: 30; pointer-events: none; font-size: 24px; animation: fly 1.3s ease-out forwards; }
+  @keyframes fly { 0% { transform: translate(0,0) rotate(0) scale(.6); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1.1); opacity: 0; } }
+  .loading { text-align: center; padding: 80px 20px; color: var(--muted); font-weight: 700; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="haan" viewBox="0 0 100 100"><ellipse cx="52" cy="95" rx="26" ry="3.5" fill="#3b2f2a" opacity=".12"/>
+  
+  <path d="M64 60 C66 34 80 22 90 26 C86 36 82 50 74 66 Z" fill="#81b29a"/>
+  <path d="M66 64 C74 42 90 38 96 44 C90 52 84 62 74 70 Z" fill="#e07a5f"/>
+  <path d="M66 70 C76 56 90 56 94 62 C88 68 80 74 70 76 Z" fill="#f2cc8f"/>
+  
+  <g stroke="#e9a93f" stroke-width="3.2" stroke-linecap="round" fill="none">
+    <path d="M45 80 V92 M45 92 l-5 2 M45 92 l4 2"/>
+    <path d="M57 80 V92 M57 92 l-5 2 M57 92 l4 2"/>
+  </g>
+  
+  <path d="M24 44 C22 30 32 22 40 24 C48 26 48 38 46 46 C56 44 74 48 74 64 C74 78 62 84 50 84 C36 84 26 76 26 64 C26 56 26 50 24 44 Z" fill="#f4b183"/>
+  
+  <path d="M42 62 C48 54 62 54 66 62 C62 72 50 76 42 70 Z" fill="#e8895f"/>
+  <path d="M47 66 C52 63 58 63 61 65" stroke="#fdf6ee" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
+  
+  <circle cx="30" cy="22" r="5" fill="#d1495b"/>
+  <circle cx="36.5" cy="19" r="5.6" fill="#d1495b"/>
+  <circle cx="42.5" cy="22.5" r="4.6" fill="#d1495b"/>
+  
+  <path d="M25 33 L15 36.5 L25 40 Z" fill="#f2b84b"/>
+  
+  <ellipse cx="25.5" cy="44" rx="3.6" ry="5.2" fill="#d1495b"/>
+  
+  <circle cx="32" cy="31.5" r="2.4" fill="#3b2f2a"/>
+  <circle cx="32.8" cy="30.7" r=".8" fill="#fff"/>
+  <circle cx="37.5" cy="38" r="3" fill="#e07a5f" opacity=".45"/></symbol></svg>
+
+<div id="loginView" class="login hidden">
+  <svg class="haan"><use href="#haan"/></svg>
+  <h1>Huize de Haan</h1>
+  <p>Samen de extra klusjes zien, oppakken en elkaar een compliment geven.</p>
+  <form id="loginForm">
+    <label class="f" for="loginEmail">E-mail</label>
+    <input class="input" id="loginEmail" type="email" autocomplete="username" required>
+    <label class="f" for="loginPw">Wachtwoord</label>
+    <input class="input" id="loginPw" type="password" autocomplete="current-password" required>
+    <div class="spacer"></div>
+    <button class="btn primary block" type="submit">Inloggen</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</div>
+
+<div id="appView" class="hidden">
+  <header>
+    <svg class="haan"><use href="#haan"/></svg>
+    <div class="brand">Huize de Haan<small>Thuisteam</small></div>
+    <button id="meBtn" class="avatar" aria-label="Instellingen">?</button>
+  </header>
+  <div id="demoBar" class="demo-bar hidden">
+    <span>🧪 Demo — je bent nu <b id="demoWho"></b></span>
+    <button id="demoSwitch">Wissel</button>
+  </div>
+  <main id="main"></main>
+  <button class="fab" id="fab" aria-label="Klusje toevoegen">+</button>
+  <nav class="tabs">
+    <button data-tab="todo" class="on"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.6 9.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 10Z"/><path d="M8 10l3-6M16 10l-3-6M9 14v3M15 14v3M12 14v3"/></svg>Klusjes<span class="badge hidden" id="todoBadge"></span></button>
+    <button data-tab="done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>Gedaan</button>
+    <button data-tab="feed"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/></svg>Berichten<span class="badge hidden" id="feedBadge"></span></button>
+  </nav>
+</div>
+
+<div id="loadingView" class="loading">Even laden…</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"><div class="grip"></div><button class="sheet-x" id="sheetX" aria-label="Sluiten">✕</button><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script type="module">
+// ===================================================================
+//  Hulpjes
+// ===================================================================
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const CFG = window.APP_CONFIG || {};
+const APP_URL = CFG.appUrl || location.href.split("#")[0];
+const DEMO = !CFG.firebase;
+const rtf = new Intl.RelativeTimeFormat("nl", { numeric: "auto" });
+function ago(ms) {
+  if (!ms) return "";
+  const s = Math.round((ms - Date.now()) / 1000), a = Math.abs(s);
+  if (a < 60) return "zojuist";
+  if (a < 3600) return rtf.format(Math.round(s / 60), "minute");
+  if (a < 86400) return rtf.format(Math.round(s / 3600), "hour");
+  if (a < 86400 * 7) return rtf.format(Math.round(s / 86400), "day");
+  return new Date(ms).toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
+}
+function clock(ms) {
+  const d = new Date(ms), today = new Date();
+  const tomorrow = new Date(); tomorrow.setDate(today.getDate() + 1);
+  const t = d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === today.toDateString()) return `vandaag ${t}`;
+  if (d.toDateString() === tomorrow.toDateString()) return `morgen ${t}`;
+  return d.toLocaleDateString("nl-NL", { weekday: "long" }) + " " + t;
+}
+let toastTimer;
+function toast(text) {
+  const t = $("#toast"); t.textContent = text; t.classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 2800);
+}
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const initial = (name) => (name || "?").trim().charAt(0).toUpperCase() || "?";
+const randomTopic = () => "thuisteam-" + Array.from(crypto.getRandomValues(new Uint8Array(9)), b => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join("");
+
+// ===================================================================
+//  Opslag: Firebase (echt) of Demo (alleen dit apparaat)
+// ===================================================================
+function makeDemoStore() {
+  const KEY = "thuisteam-demo-v1";
+  const load = () => { try { return JSON.parse(lsGet(KEY)); } catch { return null; } };
+  const now = Date.now();
+  let db = load() || {
+    me: "demo-a",
+    members: { "demo-a": { name: "Thomas", topic: "" }, "demo-b": { name: "Lisa", topic: "" } },
+    tasks: [
+      { id: "t1", title: "Glasbak wegbrengen", note: "Staat naast de achterdeur", forWho: "", createdBy: "demo-b", createdAt: now - 3600e3 * 5, status: "open", kudos: [] },
+      { id: "t2", title: "Lamp in de gang vervangen", note: "", forWho: "demo-a", createdBy: "demo-b", createdAt: now - 3600e3 * 26, status: "open", kudos: [] },
+      { id: "t3", title: "Kerstspullen van zolder halen", note: "", forWho: "", createdBy: "demo-a", createdAt: now - 3600e3 * 50, status: "done", doneBy: "demo-a", doneAt: now - 3600e3 * 20, kudos: [{ from: "demo-b", text: "Dankjewel, echt fijn 💛", at: now - 3600e3 * 19 }] }
+    ],
+    feed: [{ id: "f1", type: "kudos", from: "demo-b", to: "demo-a", text: "Dankjewel, echt fijn 💛", taskTitle: "Kerstspullen van zolder halen", at: now - 3600e3 * 19 }]
+  };
+  let listener = () => {};
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} listener(); };
+  const id = () => Math.random().toString(36).slice(2, 10);
+  return {
+    demo: true,
+    async start(onChange, onAuth) { listener = onChange; onAuth(true); onChange(); },
+    get uid() { return db.me; },
+    get members() { return db.members; },
+    get tasks() { return [...db.tasks].sort((a, b) => b.createdAt - a.createdAt); },
+    get feed() { return [...db.feed].sort((a, b) => b.at - a.at); },
+    async addTask(t) { db.tasks.push({ id: id(), kudos: [], status: "open", createdAt: Date.now(), createdBy: db.me, ...t }); save(); },
+    async updateTask(tid, patch) { const t = db.tasks.find(x => x.id === tid); if (t) Object.assign(t, patch); save(); },
+    async addKudo(tid, kudo) { const t = db.tasks.find(x => x.id === tid); if (t) (t.kudos ||= []).push(kudo); save(); },
+    async deleteTask(tid) { db.tasks = db.tasks.filter(x => x.id !== tid); save(); },
+    async addFeed(f) { db.feed.push({ id: id(), at: Date.now(), ...f }); save(); },
+    async saveMe(patch) { Object.assign(db.members[db.me], patch); save(); },
+    switchUser() { db.me = db.me === "demo-a" ? "demo-b" : "demo-a"; save(); },
+    async reset() { try { localStorage.removeItem(KEY); } catch {} location.reload(); },
+    async signOut() {}
+  };
+}
+
+async function makeFirebaseStore() {
+  const V = "10.12.2";
+  const [appMod, authMod, fs] = await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)
+  ]);
+  const app = appMod.initializeApp(CFG.firebase);
+  const auth = authMod.getAuth(app);
+  let store;
+  try { store = fs.initializeFirestore(app, { localCache: fs.persistentLocalCache() }); }
+  catch { store = fs.getFirestore(app); }
+  const state = { uid: null, members: {}, tasks: [], feed: [] };
+  let unsubs = [];
+  const stop = () => { unsubs.forEach(u => u()); unsubs = []; };
+
+  return {
+    demo: false,
+    async start(onChange, onAuth) {
+      authMod.onAuthStateChanged(auth, async (user) => {
+        stop();
+        if (!user) { state.uid = null; onAuth(false); return; }
+        state.uid = user.uid;
+        try { await fs.setDoc(fs.doc(store, "members", user.uid), { email: user.email }, { merge: true }); }
+        catch (e) { await authMod.signOut(auth).catch(() => {}); onAuth(false, "Dit account heeft geen toegang. Staat je e-mailadres in de beveiligingsregels?"); return; }
+        onAuth(true);
+        unsubs.push(fs.onSnapshot(fs.collection(store, "members"), snap => {
+          state.members = {}; snap.forEach(d => state.members[d.id] = d.data()); onChange();
+        }));
+        unsubs.push(fs.onSnapshot(fs.query(fs.collection(store, "tasks"), fs.orderBy("createdAt", "desc"), fs.limit(300)), snap => {
+          state.tasks = snap.docs.map(d => ({ id: d.id, ...d.data() })); onChange();
+        }));
+        unsubs.push(fs.onSnapshot(fs.query(fs.collection(store, "feed"), fs.orderBy("at", "desc"), fs.limit(100)), snap => {
+          state.feed = snap.docs.map(d => ({ id: d.id, ...d.data() })); onChange();
+        }));
+      });
+    },
+    get uid() { return state.uid; },
+    get members() { return state.members; },
+    get tasks() { return state.tasks; },
+    get feed() { return state.feed; },
+    async signIn(email, pw) { await authMod.signInWithEmailAndPassword(auth, email, pw); },
+    async signOut() { stop(); await authMod.signOut(auth); },
+    async addTask(t) { await fs.addDoc(fs.collection(store, "tasks"), { kudos: [], status: "open", createdAt: Date.now(), createdBy: state.uid, ...t }); },
+    async updateTask(id, patch) { await fs.updateDoc(fs.doc(store, "tasks", id), patch); },
+    async addKudo(id, kudo) { await fs.updateDoc(fs.doc(store, "tasks", id), { kudos: fs.arrayUnion(kudo) }); },
+    async deleteTask(id) { await fs.deleteDoc(fs.doc(store, "tasks", id)); },
+    async addFeed(f) { await fs.addDoc(fs.collection(store, "feed"), { at: Date.now(), ...f }); },
+    async saveMe(patch) { await fs.setDoc(fs.doc(store, "members", state.uid), patch, { merge: true }); }
+  };
+}
+
+// ===================================================================
+//  Meldingen via ntfy (gratis push-app voor iPhone/Android)
+// ===================================================================
+async function push(toUid, { title, message, tags = [], at = null, priority = 3 }) {
+  const m = S.members[toUid];
+  const who = m?.name || "de ander";
+  if (S.demo) {
+    toast(at ? `⏰ Herinnering ingepland voor ${clock(at)}` : `📲 Melding naar ${who}: ${title}`);
+    return true;
+  }
+  if (!m?.topic) {
+    if (toUid !== S.uid) toast(`${who} heeft nog geen meldingen ingesteld`);
+    else toast("Stel eerst je meldingen in (tik op je rondje rechtsboven)");
+    return false;
+  }
+  const body = { topic: m.topic, title, message, tags, priority, click: APP_URL };
+  if (at) body.delay = String(Math.floor(at / 1000));
+  try {
+    const r = await fetch("https://ntfy.sh/", { method: "POST", body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(r.status);
+    return true;
+  } catch (e) {
+    toast("Melding versturen lukte niet (geen internet?)");
+    return false;
+  }
+}
+
+// ===================================================================
+//  App-status en weergave
+// ===================================================================
+let S;               // de store
+let tab = "todo";
+const seenKey = () => "thuisteam-seen-" + S.uid;
+const me = () => S.members[S.uid] || {};
+const nameOf = (uid) => (uid === S.uid ? "jij" : (S.members[uid]?.name || "de ander"));
+const NameOf = (uid) => (uid === S.uid ? "Jij" : (S.members[uid]?.name || "De ander"));
+const partnerId = () => Object.keys(S.members).find(id => id !== S.uid && S.members[id]?.name) || Object.keys(S.members).find(id => id !== S.uid);
+const avatarClass = (uid) => { const ids = Object.keys(S.members).sort(); return ids.indexOf(uid) === 1 ? "avatar b" : "avatar"; };
+
+const COMPLIMENTS = ["Top gedaan! 🙌", "Trots als een haan op jou 🐓", "Dankjewel, echt fijn 💛", "Je bent een held 🦸", "Wat ziet het er goed uit ✨", "Samen zijn we een topteam 💪", "Daar word ik blij van 😊"];
+const NUDGES = ["Zin om dit vandaag op te pakken? 😊", "Als je tijd hebt, zou dit heel fijn zijn 🙏", "Zullen we dit samen even doen? 💪", "Kleine klus, groot verschil ✨", "Dit weekend misschien? 🗓️", "De haan kraait: tijd voor dit klusje? 🐓"];
+
+function render() {
+  if (!S || !S.uid) return;
+  const m = me();
+  $("#meBtn").textContent = initial(m.name);
+  $("#meBtn").className = avatarClass(S.uid);
+  if (S.demo) { $("#demoBar").classList.remove("hidden"); $("#demoWho").textContent = m.name || "?"; }
+
+  const open = S.tasks.filter(t => t.status !== "done");
+  const done = S.tasks.filter(t => t.status === "done");
+  const mineOpen = open.filter(t => !t.forWho || t.forWho === S.uid).length;
+  const tb = $("#todoBadge"); tb.textContent = open.length; tb.classList.toggle("hidden", !open.length);
+
+  const lastSeen = +lsGet(seenKey()) || 0;
+  const unread = S.feed.filter(f => f.to === S.uid && f.at > lastSeen).length;
+  const fb = $("#feedBadge"); fb.textContent = unread; fb.classList.toggle("hidden", !unread || tab === "feed");
+
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  $("#fab").classList.toggle("hidden", tab !== "todo");
+  const main = $("#main");
+
+  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  const peck = peckNext; peckNext = false;
+
+  if (tab === "todo") {
+    const sub = open.length
+      ? n(open.length, "klusje open", "klusjes open") + (mineOpen && mineOpen !== open.length ? ` · ${mineOpen} voor jou` : "")
+      : "Alles is gedaan. De haan is trots! 🐓";
+    if (!open.length) {
+      main.innerHTML = hero(greeting(), sub, false, peck) + `<div class="empty">Zie je iets liggen?<br>Tik op <b>+</b> om het op de lijst te zetten.</div>`;
+      return;
+    }
+    const claimed = open.filter(t => t.status === "claimed");
+    const free = open.filter(t => t.status !== "claimed");
+    main.innerHTML = hero(greeting(), sub, false, peck) +
+      (free.length ? `<div class="section-title">Nog op te pakken</div>` + free.map(taskCard).join("") : "") +
+      (claimed.length ? `<div class="section-title">Wordt opgepakt</div>` + claimed.map(taskCard).join("") : "");
+  }
+
+  if (tab === "done") {
+    const weekAgo = Date.now() - 7 * 86400e3;
+    const thisWeek = done.filter(t => (t.doneAt || 0) >= weekAgo);
+    const older = done.filter(t => (t.doneAt || 0) < weekAgo).slice(0, 40);
+    const h = hero(thisWeek.length ? "Goed bezig, team!" : "Gedaan", thisWeek.length ? n(thisWeek.length, "klusje", "klusjes") + " gedaan deze week" : "Nog niks afgevinkt deze week", true, peck);
+    if (!done.length) { main.innerHTML = h + `<div class="empty">Afgevinkte klusjes komen hier,<br>zodat je elkaar een compliment kunt geven.</div>`; return; }
+    const sort = (a, b) => (b.doneAt || 0) - (a.doneAt || 0);
+    main.innerHTML = h +
+      (thisWeek.length ? `<div class="section-title">Deze week</div>` + thisWeek.sort(sort).map(doneCard).join("") : "") +
+      (older.length ? `<div class="section-title">Eerder</div>` + older.sort(sort).map(doneCard).join("") : "");
+  }
+
+  if (tab === "feed") {
+    const items = S.feed.filter(f => f.to === S.uid || f.from === S.uid).slice(0, 80);
+    const h = hero("Complimentjes & duwtjes", unread ? n(unread, "nieuw berichtje", "nieuwe berichtjes") : "Lief zijn voor elkaar 💛", true, false);
+    if (!items.length) { main.innerHTML = h + `<div class="empty">Hier komen jullie complimentjes en duwtjes.</div>`; return; }
+    main.innerHTML = h + items.map(f => feedCard(f, lastSeen)).join("");
+    lsSet(seenKey(), String(Date.now()));
+  }
+}
+
+const HAAN = `<svg class="haan" aria-hidden="true"><use href="#haan"/></svg>`;
+let peckNext = false;
+function greeting() {
+  const h = new Date().getHours(), nm = me().name ? ", " + me().name : "";
+  return h < 6 ? `Goedenacht${nm}` : h < 12 ? `Kukeleku${nm}!` : h < 18 ? `Goedemiddag${nm}` : `Goedenavond${nm}`;
+}
+function hero(title, sub, small, peck) {
+  return `<div class="hero${small ? " small" : ""}"><div class="sun"></div><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ""}${peck ? HAAN.replace('class="haan"', 'class="haan peck"') : HAAN}</div>`;
+}
+function feathers(x, y) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const bits = ["🪶", "🪶", "✨", "🪶", "🌟", "🪶", "✨", "🪶"];
+  bits.forEach((b, i) => {
+    const el = document.createElement("span");
+    el.className = "feather"; el.textContent = b;
+    const a = (i / bits.length) * Math.PI * 2 - Math.PI / 2;
+    el.style.left = (x - 12) + "px"; el.style.top = (y - 12) + "px";
+    el.style.setProperty("--dx", Math.cos(a) * (70 + Math.random() * 40) + "px");
+    el.style.setProperty("--dy", Math.sin(a) * (60 + Math.random() * 40) - 40 + "px");
+    el.style.setProperty("--r", (Math.random() * 240 - 120) + "deg");
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1400);
+  });
+}
+
+function taskCard(t) {
+  const forPill = t.forWho
+    ? `<span class="pill ${t.forWho === S.uid ? "warm" : ""}">${t.forWho === S.uid ? "🙋 voor jou" : "voor " + esc(nameOf(t.forWho))}</span>`
+    : `<span class="pill">👫 iedereen</span>`;
+  const claimedPill = t.status === "claimed"
+    ? `<span class="pill gold">💪 ${t.claimedBy === S.uid ? "Jij pakt" : esc(NameOf(t.claimedBy)) + " pakt"} dit op${t.remindAt && t.claimedBy === S.uid ? " · ⏰ " + esc(clock(t.remindAt)) : ""}</span>` : "";
+  const canNudge = partnerId() && t.forWho !== S.uid && !(t.status === "claimed" && t.claimedBy === S.uid);
+  let actions = "";
+  if (t.status === "claimed" && t.claimedBy === S.uid) {
+    actions = `<button class="btn primary" data-act="done" data-id="${t.id}">✅ Klaar</button>
+               <button class="btn" data-act="remind" data-id="${t.id}">⏰ Herinner me</button>
+               <button class="btn ghost" data-act="unclaim" data-id="${t.id}">Toch niet</button>`;
+  } else if (t.status === "claimed") {
+    actions = `<button class="btn primary" data-act="done" data-id="${t.id}">✅ Klaar</button>
+               ${canNudge ? `<button class="btn warm" data-act="nudge" data-id="${t.id}">💛 Duwtje</button>` : ""}`;
+  } else {
+    actions = `<button class="btn primary" data-act="claim" data-id="${t.id}">💪 Ik pak 'm</button>
+               <button class="btn" data-act="done" data-id="${t.id}">✅ Al gedaan</button>
+               ${canNudge ? `<button class="btn warm" data-act="nudge" data-id="${t.id}">💛 Duwtje</button>` : ""}`;
+  }
+  return `<div class="card">
+    <div class="top"><div class="title">${esc(t.title)}</div><button class="kebab" data-act="more" data-id="${t.id}" aria-label="Meer">⋯</button></div>
+    ${t.note ? `<div class="note">${esc(t.note)}</div>` : ""}
+    <div class="meta">${forPill}${claimedPill}<span>gezien door ${esc(nameOf(t.createdBy))} · ${esc(ago(t.createdAt))}</span></div>
+    <div class="actions">${actions}</div>
+  </div>`;
+}
+
+function doneCard(t) {
+  const kudos = (t.kudos || []).map(k => `<div class="kudo"><b>${esc(NameOf(k.from))}:</b> ${esc(k.text)}</div>`).join("");
+  const canKudo = t.doneBy !== S.uid;
+  return `<div class="card">
+    <div class="top"><div class="${avatarClass(t.doneBy)} sm">${esc(initial(S.members[t.doneBy]?.name))}</div>
+      <div class="title">${esc(t.title)}</div><button class="kebab" data-act="more" data-id="${t.id}" aria-label="Meer">⋯</button></div>
+    <div class="meta"><span>✅ ${esc(NameOf(t.doneBy))} · ${esc(ago(t.doneAt))}</span></div>
+    ${kudos ? `<div class="kudos">${kudos}</div>` : ""}
+    ${canKudo ? `<div class="actions"><button class="btn gold" data-act="kudo" data-id="${t.id}">🌟 Compliment geven</button></div>` : ""}
+  </div>`;
+}
+
+function feedCard(f, lastSeen) {
+  const incoming = f.to === S.uid;
+  const label = { kudos: "🌟 Compliment", nudge: "💛 Duwtje", thanks: "🙏 Bedankje" }[f.type] || "💬";
+  const who = incoming ? `${label} van ${esc(NameOf(f.from))}` : `${label} aan ${esc(nameOf(f.to))}`;
+  return `<div class="card msg ${incoming && f.at > lastSeen ? "unread" : ""}">
+    <div class="${avatarClass(f.from)} sm">${esc(initial(S.members[f.from]?.name))}</div>
+    <div class="body"><div class="sub">${who} · ${esc(ago(f.at))}</div>
+      <div class="text">${esc(f.text)}</div>
+      ${f.taskTitle ? `<div class="sub">→ ${esc(f.taskTitle)}</div>` : ""}
+    </div></div>`;
+}
+
+// ===================================================================
+//  Sheets (pop-ups van onderen)
+// ===================================================================
+function openSheet(html, onMount) {
+  $("#sheetBody").innerHTML = html;
+  $("#scrim").classList.add("on"); $("#sheet").classList.add("on");
+  onMount?.($("#sheetBody"));
+}
+function closeSheet() { $("#scrim").classList.remove("on"); $("#sheet").classList.remove("on"); }
+$("#scrim").addEventListener("click", closeSheet);
+$("#sheetX").addEventListener("click", closeSheet);
+
+function chipPicker(container, onPick) {
+  container.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+    container.querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
+    c.classList.add("on"); onPick(c.dataset.v);
+  }));
+}
+
+function addTaskSheet() {
+  const pid = partnerId();
+  const pname = pid ? (S.members[pid]?.name || "de ander") : null;
+  openSheet(`
+    <h2>Wat zie je liggen?</h2>
+    <p class="lead">Zet het op de lijst — dan hoef je het niet te vragen.</p>
+    <input class="input" id="tTitle" placeholder="Bijv. glasbak wegbrengen" maxlength="80" autocomplete="off">
+    <label class="f">Toelichting (mag leeg)</label>
+    <textarea class="input" id="tNote" placeholder="Waar, hoe, wanneer…" maxlength="300"></textarea>
+    <label class="f">Voor wie?</label>
+    <div class="chips" id="tFor">
+      <button class="chip on" data-v="">👫 Wie tijd heeft</button>
+      ${pid ? `<button class="chip" data-v="${pid}">${esc(pname)}</button>` : ""}
+      <button class="chip" data-v="${S.uid}">Mezelf</button>
+    </div>
+    ${pid ? `<label class="check"><input type="checkbox" id="tNotify" checked> Stuur ${esc(pname)} een melding</label>` : ""}
+    <div class="spacer"></div>
+    <button class="btn primary block" id="tSave">Op de lijst zetten</button>
+  `, (el) => {
+    let forWho = "";
+    chipPicker($("#tFor", el), v => {
+      forWho = v;
+      const n = $("#tNotify", el); if (n) n.checked = v !== S.uid;
+    });
+    setTimeout(() => $("#tTitle", el).focus(), 250);
+    $("#tSave", el).addEventListener("click", async () => {
+      const title = $("#tTitle", el).value.trim();
+      if (!title) { $("#tTitle", el).focus(); return; }
+      const note = $("#tNote", el).value.trim();
+      const notify = $("#tNotify", el)?.checked;
+      closeSheet();
+      await S.addTask({ title, note, forWho });
+      if (notify && pid) {
+        await push(pid, {
+          title: forWho === pid ? `🙋 Klusje voor jou: ${title}` : `🧺 Nieuw klusje: ${title}`,
+          message: (note ? note + "\n" : "") + `Gezien door ${me().name || "je partner"}. Tik om te bekijken.`,
+          tags: ["house"]
+        });
+      }
+      toast("Op de lijst gezet 🐓");
+    });
+  });
+}
+
+function nudgeSheet(t) {
+  const pid = (t.status === "claimed" && t.claimedBy !== S.uid) ? t.claimedBy : (t.forWho && t.forWho !== S.uid ? t.forWho : partnerId());
+  const pname = S.members[pid]?.name || "de ander";
+  openSheet(`
+    <h2>💛 Duwtje naar ${esc(pname)}</h2>
+    <p class="lead">Voor: <b>${esc(t.title)}</b></p>
+    <div class="chips" id="nPick">${NUDGES.map((n, i) => `<button class="chip ${i === 0 ? "on" : ""}" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+    <label class="f">Of schrijf zelf iets</label>
+    <input class="input" id="nText" placeholder="Eigen berichtje…" maxlength="140">
+    <div class="spacer"></div>
+    <button class="btn primary block" id="nSend">Verstuur duwtje</button>
+  `, (el) => {
+    let text = NUDGES[0];
+    chipPicker($("#nPick", el), v => text = v);
+    $("#nSend", el).addEventListener("click", async () => {
+      const custom = $("#nText", el).value.trim();
+      const msg = custom || text;
+      closeSheet();
+      await S.addFeed({ type: "nudge", from: S.uid, to: pid, text: msg, taskId: t.id, taskTitle: t.title });
+      await push(pid, { title: `💛 Duwtje van ${me().name || "je partner"}`, message: `${msg}\n→ ${t.title}`, tags: ["yellow_heart"] });
+      toast("Duwtje verstuurd 💛");
+    });
+  });
+}
+
+function kudoSheet(t) {
+  const to = t.doneBy;
+  const toName = S.members[to]?.name || "de ander";
+  openSheet(`
+    <h2>🌟 Compliment voor ${esc(toName)}</h2>
+    <p class="lead">Voor: <b>${esc(t.title)}</b></p>
+    <div class="chips" id="kPick">${COMPLIMENTS.map((n, i) => `<button class="chip ${i === 0 ? "on" : ""}" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+    <label class="f">Of schrijf zelf iets</label>
+    <input class="input" id="kText" placeholder="Eigen complimentje…" maxlength="140">
+    <div class="spacer"></div>
+    <button class="btn primary block" id="kSend">Verstuur compliment</button>
+  `, (el) => {
+    let text = COMPLIMENTS[0];
+    chipPicker($("#kPick", el), v => text = v);
+    $("#kSend", el).addEventListener("click", async () => {
+      const msg = $("#kText", el).value.trim() || text;
+      closeSheet();
+      const at = Date.now();
+      await S.addKudo(t.id, { from: S.uid, text: msg, at });
+      await S.addFeed({ type: "kudos", from: S.uid, to, text: msg, taskId: t.id, taskTitle: t.title });
+      await push(to, { title: `🌟 Compliment van ${me().name || "je partner"}`, message: `${msg}\n→ ${t.title}`, tags: ["star2"] });
+      toast("Compliment verstuurd 🌟");
+    });
+  });
+}
+
+function remindSheet(t, afterClaim = false) {
+  const now = new Date();
+  const at = (dayOffset, h, m = 0) => { const d = new Date(); d.setDate(d.getDate() + dayOffset); d.setHours(h, m, 0, 0); return d.getTime(); };
+  let tonight = at(0, 19); if (tonight < Date.now() + 10 * 60e3) tonight = at(1, 19);
+  const opts = [
+    { label: "Over 1 uur", t: Date.now() + 3600e3 },
+    { label: tonight > at(0, 23, 59) ? "Morgenavond 19:00" : "Vanavond 19:00", t: tonight },
+    { label: "Morgenochtend 09:00", t: at(1, 9) },
+    { label: "Overmorgen 10:00", t: at(2, 10) }
+  ];
+  const pad = n => String(n).padStart(2, "0");
+  const local = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  openSheet(`
+    <h2>⏰ ${afterClaim ? "Top! Wanneer pak je 'm op?" : "Wanneer herinneren?"}</h2>
+    <p class="lead">Je krijgt dan een melding voor <b>${esc(t.title)}</b>.</p>
+    <div class="chips" id="rPick">${opts.map(o => `<button class="chip" data-v="${o.t}">${o.label}</button>`).join("")}</div>
+    <label class="f">Of kies een moment (max. 3 dagen vooruit)</label>
+    <input class="input" type="datetime-local" id="rCustom" min="${local(now)}" max="${local(new Date(Date.now() + 3 * 86400e3 - 60e3))}">
+    <div class="spacer"></div>
+    <button class="btn primary block" id="rSave">Herinner me</button>
+    ${afterClaim ? `<button class="btn ghost block" id="rSkip">Geen herinnering nodig</button>` : ""}
+  `, (el) => {
+    let picked = null;
+    chipPicker($("#rPick", el), v => { picked = +v; $("#rCustom", el).value = ""; });
+    $("#rCustom", el).addEventListener("input", () => { el.querySelectorAll(".chip").forEach(c => c.classList.remove("on")); });
+    $("#rSkip", el)?.addEventListener("click", closeSheet);
+    $("#rSave", el).addEventListener("click", async () => {
+      const cv = $("#rCustom", el).value;
+      const when = cv ? new Date(cv).getTime() : picked;
+      if (!when) { toast("Kies eerst een moment"); return; }
+      if (when < Date.now() + 60e3) { toast("Kies een moment in de toekomst"); return; }
+      if (when > Date.now() + 3 * 86400e3) { toast("Maximaal 3 dagen vooruit"); return; }
+      closeSheet();
+      const ok = await push(S.uid, { title: `⏰ Herinnering: ${t.title}`, message: "Je zou dit klusje oppakken 💪 Tik om af te vinken.", tags: ["alarm_clock"], at: when, priority: 4 });
+      if (ok) { await S.updateTask(t.id, { remindAt: when }); if (!S.demo) toast(`⏰ Herinnering staat op ${clock(when)}`); }
+    });
+  });
+}
+
+function moreSheet(t) {
+  openSheet(`
+    <h2>${esc(t.title)}</h2>
+    <p class="lead">Gezien door ${esc(nameOf(t.createdBy))} · ${esc(ago(t.createdAt))}</p>
+    <button class="menu-item" id="mEdit">✏️ Aanpassen</button>
+    ${t.status === "done" ? `<button class="menu-item" id="mReopen">↩️ Terug naar open</button>` : ""}
+    <button class="menu-item danger" id="mDel">🗑️ Verwijderen</button>
+  `, (el) => {
+    $("#mDel", el).addEventListener("click", async () => {
+      if (!$("#mDel", el).dataset.sure) { $("#mDel", el).dataset.sure = 1; $("#mDel", el).textContent = "🗑️ Tik nog een keer om te verwijderen"; return; }
+      closeSheet(); await S.deleteTask(t.id); toast("Verwijderd");
+    });
+    $("#mReopen", el)?.addEventListener("click", async () => { closeSheet(); await S.updateTask(t.id, { status: "open", doneBy: null, doneAt: null, claimedBy: null }); });
+    $("#mEdit", el).addEventListener("click", () => openSheet(`
+      <h2>Klusje aanpassen</h2>
+      <input class="input" id="eTitle" maxlength="80" value="${esc(t.title)}">
+      <label class="f">Toelichting</label>
+      <textarea class="input" id="eNote" maxlength="300">${esc(t.note || "")}</textarea>
+      <div class="spacer"></div>
+      <button class="btn primary block" id="eSave">Opslaan</button>
+    `, (e2) => {
+      $("#eSave", e2).addEventListener("click", async () => {
+        const title = $("#eTitle", e2).value.trim(); if (!title) return;
+        closeSheet(); await S.updateTask(t.id, { title, note: $("#eNote", e2).value.trim() });
+      });
+    }));
+  });
+}
+
+function settingsSheet(welcome = false) {
+  const m = me();
+  const topic = m.topic || randomTopic();
+  openSheet(`
+    <h2>${welcome ? "Welkom bij Thuisteam 👋" : "Instellingen"}</h2>
+    <p class="lead">${welcome ? "Nog twee dingen en je bent klaar." : "Je naam en je meldingen."}</p>
+    <label class="f">Hoe heet je?</label>
+    <input class="input" id="sName" maxlength="20" value="${esc(m.name || "")}" placeholder="Je voornaam">
+    <label class="f">Meldingen — jouw ntfy-onderwerp</label>
+    <div class="row"><input class="input" id="sTopic" value="${esc(topic)}" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button class="btn" id="sCopy" title="Kopieer">📋</button></div>
+    <div class="hint">Installeer de gratis app <b>ntfy</b> op je iPhone, tik op <b>+</b> en abonneer je op precies deze naam. Houd hem geheim: wie de naam kent, kan je meldingen sturen.</div>
+    <div class="spacer"></div>
+    <button class="btn primary block" id="sSave">Opslaan</button>
+    <div class="spacer"></div>
+    ${welcome ? "" : `
+      <button class="menu-item" id="sTest">🔔 Stuur mezelf een testmelding</button>
+      ${S.demo ? `<button class="menu-item" id="sReset">🧹 Demo opnieuw beginnen</button>` : `<button class="menu-item danger" id="sOut">↪️ Uitloggen</button>`}
+    `}
+  `, (el) => {
+    $("#sCopy", el).addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText($("#sTopic", el).value.trim()); toast("Gekopieerd 📋"); } catch { $("#sTopic", el).select(); }
+    });
+    $("#sSave", el).addEventListener("click", async () => {
+      const name = $("#sName", el).value.trim();
+      const tp = $("#sTopic", el).value.trim().replace(/[^A-Za-z0-9_-]/g, "");
+      if (!name) { $("#sName", el).focus(); return; }
+      if (tp.length < 12) { toast("Kies een langere onderwerpnaam (min. 12 tekens)"); return; }
+      closeSheet(); await S.saveMe({ name, topic: tp }); toast("Opgeslagen ✔️");
+    });
+    $("#sTest", el)?.addEventListener("click", async () => {
+      const ok = await push(S.uid, { title: "🔔 Testmelding van Thuisteam", message: "Werkt! Zo krijg je straks klusjes, duwtjes en complimenten binnen.", tags: ["bell"] });
+      if (ok && !S.demo) toast("Testmelding verstuurd — komt hij binnen?");
+    });
+    $("#sReset", el)?.addEventListener("click", () => S.reset());
+    $("#sOut", el)?.addEventListener("click", async () => { closeSheet(); await S.signOut(); });
+  });
+}
+
+// ===================================================================
+//  Acties op kaarten
+// ===================================================================
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const t = S.tasks.find(x => x.id === b.dataset.id); if (!t) return;
+  const act = b.dataset.act;
+  const pid = partnerId();
+  const myName = me().name || "je partner";
+  if (act === "claim") {
+    await S.updateTask(t.id, { status: "claimed", claimedBy: S.uid, claimedAt: Date.now() });
+    if (pid && t.createdBy !== S.uid) await push(pid, { title: `💪 ${myName} pakt het op`, message: t.title, tags: ["muscle"], priority: 2 });
+    remindSheet(t, true);
+  }
+  if (act === "unclaim") await S.updateTask(t.id, { status: "open", claimedBy: null, remindAt: null });
+  if (act === "done") {
+    const r = b.getBoundingClientRect(); feathers(r.left + r.width / 2, r.top + r.height / 2);
+    await S.updateTask(t.id, { status: "done", doneBy: S.uid, doneAt: Date.now() });
+    if (pid) await push(pid, { title: `✅ ${myName} heeft het gedaan`, message: `${t.title}\nTik om een complimentje te geven 🌟`, tags: ["white_check_mark"] });
+    peckNext = true; render();
+    toast("Kukeleku! Lekker bezig 🐓");
+  }
+  if (act === "nudge") nudgeSheet(t);
+  if (act === "remind") remindSheet(t);
+  if (act === "kudo") kudoSheet(t);
+  if (act === "more") moreSheet(t);
+});
+
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; render(); window.scrollTo(0, 0); }));
+$("#fab").addEventListener("click", addTaskSheet);
+$("#meBtn").addEventListener("click", () => settingsSheet(false));
+$("#demoSwitch").addEventListener("click", () => { S.switchUser(); toast(`Je bent nu ${me().name}`); });
+
+// ===================================================================
+//  Opstarten
+// ===================================================================
+function show(view) {
+  ["loginView", "appView", "loadingView"].forEach(v => $("#" + v).classList.toggle("hidden", v !== view));
+}
+
+(async () => {
+  try { S = DEMO ? makeDemoStore() : await makeFirebaseStore(); }
+  catch (e) { $("#loadingView").textContent = "Kon de app niet laden. Controleer je internet en config.js."; return; }
+
+  let welcomed = false;
+  await S.start(
+    () => {
+      render();
+      if (!welcomed && S.uid && Object.keys(S.members).length && !me().name) { welcomed = true; settingsSheet(true); }
+    },
+    (ok, err) => {
+      if (ok) { show("appView"); render(); }
+      else { show("loginView"); if (err) $("#loginErr").textContent = err; }
+    }
+  );
+
+  $("#loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); $("#loginErr").textContent = "";
+    try { await S.signIn($("#loginEmail").value.trim(), $("#loginPw").value); }
+    catch (err) {
+      $("#loginErr").textContent = /invalid|wrong|not-found|credential/i.test(err.code || "")
+        ? "E-mail of wachtwoord klopt niet." : "Inloggen lukte niet (" + (err.code || err.message) + ").";
+    }
+  });
+
+  // Ververs 'x minuten geleden' en de lijst als je terugkomt in de app
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+  setInterval(render, 60e3);
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>

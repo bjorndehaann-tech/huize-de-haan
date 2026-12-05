@@ -1,0 +1,29 @@
+{
+  "name": "Huize de Haan",
+  "short_name": "De Haan",
+  "description": "Samen de extra klusjes zien, oppakken en elkaar complimenten geven.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdf4ea",
+  "theme_color": "#fdf4ea",
+  "lang": "nl",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
