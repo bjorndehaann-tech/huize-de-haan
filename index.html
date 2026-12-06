@@ -111,8 +111,8 @@
   nav.tabs { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 10; background: var(--card);
     border: 1.5px solid var(--line); border-radius: 26px; display: flex; padding: 6px; box-shadow: 0 12px 30px -12px rgba(120,70,40,.35);
     max-width: 520px; margin: 0 auto; }
-  nav.tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 20px;
-    font-size: 12px; font-weight: 800; color: var(--muted); padding: 7px 0 6px; position: relative; }
+  nav.tabs button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 20px;
+    font-size: 11px; font-weight: 800; color: var(--muted); padding: 7px 0 6px; position: relative; }
   nav.tabs svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   nav.tabs button.on { color: var(--coral); background: var(--coral-soft); }
   .badge { position: absolute; top: 2px; left: calc(50% + 7px); background: var(--comb); color: #fff;
@@ -166,6 +166,27 @@
   .feather { position: fixed; z-index: 30; pointer-events: none; font-size: 24px; animation: fly 1.3s ease-out forwards; }
   @keyframes fly { 0% { transform: translate(0,0) rotate(0) scale(.6); opacity: 1; }
     100% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1.1); opacity: 0; } }
+  /* Boodschappen */
+  .gbar { max-width: 640px; margin: 2px auto 0; padding: 0 16px; }
+  .gbar .gbox { display: flex; gap: 8px; background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; padding: 6px; box-shadow: var(--shadow); }
+  .gbar .gbox:focus-within { border-color: var(--coral); box-shadow: 0 0 0 4px var(--coral-soft); }
+  .gbar input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 10px 10px; font-size: 16px; font-weight: 700; outline: none; }
+  .gbar .btn { flex: none; }
+  .gbar .hint { margin: 8px 8px 0; }
+  .glist { padding: 4px 6px; }
+  .gitem { display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-bottom: 1.5px dashed var(--line); transition: opacity .3s, transform .3s; }
+  .gitem:last-child { border-bottom: 0; }
+  .gcheck { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 2.5px solid var(--sage); display: grid; place-items: center; color: transparent; font-weight: 900; font-size: 16px; }
+  .gcheck:active { background: var(--sage-soft); }
+  .gtext { flex: 1; min-width: 0; font-size: 17px; font-weight: 800; word-break: break-word; }
+  .gtext small { display: block; font-size: 12.5px; color: var(--muted); font-weight: 700; }
+  .gitem.gone { opacity: 0; transform: translateX(30px); }
+  .gitem.gone .gcheck { background: var(--sage); color: #fff; }
+  .gitem.gone .gtext { text-decoration: line-through; }
+  .gtools { display: flex; justify-content: space-between; align-items: center; margin: 18px 8px 10px; gap: 10px; }
+  .gtools .section-title { margin: 0; }
+  .gtools .btn { white-space: nowrap; padding-right: 4px; }
+  .toast button { margin-left: 12px; font-weight: 900; text-decoration: underline; color: var(--coral); }
   .loading { text-align: center; padding: 80px 20px; color: var(--muted); font-weight: 700; }
 </style>
 </head>
@@ -223,10 +244,18 @@
     <span>🧪 Demo — je bent nu <b id="demoWho"></b></span>
     <button id="demoSwitch">Wissel</button>
   </div>
+  <div id="groceryBar" class="gbar hidden">
+    <form class="gbox" id="gForm" autocomplete="off">
+      <input id="gInput" placeholder="Wat moet er op het briefje?" maxlength="60" enterkeyhint="done" aria-label="Boodschap toevoegen">
+      <button class="btn primary" type="submit">Erop</button>
+    </form>
+    <div class="hint">Tip: meerdere tegelijk met komma's, bijv. <b>melk, eieren, brood</b></div>
+  </div>
   <main id="main"></main>
   <button class="fab" id="fab" aria-label="Klusje toevoegen">+</button>
   <nav class="tabs">
     <button data-tab="todo" class="on"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.6 9.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 10Z"/><path d="M8 10l3-6M16 10l-3-6M9 14v3M15 14v3M12 14v3"/></svg>Klusjes<span class="badge hidden" id="todoBadge"></span></button>
+    <button data-tab="shop"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Boodschappen<span class="badge hidden" id="shopBadge"></span></button>
     <button data-tab="done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>Gedaan</button>
     <button data-tab="feed"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/></svg>Berichten<span class="badge hidden" id="feedBadge"></span></button>
   </nav>
@@ -267,9 +296,15 @@ function clock(ms) {
   return d.toLocaleDateString("nl-NL", { weekday: "long" }) + " " + t;
 }
 let toastTimer;
-function toast(text) {
-  const t = $("#toast"); t.textContent = text; t.classList.add("on");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 2800);
+function toast(text, action) {
+  const t = $("#toast"); t.textContent = text;
+  if (action) {
+    const b = document.createElement("button"); b.textContent = action.label;
+    b.addEventListener("click", () => { t.classList.remove("on"); action.fn(); });
+    t.appendChild(b);
+  }
+  t.classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), action ? 5000 : 2800);
 }
 const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -291,6 +326,10 @@ function makeDemoStore() {
       { id: "t2", title: "Lamp in de gang vervangen", note: "", forWho: "demo-a", createdBy: "demo-b", createdAt: now - 3600e3 * 26, status: "open", kudos: [] },
       { id: "t3", title: "Kerstspullen van zolder halen", note: "", forWho: "", createdBy: "demo-a", createdAt: now - 3600e3 * 50, status: "done", doneBy: "demo-a", doneAt: now - 3600e3 * 20, kudos: [{ from: "demo-b", text: "Dankjewel, echt fijn 💛", at: now - 3600e3 * 19 }] }
     ],
+    groceries: [
+      { id: "g1", text: "Pindakaas", by: "demo-b", createdAt: now - 3600e3 * 3 },
+      { id: "g2", text: "Vuilniszakken", by: "demo-a", createdAt: now - 60e3 * 25 }
+    ],
     feed: [{ id: "f1", type: "kudos", from: "demo-b", to: "demo-a", text: "Dankjewel, echt fijn 💛", taskTitle: "Kerstspullen van zolder halen", at: now - 3600e3 * 19 }]
   };
   let listener = () => {};
@@ -303,6 +342,10 @@ function makeDemoStore() {
     get members() { return db.members; },
     get tasks() { return [...db.tasks].sort((a, b) => b.createdAt - a.createdAt); },
     get feed() { return [...db.feed].sort((a, b) => b.at - a.at); },
+    get groceries() { return [...(db.groceries ||= [])].sort((a, b) => a.createdAt - b.createdAt); },
+    async addGrocery(text) { (db.groceries ||= []).push({ id: id(), text, by: db.me, createdAt: Date.now() }); save(); },
+    async deleteGrocery(gid) { db.groceries = db.groceries.filter(x => x.id !== gid); save(); },
+    async restoreGrocery(g) { db.groceries.push(g); save(); },
     async addTask(t) { db.tasks.push({ id: id(), kudos: [], status: "open", createdAt: Date.now(), createdBy: db.me, ...t }); save(); },
     async updateTask(tid, patch) { const t = db.tasks.find(x => x.id === tid); if (t) Object.assign(t, patch); save(); },
     async addKudo(tid, kudo) { const t = db.tasks.find(x => x.id === tid); if (t) (t.kudos ||= []).push(kudo); save(); },
@@ -327,7 +370,7 @@ async function makeFirebaseStore() {
   let store;
   try { store = fs.initializeFirestore(app, { localCache: fs.persistentLocalCache() }); }
   catch { store = fs.getFirestore(app); }
-  const state = { uid: null, members: {}, tasks: [], feed: [] };
+  const state = { uid: null, members: {}, tasks: [], feed: [], groceries: [] };
   let unsubs = [];
   const stop = () => { unsubs.forEach(u => u()); unsubs = []; };
 
@@ -350,12 +393,19 @@ async function makeFirebaseStore() {
         unsubs.push(fs.onSnapshot(fs.query(fs.collection(store, "feed"), fs.orderBy("at", "desc"), fs.limit(100)), snap => {
           state.feed = snap.docs.map(d => ({ id: d.id, ...d.data() })); onChange();
         }));
+        unsubs.push(fs.onSnapshot(fs.query(fs.collection(store, "groceries"), fs.orderBy("createdAt", "asc"), fs.limit(200)), snap => {
+          state.groceries = snap.docs.map(d => ({ id: d.id, ...d.data() })); onChange();
+        }));
       });
     },
     get uid() { return state.uid; },
     get members() { return state.members; },
     get tasks() { return state.tasks; },
     get feed() { return state.feed; },
+    get groceries() { return state.groceries; },
+    async addGrocery(text) { await fs.addDoc(fs.collection(store, "groceries"), { text, by: state.uid, createdAt: Date.now() }); },
+    async deleteGrocery(id) { await fs.deleteDoc(fs.doc(store, "groceries", id)); },
+    async restoreGrocery(g) { await fs.setDoc(fs.doc(store, "groceries", g.id), { text: g.text, by: g.by, createdAt: g.createdAt }); },
     async signIn(email, pw) { await authMod.signInWithEmailAndPassword(auth, email, pw); },
     async signOut() { stop(); await authMod.signOut(auth); },
     async addTask(t) { await fs.addDoc(fs.collection(store, "tasks"), { kudos: [], status: "open", createdAt: Date.now(), createdBy: state.uid, ...t }); },
@@ -427,6 +477,9 @@ function render() {
 
   document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   $("#fab").classList.toggle("hidden", tab !== "todo");
+  $("#groceryBar").classList.toggle("hidden", tab !== "shop");
+  const gl = S.groceries || [];
+  const sb = $("#shopBadge"); sb.textContent = gl.length; sb.classList.toggle("hidden", !gl.length);
   const main = $("#main");
 
   const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
@@ -457,6 +510,26 @@ function render() {
     main.innerHTML = h +
       (thisWeek.length ? `<div class="section-title">Deze week</div>` + thisWeek.sort(sort).map(doneCard).join("") : "") +
       (older.length ? `<div class="section-title">Eerder</div>` + older.sort(sort).map(doneCard).join("") : "");
+  }
+
+  if (tab === "shop") {
+    if (!gl.length) {
+      main.innerHTML = `<div class="empty">${HAAN}Het briefje is bij! 🐓<br>Schiet je iets te binnen? Typ het hierboven.</div>`;
+      return;
+    }
+    main.innerHTML = `<div class="gtools"><div class="section-title">Op het briefje: ${gl.length}</div>
+        ${gl.length > 1 ? `<button class="btn ghost" id="gAll">Alles overgeschreven</button>` : ""}</div>
+      <div class="card glist">${gl.map(g => `<div class="gitem" data-row="${esc(g.id)}">
+        <button class="gcheck" data-gid="${esc(g.id)}" aria-label="Afvinken: ${esc(g.text)}">✓</button>
+        <div class="gtext">${esc(g.text)}<small>${esc(NameOf(g.by))} · ${esc(ago(g.createdAt))}</small></div></div>`).join("")}</div>
+      <div class="hint" style="text-align:center;margin-top:10px">Op het papieren lijstje gezet? Vink het af, dan verdwijnt het hier.</div>`;
+    $("#gAll")?.addEventListener("click", async (e) => {
+      const b = e.currentTarget;
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Zeker? Tik nog een keer"; return; }
+      const all = [...gl];
+      for (const g of all) await S.deleteGrocery(g.id);
+      toast(`${n(all.length, "ding", "dingen")} afgevinkt ✓`, { label: "Ongedaan", fn: () => all.forEach(g => S.restoreGrocery(g)) });
+    });
   }
 
   if (tab === "feed") {
@@ -796,6 +869,28 @@ document.addEventListener("click", async (e) => {
 
 document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; render(); window.scrollTo(0, 0); }));
 $("#fab").addEventListener("click", addTaskSheet);
+$("#gForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const inp = $("#gInput");
+  const have = new Set((S.groceries || []).map(g => g.text.toLowerCase()));
+  const parts = inp.value.split(/[,;\n]/).map(x => x.trim()).filter(Boolean)
+    .map(x => x.charAt(0).toUpperCase() + x.slice(1));
+  if (!parts.length) { inp.focus(); return; }
+  inp.value = ""; inp.focus();
+  const fresh = parts.filter(x => !have.has(x.toLowerCase()));
+  for (const x of fresh) await S.addGrocery(x);
+  if (!fresh.length) toast("Staat al op het briefje 👍");
+  else toast(fresh.length === 1 ? `${fresh[0]} staat op het briefje 🐓` : `${fresh.length} dingen op het briefje 🐓`);
+});
+document.addEventListener("click", (e) => {
+  const c = e.target.closest("[data-gid]"); if (!c) return;
+  const g = (S.groceries || []).find(x => x.id === c.dataset.gid); if (!g) return;
+  c.closest(".gitem").classList.add("gone");
+  setTimeout(async () => {
+    await S.deleteGrocery(g.id);
+    toast(`${g.text} afgevinkt ✓`, { label: "Ongedaan", fn: () => S.restoreGrocery(g) });
+  }, 320);
+});
 $("#meBtn").addEventListener("click", () => settingsSheet(false));
 $("#demoSwitch").addEventListener("click", () => { S.switchUser(); toast(`Je bent nu ${me().name}`); });
 

@@ -1,6 +1,6 @@
 // Thuisteam service worker: zorgt dat de app snel opent, ook met slecht bereik.
 // Altijd eerst het netwerk proberen (zodat updates direct zichtbaar zijn), anders de bewaarde versie.
-const CACHE = "thuisteam-v2";
+const CACHE = "thuisteam-v3";
 const SHELL = ["./", "index.html", "config.js", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png"];
 
 self.addEventListener("install", (e) => {
