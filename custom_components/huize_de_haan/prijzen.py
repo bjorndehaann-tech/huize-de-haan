@@ -8,7 +8,6 @@ import logging
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
@@ -107,8 +106,8 @@ class PrijsCoordinator(DataUpdateCoordinator[Prijzen]):
             antwoord = await self.hass.services.async_call(
                 "energyzero", soort, data, blocking=True, return_response=True
             )
-        except HomeAssistantError as err:
-            _LOGGER.debug("Nog geen prijzen voor %s: %s", dag, err)
+        except Exception as err:  # noqa: BLE001 - een storing mag de rest niet stoppen
+            _LOGGER.debug("Geen prijzen voor %s: %r", dag, err)
             return {}
         return {
             dt_util.as_utc(datetime.fromisoformat(p["start"])): float(p["price"])
