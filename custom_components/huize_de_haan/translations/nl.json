@@ -28,6 +28,51 @@
       "boodschappen": {
         "name": "Boodschappen"
       }
+    },
+    "sensor": {
+      "kookwekkers": {
+        "name": "Kookwekkers"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Bestanden voor het dashboard",
+        "description": "Kies het zipbestand met jullie huisplaatjes, recepten en instellingen. Het blijft in je eigen Home Assistant.",
+        "data": {
+          "bestand": "Zipbestand"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Dit is niet het juiste zipbestand."
+    }
+  },
+  "services": {
+    "kookwekker_starten": {
+      "name": "Kookwekker starten",
+      "description": "Start een kookwekker. Als hij afloopt krijgen jullie een melding.",
+      "fields": {
+        "naam": {
+          "name": "Naam",
+          "description": "Waar de wekker voor is."
+        },
+        "minuten": {
+          "name": "Minuten",
+          "description": "Hoe lang de wekker loopt."
+        }
+      }
+    },
+    "kookwekker_stoppen": {
+      "name": "Kookwekker stoppen",
+      "description": "Haalt een kookwekker weg.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Het id van de wekker."
+        }
+      }
     }
   }
 }

@@ -4,6 +4,7 @@ Klusjes, boodschappen en complimentjes voor thuis.
 
 - De app staat op https://bjorndehaann-tech.github.io/huize-de-haan/
 - `custom_components/huize_de_haan` is de koppeling voor Home Assistant. Die maakt twee lijsten: **Klusjes** en **Boodschappen**. Afvinken en toevoegen werkt beide kanten op. De lijsten worden elke 2 minuten ververst.
+- In het menu komt **Ons huis**: het dashboard met lampen, energie, huishouden en recepten. De eigen plaatjes, recepten en apparaatnamen staan niet in deze map. Die voeg je toe als zipbestand via het tandwiel bij de integratie.
 
 ## In Home Assistant zetten
 

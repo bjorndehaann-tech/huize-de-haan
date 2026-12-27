@@ -28,6 +28,51 @@
       "boodschappen": {
         "name": "Boodschappen"
       }
+    },
+    "sensor": {
+      "kookwekkers": {
+        "name": "Kookwekkers"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dashboard files",
+        "description": "Choose the zip file with your house pictures, recipes and settings. It stays in your own Home Assistant.",
+        "data": {
+          "bestand": "Zip file"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "This is not the right zip file."
+    }
+  },
+  "services": {
+    "kookwekker_starten": {
+      "name": "Start kitchen timer",
+      "description": "Starts a kitchen timer and notifies you when it ends.",
+      "fields": {
+        "naam": {
+          "name": "Name",
+          "description": "What the timer is for."
+        },
+        "minuten": {
+          "name": "Minutes",
+          "description": "How long the timer runs."
+        }
+      }
+    },
+    "kookwekker_stoppen": {
+      "name": "Stop kitchen timer",
+      "description": "Removes a kitchen timer.",
+      "fields": {
+        "id": {
+          "name": "ID",
+          "description": "The ID of the timer."
+        }
+      }
     }
   }
 }

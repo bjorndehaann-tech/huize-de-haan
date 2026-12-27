@@ -1,0 +1,213 @@
+"""Het dashboard Ons huis: scherm, eigen bestanden en kookwekkers."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from datetime import datetime, timedelta
+import json
+import logging
+from pathlib import Path
+import re
+import shutil
+from typing import Any
+from uuid import uuid4
+import zipfile
+
+from aiohttp import web
+import voluptuous as vol
+
+from homeassistant.components import frontend, panel_custom
+from homeassistant.components.http import HomeAssistantView, StaticPathConfig
+from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.exceptions import ServiceNotFound
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.event import async_call_later
+from homeassistant.loader import async_get_integration
+from homeassistant.util import dt as dt_util
+
+from .const import DOMAIN
+
+_LOGGER = logging.getLogger(__name__)
+
+PANEL_URL = "ons-huis"
+STATIC_URL = f"/{DOMAIN}_static"
+SIGNAL_WEKKERS = f"{DOMAIN}_wekkers"
+NAAM = re.compile(r"[a-z0-9-]{1,60}\.(jpg|json)")
+MAX_BYTES = 30 * 1024 * 1024
+NA_AFLOOP = timedelta(minutes=5)
+
+
+def bestanden_map(hass: HomeAssistant) -> Path:
+    """Map in de configuratie, zodat de back-up hem meeneemt."""
+    return Path(hass.config.path(DOMAIN))
+
+
+def pak_uit(zip_pad: Path, doel: Path) -> None:
+    """Controleer het zipbestand en vervang daarna de eigen bestanden."""
+    with zipfile.ZipFile(zip_pad) as zf:
+        delen = zf.infolist()
+        if not delen or any(not NAAM.fullmatch(d.filename) for d in delen):
+            raise ValueError("Onverwachte bestanden in het zipbestand")
+        if sum(d.file_size for d in delen) > MAX_BYTES:
+            raise ValueError("Het zipbestand is te groot")
+        inhoud = {d.filename: zf.read(d) for d in delen}
+    if not isinstance(json.loads(inhoud["instellingen.json"]), dict):
+        raise ValueError("instellingen.json klopt niet")
+    nieuw = doel.with_name(f"{doel.name}_nieuw")
+    shutil.rmtree(nieuw, ignore_errors=True)
+    nieuw.mkdir(parents=True)
+    for naam, data in inhoud.items():
+        (nieuw / naam).write_bytes(data)
+    shutil.rmtree(doel, ignore_errors=True)
+    nieuw.rename(doel)
+
+
+def lees_instellingen(doel: Path) -> dict[str, Any] | None:
+    """Lees de instellingen, of niets als er nog niets is toegevoegd."""
+    try:
+        return json.loads((doel / "instellingen.json").read_text("utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+class BestandView(HomeAssistantView):
+    """Geeft de eigen bestanden, alleen aan wie is ingelogd."""
+
+    url = f"/api/{DOMAIN}/bestand/{{naam}}"
+    name = f"api:{DOMAIN}:bestand"
+
+    async def get(self, request: web.Request, naam: str) -> web.StreamResponse:
+        """Geef een bestand terug."""
+        if not NAAM.fullmatch(naam):
+            raise web.HTTPNotFound
+        pad = bestanden_map(request.app["hass"]) / naam
+        if not await request.app["hass"].async_add_executor_job(pad.is_file):
+            raise web.HTTPNotFound
+        return web.FileResponse(pad, headers={"Cache-Control": "private, max-age=86400"})
+
+
+class Wekkers:
+    """Kookwekkers die op de server lopen, dus ook met de telefoon op slot."""
+
+    def __init__(self, hass: HomeAssistant, meldingen: list[str]) -> None:
+        """Begin zonder wekkers."""
+        self.hass = hass
+        self.meldingen = meldingen
+        self.lijst: dict[str, dict[str, Any]] = {}
+        self._stop: dict[str, Callable[[], None]] = {}
+
+    @callback
+    def _bijgewerkt(self) -> None:
+        async_dispatcher_send(self.hass, SIGNAL_WEKKERS)
+
+    @callback
+    def start(self, naam: str, minuten: float) -> None:
+        """Start een wekker. Een wekker met dezelfde naam begint opnieuw."""
+        for wid, w in list(self.lijst.items()):
+            if w["naam"] == naam:
+                self.stop(wid)
+        wid = uuid4().hex[:8]
+        eind = dt_util.utcnow() + timedelta(minutes=minuten)
+        self.lijst[wid] = {"id": wid, "naam": naam, "eind": eind.isoformat(), "klaar": False}
+
+        async def af(_: datetime) -> None:
+            self.lijst[wid]["klaar"] = True
+
+            @callback
+            def opruimen(_: datetime) -> None:
+                self.stop(wid)
+
+            self._stop[wid] = async_call_later(self.hass, NA_AFLOOP, opruimen)
+            self._bijgewerkt()
+            for doel in self.meldingen:
+                try:
+                    await self.hass.services.async_call(
+                        "notify",
+                        doel,
+                        {
+                            "title": "⏰ Kookwekker",
+                            "message": f"{naam} is klaar",
+                            "data": {"push": {"interruption-level": "time-sensitive"}},
+                        },
+                    )
+                except ServiceNotFound:
+                    _LOGGER.warning("Melding naar %s bestaat niet", doel)
+
+        self._stop[wid] = async_call_later(self.hass, minuten * 60, af)
+        self._bijgewerkt()
+
+    @callback
+    def stop(self, wid: str) -> None:
+        """Haal een wekker weg."""
+        if (stop := self._stop.pop(wid, None)) is not None:
+            stop()
+        if self.lijst.pop(wid, None) is not None:
+            self._bijgewerkt()
+
+    @callback
+    def alles_stoppen(self) -> None:
+        """Haal alle wekkers weg."""
+        for wid in list(self.lijst):
+            self.stop(wid)
+
+
+async def async_start(hass: HomeAssistant) -> Wekkers:
+    """Zet het scherm in het menu en maak de acties aan."""
+    versie = (await async_get_integration(hass, DOMAIN)).version
+    if not hass.data.get(f"{DOMAIN}_http"):
+        hass.data[f"{DOMAIN}_http"] = True
+        hass.http.register_view(BestandView())
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(STATIC_URL, str(Path(__file__).parent / "frontend"), True)]
+        )
+    doel = bestanden_map(hass)
+    instellingen = await hass.async_add_executor_job(lees_instellingen, doel)
+    stempel = 0
+    if instellingen is not None:
+        stempel = int((await hass.async_add_executor_job(doel.stat)).st_mtime)
+    await panel_custom.async_register_panel(
+        hass,
+        frontend_url_path=PANEL_URL,
+        webcomponent_name="ons-huis-scherm",
+        sidebar_title="Ons huis",
+        sidebar_icon="mdi:home-heart",
+        module_url=f"{STATIC_URL}/ons-huis.js?v={versie}",
+        config={"instellingen": instellingen, "stempel": stempel},
+    )
+    wekkers = Wekkers(hass, (instellingen or {}).get("meldingen", []))
+
+    @callback
+    def starten(call: ServiceCall) -> None:
+        wekkers.start(call.data["naam"], call.data["minuten"])
+
+    @callback
+    def stoppen(call: ServiceCall) -> None:
+        wekkers.stop(call.data["id"])
+
+    hass.services.async_register(
+        DOMAIN,
+        "kookwekker_starten",
+        starten,
+        vol.Schema(
+            {
+                vol.Required("naam"): vol.All(cv.string, vol.Length(min=1, max=60)),
+                vol.Required("minuten"): vol.All(
+                    vol.Coerce(float), vol.Range(min=0.01, max=1440)
+                ),
+            }
+        ),
+    )
+    hass.services.async_register(
+        DOMAIN, "kookwekker_stoppen", stoppen, vol.Schema({vol.Required("id"): cv.string})
+    )
+    return wekkers
+
+
+@callback
+def async_stop(hass: HomeAssistant, wekkers: Wekkers) -> None:
+    """Haal scherm, wekkers en acties weer weg."""
+    wekkers.alles_stoppen()
+    frontend.async_remove_panel(hass, PANEL_URL)
+    hass.services.async_remove(DOMAIN, "kookwekker_starten")
+    hass.services.async_remove(DOMAIN, "kookwekker_stoppen")

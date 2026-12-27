@@ -1,0 +1,280 @@
+// Ons huis: het dashboard van Huize de Haan. Leest en bedient Home Assistant.
+const I={"zon": "M11.45,2V5.55L15,3.77L11.45,2M10.45,8L8,10.46L11.75,11.71L10.45,8M2,11.45L3.77,15L5.55,11.45H2M10,2H2V10C2.57,10.17 3.17,10.25 3.77,10.25C7.35,10.26 10.26,7.35 10.27,3.75C10.26,3.16 10.17,2.57 10,2M17,22V16H14L19,7V13H22L17,22Z", "huis": "M12 3L2 12H5V20H19V12H22L12 3M11.5 18V14H9L12.5 7V11H15L11.5 18Z", "net": "M8.28,5.45L6.5,4.55L7.76,2H16.23L17.5,4.55L15.72,5.44L15,4H9L8.28,5.45M18.62,8H14.09L13.3,5H10.7L9.91,8H5.38L4.1,10.55L5.89,11.44L6.62,10H17.38L18.1,11.45L19.89,10.56L18.62,8M17.77,22H15.7L15.46,21.1L12,15.9L8.53,21.1L8.3,22H6.23L9.12,11H11.19L10.83,12.35L12,14.1L13.16,12.35L12.81,11H14.88L17.77,22M11.4,15L10.5,13.65L9.32,18.13L11.4,15M14.68,18.12L13.5,13.64L12.6,15L14.68,18.12Z", "buiten": "M15 13V5A3 3 0 0 0 9 5V13A5 5 0 1 0 15 13M12 4A1 1 0 0 1 13 5V8H11V5A1 1 0 0 1 12 4Z", "gas": "M17.66 11.2C17.43 10.9 17.15 10.64 16.89 10.38C16.22 9.78 15.46 9.35 14.82 8.72C13.33 7.26 13 4.85 13.95 3C13 3.23 12.17 3.75 11.46 4.32C8.87 6.4 7.85 10.07 9.07 13.22C9.11 13.32 9.15 13.42 9.15 13.55C9.15 13.77 9 13.97 8.8 14.05C8.57 14.15 8.33 14.09 8.14 13.93C8.08 13.88 8.04 13.83 8 13.76C6.87 12.33 6.69 10.28 7.45 8.64C5.78 10 4.87 12.3 5 14.47C5.06 14.97 5.12 15.47 5.29 15.97C5.43 16.57 5.7 17.17 6 17.7C7.08 19.43 8.95 20.67 10.96 20.92C13.1 21.19 15.39 20.8 17.03 19.32C18.86 17.66 19.5 15 18.56 12.72L18.43 12.46C18.22 12 17.66 11.2 17.66 11.2M14.5 17.5C14.22 17.74 13.76 18 13.4 18.1C12.28 18.5 11.16 17.94 10.5 17.28C11.69 17 12.4 16.12 12.61 15.23C12.78 14.43 12.46 13.77 12.33 13C12.21 12.26 12.23 11.63 12.5 10.94C12.69 11.32 12.89 11.7 13.13 12C13.9 13 15.11 13.44 15.37 14.8C15.41 14.94 15.43 15.08 15.43 15.23C15.46 16.05 15.1 16.95 14.5 17.5H14.5Z", "weer": "M9,12C9.53,12.14 9.85,12.69 9.71,13.22L8.41,18.05C8.27,18.59 7.72,18.9 7.19,18.76C6.65,18.62 6.34,18.07 6.5,17.54L7.78,12.71C7.92,12.17 8.47,11.86 9,12M13,12C13.53,12.14 13.85,12.69 13.71,13.22L11.64,20.95C11.5,21.5 10.95,21.8 10.41,21.66C9.88,21.5 9.56,20.97 9.7,20.43L11.78,12.71C11.92,12.17 12.47,11.86 13,12M17,12C17.53,12.14 17.85,12.69 17.71,13.22L16.41,18.05C16.27,18.59 15.72,18.9 15.19,18.76C14.65,18.62 14.34,18.07 14.5,17.54L15.78,12.71C15.92,12.17 16.47,11.86 17,12M17,10V9A5,5 0 0,0 12,4C9.5,4 7.45,5.82 7.06,8.19C6.73,8.07 6.37,8 6,8A3,3 0 0,0 3,11C3,12.11 3.6,13.08 4.5,13.6V13.59C5,13.87 5.14,14.5 4.87,14.96C4.59,15.43 4,15.6 3.5,15.32V15.33C2,14.47 1,12.85 1,11A5,5 0 0,1 6,6C7,3.65 9.3,2 12,2C15.43,2 18.24,4.66 18.5,8.03L19,8A4,4 0 0,1 23,12C23,13.5 22.2,14.77 21,15.46V15.46C20.5,15.73 19.91,15.57 19.63,15.09C19.36,14.61 19.5,14 20,13.72V13.73C20.6,13.39 21,12.74 21,12A2,2 0 0,0 19,10H17Z", "therm": "M16.95,16.95L14.83,14.83C15.55,14.1 16,13.1 16,12C16,11.26 15.79,10.57 15.43,10L17.6,7.81C18.5,9 19,10.43 19,12C19,13.93 18.22,15.68 16.95,16.95M12,5C13.57,5 15,5.5 16.19,6.4L14,8.56C13.43,8.21 12.74,8 12,8A4,4 0 0,0 8,12C8,13.1 8.45,14.1 9.17,14.83L7.05,16.95C5.78,15.68 5,13.93 5,12A7,7 0 0,1 12,5M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", "lamp": "M12,2A7,7 0 0,0 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H15A1,1 0 0,0 16,17V14.74C17.81,13.47 19,11.38 19,9A7,7 0 0,0 12,2M9,21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9V21Z", "vlamp": "M15,2L17,9H7L9,2M11,10H13V20H16V22H8V20H11V10Z", "blamp": "M16 5L15 2H13L12 5L6 8H8L8.6 11H4V7H2V17H4V13H9L10 18L12 20L13 22H15L16 20L18 18L20 8H22M16.16 17H11.84L10 8H18Z", "vaat": "M18,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V4A2,2 0 0,0 18,2M10,4A1,1 0 0,1 11,5A1,1 0 0,1 10,6A1,1 0 0,1 9,5A1,1 0 0,1 10,4M7,4A1,1 0 0,1 8,5A1,1 0 0,1 7,6A1,1 0 0,1 6,5A1,1 0 0,1 7,4M18,20H6V8H18V20M14.67,15.33C14.69,16.03 14.41,16.71 13.91,17.21C12.86,18.26 11.15,18.27 10.09,17.21C9.59,16.71 9.31,16.03 9.33,15.33C9.4,14.62 9.63,13.94 10,13.33C10.37,12.5 10.81,11.73 11.33,11L12,10C13.79,12.59 14.67,14.36 14.67,15.33", "was": "M14.83,11.17C16.39,12.73 16.39,15.27 14.83,16.83C13.27,18.39 10.73,18.39 9.17,16.83L14.83,11.17M6,2H18A2,2 0 0,1 20,4V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V4A2,2 0 0,1 6,2M7,4A1,1 0 0,0 6,5A1,1 0 0,0 7,6A1,1 0 0,0 8,5A1,1 0 0,0 7,4M10,4A1,1 0 0,0 9,5A1,1 0 0,0 10,6A1,1 0 0,0 11,5A1,1 0 0,0 10,4M12,8A6,6 0 0,0 6,14A6,6 0 0,0 12,20A6,6 0 0,0 18,14A6,6 0 0,0 12,8Z", "droog": "M6,2H18A2,2 0 0,1 20,4V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V4A2,2 0 0,1 6,2M7,4A1,1 0 0,0 6,5A1,1 0 0,0 7,6A1,1 0 0,0 8,5A1,1 0 0,0 7,4M10,4A1,1 0 0,0 9,5A1,1 0 0,0 10,6A1,1 0 0,0 11,5A1,1 0 0,0 10,4M12,8A6,6 0 0,0 6,14A6,6 0 0,0 12,20A6,6 0 0,0 18,14A6,6 0 0,0 12,8M8.11,10.5H10C9.76,11.88 10,12.67 10.58,13.29C11.68,14.36 12.16,15.71 11.89,17.5H10C10.24,16.12 10,15.33 9.42,14.71C8.32,13.64 7.85,12.29 8.11,10.5M12.11,10.5H14C13.76,11.88 14,12.67 14.58,13.29C15.68,14.36 16.16,15.71 15.89,17.5H14C14.24,16.12 14,15.33 13.42,14.71C12.32,13.64 11.85,12.29 12.11,10.5Z", "bak": "M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M9,8H11V17H9V8M13,8H15V17H13V8Z", "thuis": "M12,3L2,12H5V20H19V12H22L12,3M12,8.75A2.25,2.25 0 0,1 14.25,11A2.25,2.25 0 0,1 12,13.25A2.25,2.25 0 0,1 9.75,11A2.25,2.25 0 0,1 12,8.75M12,15C13.5,15 16.5,15.75 16.5,17.25V18H7.5V17.25C7.5,15.75 10.5,15 12,15Z", "home": "M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z", "ketel": "M8 2C6.89 2 6 2.89 6 4V16C6 17.11 6.89 18 8 18H9V20H6V22H9C10.11 22 11 21.11 11 20V18H13V20C13 21.11 13.89 22 15 22H18V20H15V18H16C17.11 18 18 17.11 18 16V4C18 2.89 17.11 2 16 2H8M12 4.97A2 2 0 0 1 14 6.97A2 2 0 0 1 12 8.97A2 2 0 0 1 10 6.97A2 2 0 0 1 12 4.97M10 14.5H14V16H10V14.5Z", "klus": "M20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4C12.76,4 13.5,4.11 14.2,4.31L15.77,2.74C14.61,2.26 13.34,2 12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12M7.91,10.08L6.5,11.5L11,16L21,6L19.59,4.58L11,13.17L7.91,10.08Z", "klok": "M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z", "blad": "M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z", "kook": "M12.5,1.5C10.73,1.5 9.17,2.67 8.67,4.37C8.14,4.13 7.58,4 7,4A4,4 0 0,0 3,8C3,9.82 4.24,11.41 6,11.87V19H19V11.87C20.76,11.41 22,9.82 22,8A4,4 0 0,0 18,4C17.42,4 16.86,4.13 16.33,4.37C15.83,2.67 14.27,1.5 12.5,1.5M12,10.5H13V17.5H12V10.5M9,12.5H10V17.5H9V12.5M15,12.5H16V17.5H15V12.5M6,20V21A1,1 0 0,0 7,22H18A1,1 0 0,0 19,21V20H6Z", "terug": "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", "wekker": "M12,20A7,7 0 0,1 5,13A7,7 0 0,1 12,6A7,7 0 0,1 19,13A7,7 0 0,1 12,20M19.03,7.39L20.45,5.97C20,5.46 19.55,5 19.04,4.56L17.62,6C16.07,4.74 14.12,4 12,4A9,9 0 0,0 3,13A9,9 0 0,0 12,22C17,22 21,17.97 21,13C21,10.88 20.26,8.93 19.03,7.39M11,14H13V8H11M15,1H9V3H15V1Z", "zoek": "M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z", "wissel": "M21,9L17,5V8H10V10H17V13M7,11L3,15L7,19V16H14V14H7V11Z", "zonnig": "M3.55 19.09L4.96 20.5L6.76 18.71L5.34 17.29M12 6C8.69 6 6 8.69 6 12S8.69 18 12 18 18 15.31 18 12C18 8.68 15.31 6 12 6M20 13H23V11H20M17.24 18.71L19.04 20.5L20.45 19.09L18.66 17.29M20.45 5L19.04 3.6L17.24 5.39L18.66 6.81M13 1H11V4H13M6.76 5.39L4.96 3.6L3.55 5L5.34 6.81L6.76 5.39M1 13H4V11H1M13 20H11V23H13"};
+Object.assign(I,{menu:"M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z",kar:"M17,18A2,2 0 0,1 19,20A2,2 0 0,1 17,22C15.89,22 15,21.1 15,20C15,18.89 15.89,18 17,18M1,2H4.27L5.21,4H20A1,1 0 0,1 21,5C21,5.17 20.95,5.34 20.88,5.5L17.3,11.97C16.96,12.58 16.3,13 15.55,13H8.1L7.2,14.63L7.17,14.75A0.25,0.25 0 0,0 7.42,15H19V17H7C5.89,17 5,16.1 5,15C5,14.65 5.09,14.32 5.24,14.04L6.6,11.59L3,4H1V2M7,18A2,2 0 0,1 9,20A2,2 0 0,1 7,22C5.89,22 5,21.1 5,20C5,18.89 5.89,18 7,18Z"});
+const CSS=`
+:host{display:block;height:100vh;height:100dvh;overflow:auto;background:#081b30;color:#eaf2fb;font:16px/1.5 Figtree,system-ui,sans-serif;--geel:#ffd15c;--blauw:#4db5ff;--groen:#4fd8a5;--t:#eaf2fb;--m:#a9bfd6;-webkit-text-size-adjust:100%}
+:host([paars]){background:#2b0e17}
+*{box-sizing:border-box;min-width:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{min-height:100%;display:grid;align-items:center;padding:0}
+
+.maat{container-type:inline-size}
+.sch{--u:1cqw;aspect-ratio:1024/600;display:grid;grid-template:auto minmax(0,1fr)/48fr 47fr;gap:calc(1.2*var(--u)) calc(1.8*var(--u));padding:calc(1.5*var(--u)) calc(2.2*var(--u)) calc(1.8*var(--u));background:linear-gradient(165deg,#0a2038,#0c3154 60%,#0a2744);color:var(--t);border-radius:6px;overflow:hidden;font-size:calc(1.5*var(--u));line-height:1.25}
+.top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:var(--u)}
+.top b{font-weight:600;font-size:calc(2.5*var(--u));font-variant-numeric:tabular-nums}
+nav{display:flex;gap:calc(.6*var(--u))}
+nav button{display:flex;align-items:center;gap:calc(.5*var(--u));padding:0 calc(1.1*var(--u));height:calc(4.4*var(--u));border-radius:9em;background:#ffffff12;font-weight:500;white-space:nowrap}
+nav button[aria-pressed=true]{background:var(--t);color:#0b2947}
+svg.i{width:1.45em;height:1.45em;fill:currentColor;flex:none}
+.links{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:calc(1.2*var(--u))}
+.beeld{position:relative;border-radius:calc(1.3*var(--u));overflow:hidden;isolation:isolate;background:#14243a}
+.beeld img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.beeld img.l{mix-blend-mode:screen}
+.chip{position:absolute;transform:translate(-50%,-50%);padding:.35em .8em;border-radius:9em;background:#071a30d9;font-size:calc(1.4*var(--u));font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+#c-net{transform:none}.chip em{font-style:normal;color:var(--geel)}
+.punt{padding:0;position:absolute;width:calc(5*var(--u));height:calc(5*var(--u));transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center}
+.punt::after{content:"";width:34%;height:34%;border-radius:50%;border:2px solid #fff;background:#071a3099;box-shadow:0 0 0 2px #071a3066}
+.punt[aria-pressed=true]::after{background:var(--geel)}
+.kant{position:absolute;right:calc(1*var(--u));bottom:calc(1*var(--u));display:flex;background:#071a30d9;border-radius:9em;padding:calc(.3*var(--u))}
+.kant button{padding:0 calc(1.2*var(--u));height:calc(3.6*var(--u));border-radius:9em;font-weight:500}
+.kant [aria-pressed=true]{background:var(--t);color:#0b2947}
+.k{background:#ffffff14;border-radius:calc(1.2*var(--u))}
+.lijst{padding:calc(.5*var(--u)) calc(1.5*var(--u))}
+.rij{display:flex;align-items:center;gap:calc(1.1*var(--u));min-height:calc(3.7*var(--u))}
+.rij>span:last-child{margin-left:auto;color:var(--m);text-align:right}
+.rij svg{color:var(--blauw)}.rij.ok svg,.rij.ok>span:last-child{color:var(--groen)}
+.pan{display:grid;gap:calc(1*var(--u));grid-template-columns:repeat(6,minmax(0,1fr));align-content:stretch}
+.t{grid-column:span 2;display:flex;align-items:center;gap:calc(1.1*var(--u));padding:calc(.8*var(--u)) calc(1.2*var(--u));text-align:left}
+.t.h{grid-column:span 3}.t.v,.g{grid-column:1/-1}
+.t svg{width:calc(2.5*var(--u));height:calc(2.5*var(--u));color:var(--c,var(--blauw))}
+.t span,.kop span{font-weight:600}.t small,.kop small{display:block;font-size:1em;font-weight:400;color:var(--m);font-variant-numeric:tabular-nums}
+.kop{display:flex;align-items:center;gap:calc(1.1*var(--u))}.kop svg{width:calc(2.5*var(--u));height:calc(2.5*var(--u));color:var(--c,var(--blauw))}
+.d{grid-column:span 3;padding:calc(1.1*var(--u)) calc(1.2*var(--u));display:grid;gap:calc(.9*var(--u));align-content:space-between}
+.pm{display:flex;align-items:center;justify-content:space-between;background:#ffffff14;border-radius:calc(.9*var(--u));font-weight:600;font-variant-numeric:tabular-nums}
+.pm button{width:calc(5*var(--u));height:calc(4.4*var(--u));font-size:1.5em}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:calc(4.4*var(--u));margin:0;border-radius:calc(.9*var(--u));background:linear-gradient(90deg,var(--geel) var(--p),#ffffff1c var(--p));cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(1*var(--u));height:calc(2.8*var(--u));border-radius:9em;background:#0b2947;border:1px solid #fff8;transform:translateX(calc(-.4*var(--u)))}
+input[type=range]::-moz-range-thumb{width:calc(.8*var(--u));height:calc(2.6*var(--u));border-radius:9em;background:#0b2947;border:1px solid #fff8}
+.g{padding:calc(1.1*var(--u)) calc(1.4*var(--u));display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:calc(.7*var(--u))}
+.g header{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}.g header b{font-size:calc(2.5*var(--u));font-weight:600}
+.st{display:flex;align-items:flex-end;gap:3px;min-height:calc(6*var(--u))}.st i{flex:1;border-radius:3px 3px 0 0;background:var(--geel);min-height:2px}.st i.z{background:#ffffff26}.st i.b{background:var(--groen)}.st i.p{background:#6d93b8}
+.as{display:flex;justify-content:space-between;color:var(--m);font-size:calc(1.35*var(--u))}
+.sw{margin-left:auto;width:calc(5.4*var(--u));height:calc(3*var(--u));border-radius:9em;background:#ffffff2b;padding:calc(.35*var(--u));flex:none;position:relative}
+.sw::before{content:"";position:absolute;inset:calc(-.8*var(--u))}
+.sw::after{content:"";display:block;height:100%;aspect-ratio:1;border-radius:50%;background:#fff;transition:translate .2s}
+.sw[aria-pressed=true]{background:var(--blauw)}.sw[aria-pressed=true]::after{translate:calc(2.4*var(--u)) 0}
+.la{grid-column:1/-1;padding:calc(1*var(--u)) calc(1.4*var(--u));display:grid;gap:calc(.8*var(--u));align-content:center}
+.kn{grid-column:1/-1;background:var(--t);color:#0b2947;font-weight:600;border-radius:calc(1.2*var(--u));min-height:calc(4.6*var(--u))}
+.sch.vol .links{display:none}.sch.vol .pan{grid-column:1/-1;grid-template:auto minmax(0,1fr)/minmax(0,1fr);min-height:0}
+.rk{display:flex;align-items:center;gap:calc(1.4*var(--u));min-height:calc(4.6*var(--u))}.rk h2{margin:0;font-size:calc(2.5*var(--u));font-weight:600;line-height:1.1}.rk small{font-size:1em;color:var(--m);margin-left:auto;white-space:nowrap}
+.rk button{display:flex;align-items:center;gap:.5em;height:calc(4.6*var(--u));padding:0 calc(1.5*var(--u));border-radius:9em;background:#ffffff1c;font-weight:600;flex:none}
+.zoek{margin-left:auto;display:flex;align-items:center;gap:.6em;background:#ffffff1c;border-radius:9em;padding:0 calc(1.5*var(--u));height:calc(4.6*var(--u));width:calc(32*var(--u))}
+.zoek input{flex:1;background:none;border:0;color:inherit;font:inherit;font-size:max(16px,1em);outline:none}.zoek:focus-within{outline:2px solid #fff}.zoek input::placeholder{color:var(--m)}
+.rs{overflow-y:auto;overscroll-behavior:contain;min-height:0;display:grid;gap:calc(1*var(--u));align-content:start;grid-template-columns:repeat(4,minmax(0,1fr));scrollbar-width:thin;scrollbar-color:#ffffff40 transparent;padding:2px}
+.rs.twee{grid-template-columns:repeat(2,minmax(0,1fr))}.rs p{grid-column:1/-1;color:var(--m)}
+.rs button{text-align:left;padding:calc(1.3*var(--u)) calc(1.5*var(--u));min-height:calc(9.4*var(--u));display:flex;flex-direction:column;justify-content:space-between;gap:.3em}.rs.twee button{min-height:calc(7*var(--u));justify-content:center}
+.rs b{font-weight:600;font-size:calc(1.85*var(--u));line-height:1.2}.rs small{font-size:1em;color:var(--m)}
+.kook{display:grid;grid-template-columns:33fr 62fr;gap:calc(1.8*var(--u));min-height:0}
+.ing,.stp{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}.ing{padding:calc(1.2*var(--u)) calc(1.5*var(--u))}
+.ing dl{margin:calc(.8*var(--u)) 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);font-size:calc(1.75*var(--u))}.ing dt,.ing dd{margin:0;padding:.42em 0;border-bottom:1px solid #ffffff1c}.ing dt{color:var(--geel);font-weight:600;padding-right:.9em;white-space:nowrap}
+.stp ol{margin:0;padding:0;list-style:none}.stp li{display:flex;align-items:center;gap:calc(1.4*var(--u));padding:calc(1.2*var(--u)) 0;border-bottom:1px solid #ffffff1c;font-size:calc(1.95*var(--u));line-height:1.38}.stp li>b{font-size:calc(3*var(--u));font-weight:500;color:var(--m);width:1.4em;flex:none;text-align:center}.stp li span{flex:1}
+.stp button{flex:none;display:flex;align-items:center;gap:.4em;height:calc(4.8*var(--u));padding:0 calc(1.4*var(--u));border-radius:9em;background:var(--geel);color:#2b2208;font-weight:600;font-size:calc(1.6*var(--u))}
+.wk{display:flex;gap:calc(.8*var(--u))}.wk:empty{display:none}.wk button{display:flex;align-items:center;gap:.5em;height:calc(4.4*var(--u));padding:0 calc(1.2*var(--u));border-radius:9em;background:var(--geel);color:#2b2208;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.wk button.af{background:var(--groen);color:#06291c}
+.tl{display:flex;align-items:center;gap:calc(1.4*var(--u))}
+.sch.paars{--t:#F3E6D3;--m:#C6A9A2;--geel:#E8D3B0;--blauw:#E8D3B0;--groen:#E8D3B0;--lijn:#e8d3b040;background:#3B1420;font-family:Jost,Figtree,sans-serif}
+.paars h2,.paars .rs b,.paars .naarrec{font-family:"Bodoni Moda",serif}
+.paars .k{background:#4A1A28;border-radius:0}.paars nav button,.paars .rk button,.paars .zoek,.paars .pm,.paars .stp button,.paars .wk button{border-radius:0}.mk .wk button{border:0;background:#E8D3B0;color:#3B1420;font-weight:600}
+.paars nav button,.paars .rk button{background:#5A2433}.paars nav button[aria-pressed=true],.paars .stp button,.paars .wk button{background:#E8D3B0;color:#3B1420}.paars .zoek{background:#4A1A28}.paars .pm{background:#3B1420}
+.paars .ing dt,.paars .ing dd,.paars .stp li{border-color:var(--lijn)}.paars .stp li>b{color:#E8D3B0}
+.sch.start{grid-template-rows:minmax(0,1fr)}.start .top{display:none}.sch.start .pan{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) calc(32*var(--u));gap:calc(2.8*var(--u))}
+.par{display:flex;flex-direction:column;gap:calc(1.6*var(--u));font-size:calc(1.65*var(--u));line-height:1.35}
+.par h3{margin:0 0 calc(.8*var(--u));font-size:calc(1.6*var(--u));font-weight:600;color:var(--geel)}
+.kl{display:flex;justify-content:space-between;align-items:flex-start;gap:calc(1.4*var(--u))}.kl time{display:block;font:italic 500 calc(8.4*var(--u))/.95 "Bodoni Moda",serif;font-variant-numeric:lining-nums}.kl p{margin:calc(.8*var(--u)) 0 0}
+.mk{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:calc(.8*var(--u))}.mk span,.mk button{display:flex;align-items:center;gap:.5em;height:calc(4.4*var(--u));padding:0 calc(1.1*var(--u));border:1px solid var(--lijn);font-size:calc(1.4*var(--u));white-space:nowrap}.mk button{background:#5A2433;font-weight:500}
+.twee-k{display:grid;grid-template-columns:1fr 1fr;gap:calc(2.8*var(--u));border-block:1px solid var(--lijn);padding-block:calc(1.5*var(--u))}
+.twee-k p{margin:0;display:flex;gap:1em;padding:.18em 0}.twee-k p b{font:500 1.15em "Bodoni Moda",serif;color:var(--geel);width:4em;flex:none}
+.vk{display:flex;align-items:center;gap:.7em;padding:0;min-height:calc(3.4*var(--u));text-align:left;width:100%}.vk::before{content:"";width:.95em;height:.95em;border:1.5px solid var(--geel);border-radius:50%;flex:none}.vk[aria-pressed=true]{color:var(--m);text-decoration:line-through}.vk[aria-pressed=true]::before{background:var(--geel)}
+.par>p{margin:0}.naarrec{margin-top:auto;display:flex;align-items:center;justify-content:space-between;min-height:calc(5.6*var(--u));padding:0 calc(2.2*var(--u));background:#E8D3B0;color:#3B1420;font-size:calc(2.1*var(--u));font-weight:600}.naarrec svg{transform:scaleX(-1)}
+.boog{position:relative;margin:0;border-radius:calc(16*var(--u)) calc(16*var(--u)) 0 0;overflow:hidden;background:#57232F}.boog img{width:100%;height:100%;object-fit:cover;object-position:46% 50%;display:block}.boog figcaption{position:absolute;inset:auto 0 0;padding:calc(1.2*var(--u));text-align:center;background:#3B1420cc;font-size:calc(1.4*var(--u))}
+@media(min-width:701px){.mob{display:none}}.start .mk{max-width:calc(42*var(--u))}
+nav .ws{padding:0 calc(1.2*var(--u))}
+@media(min-width:701px){.tw nav button[aria-pressed=false]{font-size:0;padding:0 calc(1.2*var(--u))}.tw nav svg.i{width:calc(2.1*var(--u));height:calc(2.1*var(--u))}}
+@media(max-width:700px){.wk{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:9;filter:drop-shadow(0 4px 10px #0008)}
+.sch{--u:10px;aspect-ratio:auto;grid-template:none/minmax(0,1fr);border-radius:0;padding:12px 12px 18px}
+.top{flex-wrap:wrap}nav{order:3;width:100%;justify-content:space-between}nav{gap:4px}nav button{flex:1 1 auto;flex-direction:column;justify-content:center;gap:2px;height:54px;padding:0 4px;border-radius:14px;font-size:13px}.punt{width:44px;height:44px}
+.links{grid-template-rows:auto auto}.beeld{aspect-ratio:16/10}.sch{font-size:15px}.t{min-height:62px}.pan{grid-auto-rows:minmax(62px,auto)}.t{gap:8px;padding:8px 10px}
+.sch.start .pan{display:block}.kl{flex-direction:column}.mk{justify-content:flex-start}.twee-k{grid-template-columns:1fr}.naarrec{min-height:56px;margin:6px 0 18px}.vk{min-height:44px}.boog{height:380px}nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}nav button{font-size:12px}.paars nav{grid-template-columns:repeat(3,minmax(0,1fr))}.sch.vol .pan{display:block}.rk{flex-wrap:wrap;margin-bottom:12px}.rk small{margin-left:0;width:100%;white-space:normal}.zoek{width:100%}.rs{grid-template-columns:1fr 1fr;overflow:visible}.rs.twee{grid-template-columns:1fr}.rs button{min-height:76px}.kook{display:block}.ing,.stp{overflow:visible}.stp{margin-top:14px}.tl{flex-wrap:wrap}.wk{flex-wrap:wrap}.stp li{align-items:flex-start;flex-wrap:wrap}.stp li span{flex:1 1 70%}.stp li button{margin-left:44px}.chip{font-size:13px}.st{height:90px}
+}
+
+.maat{width:min(100%,calc(100dvh*1.70667));margin:auto}
+.menu{display:grid;place-items:center;width:calc(4.4*var(--u));height:calc(4.4*var(--u));border-radius:50%;background:#ffffff12;padding:0;flex:none}
+.sch.naar{outline:0}.melding{grid-column:1/-1;margin:auto;max-width:44ch;text-align:center;font-size:calc(1.9*var(--u));line-height:1.5}
+.kaart{padding:calc(1*var(--u)) calc(1.4*var(--u));display:flex;flex-direction:column;gap:calc(.3*var(--u));min-height:0}
+.kaart h3{margin:0;font-size:1em;font-weight:600;display:flex;align-items:center;gap:.6em;min-height:calc(3*var(--u))}.kaart h3 svg{color:var(--c,var(--blauw))}.kaart h3 small{margin-left:auto;font-size:1em;font-weight:400;color:var(--m)}
+.rol{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}
+.vk{display:flex;align-items:center;gap:.7em;padding:calc(.35*var(--u)) 0;min-height:calc(3.6*var(--u));text-align:left;width:100%;line-height:1.25}.vk small{font-size:.92em;color:var(--m);margin-left:auto;white-space:nowrap;flex:none}.vk span{flex:0 1 auto;overflow-wrap:anywhere}
+.dag{display:flex;gap:1em;margin:0;padding:.28em 0}.dag b{font-weight:600;color:var(--geel);width:5.4em;flex:none}.dag span{overflow-wrap:anywhere}.tw nav button{border-radius:calc(2.2*var(--u))!important}
+.leeg{color:var(--m);margin:0}
+.erbij{display:flex;gap:calc(.6*var(--u));margin-top:auto}.erbij input{flex:1;height:calc(4.2*var(--u));border:0;border-radius:calc(.9*var(--u));background:#ffffff1c;color:inherit;font:inherit;font-size:max(16px,1em);padding:0 calc(1.1*var(--u))}.erbij input::placeholder{color:var(--m)}.erbij button{width:calc(4.8*var(--u));border-radius:calc(.9*var(--u));background:var(--t);color:#0b2947;font-weight:600;font-size:1.3em}
+.pan.thuisp{grid-template-rows:auto minmax(0,1.15fr) minmax(0,1fr)}.thuisp .kaart{grid-column:span 3}.thuisp .kaart.br{grid-column:1/-1}
+.t.k small{white-space:normal}.weg{opacity:.55}
+.paars .erbij button{background:#E8D3B0;color:#3B1420;border-radius:0}.paars .erbij input{border-radius:0}
+.par .rol{max-height:calc(17*var(--u))}.par .vk{padding-left:0}
+.twee-k .dag{padding:.18em 0}.twee-k .dag b{font:500 1.15em "Bodoni Moda",serif;width:5.6em}
+@media(max-width:700px){main{align-items:start}.maat{width:100%}.sch{padding-top:max(12px,var(--safe-area-inset-top,env(safe-area-inset-top)));padding-bottom:max(18px,env(safe-area-inset-bottom));min-height:100dvh;align-content:start}.menu{width:44px;height:44px}.vk{min-height:44px}.kaart{padding:12px 14px}.pan.thuisp{grid-template-rows:none}.thuisp .kaart{grid-column:1/-1}.rol,.par .rol{max-height:none;overflow:visible}.erbij input,.erbij button{height:46px}.erbij button{width:52px}.erbij{margin-top:8px}.dag{padding:6px 0}.g .st{min-height:90px}.t.h,.t{grid-column:span 3}.t.v,.t.br,.d{grid-column:1/-1}nav,.paars nav{grid-template-columns:repeat(3,minmax(0,1fr))}input[type=range]{height:46px}.pm button{height:46px;width:52px}}
+`;
+const G='var(--geel)',M='var(--groen)',GAS='#ff9b5c';
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]||I.huis}"/></svg>`;
+const nl=(n,d=0)=>Number(n).toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hoofd=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const TABS=[['huis','Overzicht','home'],['licht','Lampen','lamp'],['stroom','Energie','zon'],['thuis','Huishouden','klus'],['recept','Recepten','kook']];
+const WEER={'clear-night':'Helder',cloudy:'Bewolkt',exceptional:'Extreem weer',fog:'Mist',hail:'Hagel',lightning:'Onweer','lightning-rainy':'Onweer en regen',partlycloudy:'Half bewolkt',pouring:'Zware regen',rainy:'Regen',snowy:'Sneeuw','snowy-rainy':'Natte sneeuw',sunny:'Zonnig',windy:'Veel wind','windy-variant':'Veel wind'};
+const VAAT={inactive:'Uit',ready:'Uit',delayedstart:'Start later',run:'Bezig',pause:'Gepauzeerd',actionrequired:'Vraagt aandacht',finished:'Klaar',error:'Storing',aborting:'Stopt'};
+const v=(k,x='')=>`<span data-v="${k}" style="font-weight:inherit;color:inherit">${x}</span>`;
+const dagnaam=d=>{const n=new Date();n.setHours(0,0,0,0);const t=new Date(d);t.setHours(0,0,0,0);const w=Math.round((t-n)/864e5);return w===0?'Vandaag':w===1?'Morgen':hoofd(d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'}))};
+const uur=d=>d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+
+class OnsHuisScherm extends HTMLElement{
+ constructor(){super();this.attachShadow({mode:'open'});
+  let scherm='huis';try{if(localStorage.getItem('ons-huis-scherm')==='paars')scherm='paars'}catch(e){}
+  this.S={tab:'huis',kant:'voor',groep:null,rec:null,pers:2,zoek:'',scherm};
+  this.rec=null;this.lijst={klusjes:null,boodschappen:null};this.agenda=null;this.stat=null;this.verw=null;
+  this.wacht=new Map();this.even={};this.sleep=false;this.cache={};this.klaar=new Set();this.urls=[]}
+ setConfig(){} getCardSize(){return 12}
+ set panel(p){this._p=p;this._start()} get panel(){return this._p}
+ set narrow(n){this._n=n;if(this.op)this._straks()}
+ set hass(h){const oud=this._h;this._h=h;if(!this.op){this._start();return}
+  if(!oud||this.ids.some(i=>oud.states[i]!==h.states[i]))this._straks()}
+ get C(){return this._p?.config?.instellingen}
+ connectedCallback(){this._start()}
+ disconnectedCallback(){clearInterval(this.t1);clearInterval(this.t2);clearTimeout(this.tk);this.uit?.forEach(u=>Promise.resolve(u).then(f=>f&&f()).catch(()=>{}));this.uit=[];
+  for(const [k,w] of this.wacht){clearTimeout(w.t);w.doe()}this.wacht.clear();this.urls.forEach(u=>URL.revokeObjectURL(u));this.urls=[];this.op=false;this.cache={}}
+ $(i){return this.shadowRoot.getElementById(i)}
+ st(id){const s=id&&this._h.states[id];return !s||s.state==='unavailable'||s.state==='unknown'?null:s}
+ num(id){const s=this.st(id),n=s?parseFloat(s.state):NaN;return Number.isFinite(n)?n:null}
+
+ _start(){if(this.op||!this._h||!this._p||!this.isConnected)return;this.op=true;this.uit=[];const C=this.C;
+  if(!document.getElementById('ons-huis-letters')){const l=document.createElement('link');l.id='ons-huis-letters';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..700;1,6..96,500&family=Jost:wght@400;500;600&display=swap';document.head.append(l)}
+  if(!C){this.ids=[];this.shadowRoot.innerHTML=`<style>${CSS}</style><main><div class="maat"><div class="sch"><button class="menu" data-a="menu" aria-label="Menu">${ic('menu')}</button><p class="melding">Bijna klaar. Ga naar Instellingen, Apparaten en diensten, Huize de Haan, klik op het tandwiel en voeg het zipbestand toe.</p></div></div></main>`;this._luister();return}
+  this.ids=['sun.sun',C.weer,...Object.values(C.zon),...Object.values(C.net),C.gas,...Object.values(C.vaatwasser),C.afval.eerst,...Object.values(C.afval.soorten),...C.lampen.map(l=>l.id),C.klusjes,C.wekkers].filter(Boolean);
+  this.shadowRoot.innerHTML=`<style>${CSS}</style><main><div class="maat"><div class="sch" id="sch"><div class="top"><div class="tl"><button class="menu" id="menu" data-a="menu" aria-label="Menu">${ic('menu')}</button><b id="klok"></b><div class="wk" id="wk" role="status"></div></div><nav id="nav" aria-label="Schermen"></nav></div>
+<div class="links"><div class="beeld" id="beeld">${['voor','achter'].map(k=>`<img id="i-${k}-dag" data-src="${k}-dag.jpg" alt="${hoofd(k)}kant van ons huis"><img id="i-${k}-avond" data-src="${k}-schemer.jpg" alt="">`).join('')}${C.lampen.map((l,i)=>`<img class="l" id="l-${i}" data-src="${esc(l.laag)}" alt="">`).join('')}
+<div class="chip" id="c-zon">Zon <em>${v('zon')}</em></div><div class="chip" id="c-huis">Huis <em>${v('huis')}</em></div><div class="chip" id="c-net">${v('netN')} <em>${v('netW')}</em></div><div id="punten"></div>
+<div class="kant" id="kant"><button data-k="voor">Voor</button><button data-k="achter">Achter</button></div></div><div class="k lijst" id="lijst"></div></div><div class="pan" id="pan"></div></div></div></main>`;
+  this._luister();this._beelden();this._haal('recepten.json').then(r=>r.json()).then(j=>{this.rec=j}).catch(()=>{this.rec=[]}).finally(()=>this._straks());
+  const c=this._h.connection;
+  for(const k of ['klusjes','boodschappen'])if(C[k])this.uit.push(c.subscribeMessage(m=>{this.lijst[k]=m.items||[];this._straks()},{type:'todo/item/subscribe',entity_id:C[k]}).catch(()=>{}));
+  if(C.weer)this.uit.push(c.subscribeMessage(m=>{this.verw=m.forecast;this._straks()},{type:'weather/subscribe_forecast',entity_id:C.weer,forecast_type:'daily'}).catch(()=>{}));
+  this._traag();this.t2=setInterval(()=>this._traag(),3e5);this.t1=setInterval(()=>this._tik(),500);this._teken()}
+ _haal(n){const u=`/api/huize_de_haan/bestand/${n}?s=${this._p.config.stempel}`;return this._h.fetchWithAuth(u).then(r=>{if(!r.ok)throw Error(r.status);return r})}
+ async _beelden(){const per={};for(const e of this.shadowRoot.querySelectorAll('img[data-src]')){const n=e.dataset.src;try{per[n]??=this._haal(n).then(r=>r.blob()).then(b=>{const u=URL.createObjectURL(b);this.urls.push(u);return u});e.src=await per[n]}catch(x){e.remove()}}this.gelijk={};this._straks()}
+ async _traag(){const C=this.C,a=new Date();a.setHours(0,0,0,0);const S=[C.zon.totaal,C.net.afname,C.net.terug,C.gas].filter(Boolean);
+  try{const r=await this._h.callWS({type:'recorder/statistics_during_period',start_time:a.toISOString(),period:'5minute',statistic_ids:S,types:['change']});const u=Array(24).fill(0),som={};
+   for(const i of S){som[i]=r[i]?.length?0:null;for(const x of r[i]||[]){const d=Math.max(0,x.change||0);som[i]+=d;if(i===C.zon.totaal)u[new Date(x.start).getHours()]+=d}}this.stat={u,som}}catch(e){}
+  try{const b=new Date(a);b.setDate(b.getDate()+14);const nu=Date.now(),l=(await Promise.all(C.agendas.map(i=>this._h.callApi('GET',`calendars/${i}?start=${encodeURIComponent(a.toISOString())}&end=${encodeURIComponent(b.toISOString())}`)))).flat();
+   this.agenda=l.map(e=>{const heel=!!e.start.date;const p=x=>heel?new Date(x.date+'T00:00'):new Date(x.dateTime);return{t:e.summary,heel,b:p(e.start),e:p(e.end)}}).filter(e=>e.e>nu).sort((x,y)=>x.b-y.b)}catch(e){this.agenda??=Object.assign([],{fout:true})}
+  this._straks()}
+ _straks(){if(this.tk)return;this.tk=setTimeout(()=>{this.tk=0;if(!this.op||!this.C)return;if(this.sleep){this._straks();return}this._teken()},120)}
+
+ // ---- gegevens ----
+ get avond(){return this._h.states['sun.sun']?.state==='below_horizon'}
+ lampen(){return this.C.lampen.map((l,i)=>{const s=this.st(l.id),e=this.even[l.id];let on=s?.state==='on',b=on?Math.max(1,Math.round((s.attributes.brightness??255)/2.55)):0;if(e&&e.tot>Date.now()){on=e.b>0;b=e.b}return{...l,i,er:!!s,on,b}})}
+ cijfers(){const C=this.C,z=this.num(C.zon.vermogen),n=this.num(C.net.vermogen);return{zon:z,net:n,huis:n==null?null:Math.max(0,n+(z||0))}}
+ waarden(){const C=this.C,d=this.cijfers(),w=x=>x==null?'–':nl(Math.round(x))+'\u00a0W',k=(x,u,p=1)=>x==null?'–':nl(x,p)+'\u00a0'+u,s=this.stat?.som||{},we=this.st(C.weer),va=this.vaat();
+  return{zon:w(d.zon),huis:w(d.huis),netN:d.net!=null&&d.net<0?'Terug naar net':'Van het net',netW:w(d.net==null?null:Math.abs(d.net)),buiten:k(we?.attributes.temperature,'°C'),buitenW:WEER[we?.state]||'',zonD:k(this.num(C.zon.vandaag),'kWh'),af:k(s[C.net.afname],'kWh'),te:k(s[C.net.terug],'kWh'),gas:k(s[C.gas],'m³',2),vaat:va.t}}
+ vaat(){const V=this.C.vaatwasser,s=this.st(V.status);if(!s)return{t:'Niet bereikbaar',ok:0};const e=this.st(V.einde),p=this.num(V.voortgang);let t=VAAT[s.state]||s.state;
+  if(s.state==='run'){const m=e?Math.round((new Date(e.state)-Date.now())/6e4):NaN;t=m>0?`Nog ${m>=60?Math.floor(m/60)+' uur '+String(m%60).padStart(2,'0'):m+' min'}`:p!=null?`Bezig, ${nl(p)}%`:'Bezig'}
+  return{t,ok:s.state==='finished'}}
+ datum(x){const m=/(\d{2})-(\d{2})-(\d{4})/.exec(x||'');return m?new Date(+m[3],m[2]-1,+m[1]):null}
+ afval(){const s=this.st(this.C.afval.eerst);if(!s)return null;const i=s.state.indexOf(':'),d=this.datum(s.state);return d&&i>0?{d,w:s.state.slice(i+1).trim()}:null}
+ afvalT(){const a=this.afval();return a?`${esc(a.w)}, ${dagnaam(a.d).toLowerCase()}`:'Geen gegevens'}
+ morgen(){const n=new Date();n.setDate(n.getDate()+1);const f=(this.verw||[]).find(x=>new Date(x.datetime).toDateString()===n.toDateString());return f?`${WEER[f.condition]||''}, ${nl(Math.round(f.temperature))} °C`:'–'}
+ wekkers(){return this.st(this.C.wekkers)?.attributes.wekkers||[]}
+
+ // ---- schermen ----
+ t(i,n,x,k='',c=''){return `<div class="k t ${k}"${c?` style="--c:${c}"`:''}>${ic(i)}<span>${n}<small>${x}</small></span></div>`}
+ schuif(id,x,l){return `<input type="range" id="${id}" min="0" max="100" value="${x}" style="--p:${x}%" aria-label="${esc(l)}">`}
+ lichtT(){const a=this.lampen().filter(l=>l.on);return a.length?`${a.length} aan · ${Math.round(a.reduce((s,l)=>s+l.b,0)/a.length)}%`:'Alles uit'}
+ grafiek(){const u=this.stat?.u||[],mx=Math.max(.3,...u),nu=new Date().getHours();return `<div class="k g"><header><span>Zon vandaag</span><b>${v('zonD')}</b></header><div class="st">${Array.from({length:17},(_,i)=>i+6).map(h=>`<i class="${h>nu||!u[h]?'z':''}" style="height:${Math.max(3,(u[h]||0)/mx*100)}%" title="${h}:00 · ${nl(u[h]||0,1)} kWh"></i>`).join('')}</div><div class="as"><span>06:00</span><span>14:00</span><span>22:00</span></div></div>`}
+ klusRij(n=99){const L=this.lijst.klusjes;if(!L)return '<p class="leeg">Laden…</p>';if(!L.length)return '<p class="leeg">Alles is gedaan 🐓</p>';const o=this._h.states[this.C.klusjes]?.attributes.opgepakt_door||{};
+  return L.slice(0,n).map(k=>`<button class="vk" data-vk="${esc(k.uid)}" aria-pressed="${this.wacht.has('klusjes'+k.uid)}"><span>${esc(k.summary)}</span>${o[k.uid]?`<small>${esc(o[k.uid])} pakt dit</small>`:''}</button>`).join('')}
+ boodRij(){const L=this.lijst.boodschappen;if(!L)return '<p class="leeg">Laden…</p>';return L.length?L.map(k=>`<button class="vk" data-vb="${esc(k.uid)}" aria-pressed="${this.wacht.has('boodschappen'+k.uid)}"><span>${esc(k.summary)}</span></button>`).join(''):'<p class="leeg">Niets op de lijst</p>'}
+ dagen(n){const A=this.agenda;if(!A)return '<p class="leeg">Laden…</p>';return A.length?A.slice(0,n).map(e=>{const d=e.b<new Date().setHours(0,0,0,0)?new Date():e.b;return `<p class="dag"><b>${dagnaam(d)}</b><span>${e.heel?'':uur(e.b)+' '}${esc(e.t)}</span></p>`}).join(''):`<p class="leeg">${A.fout?'Agenda is niet bereikbaar':'Geen afspraken de komende twee weken'}</p>`}
+ kaart(i,n,x,sub='',c='',k=''){return `<div class="k kaart ${k}"${c?` style="--c:${c}"`:''}><h3>${ic(i)}${n}${sub?`<small>${sub}</small>`:''}</h3>${x}</div>`}
+ pan(){const S=this.S,L=this.lampen(),gem=(a=>a.length?Math.round(a.reduce((s,l)=>s+l.b,0)/a.length):0)(L.filter(l=>l.on));
+  if(S.tab==='huis'){const K=this.lijst.klusjes;return this.t('zon','Zon',v('zon'),'',G)+this.t('huis','Huis',v('huis'))+this.t('buiten',v('buitenW'),v('buiten'))+this.t('weer','Morgen',this.morgen(),'h')+this.t('bak','Container',this.afvalT(),'h br',M)
+   +`<div class="k d"><div class="kop" style="--c:${G}">${ic('lamp')}<span>Licht<small id="lt">${this.lichtT()}</small></span></div>${this.schuif('s-alle',gem,'Helderheid van de lampen die aan zijn')}</div>`
+   +`<button class="k d" data-t="thuis" style="text-align:left"><div class="kop" style="--c:${M}">${ic('klus')}<span>Klusjes<small>${K?K.length?K.length+' open':'Alles gedaan':'…'}</small></span></div><div class="kop">${ic('klok')}<span>${this.agenda?.[0]?`${esc(this.agenda[0].t)}<small>${dagnaam(this.agenda[0].b)}${this.agenda[0].heel?'':', '+uur(this.agenda[0].b)}</small>`:'Agenda<small>Niets gepland</small>'}</span></div></button>`+this.grafiek()}
+  if(S.tab==='licht')return L.map(l=>`<div class="k la${l.er?'':' weg'}"><div class="kop" style="--c:${l.on?G:'var(--m)'}">${ic(l.icoon)}<span>${esc(l.naam)}<small id="t-${l.i}">${l.er?l.on?l.b+'%':'Uit':'Niet bereikbaar'}</small></span><button class="sw" data-l="${l.i}" aria-pressed="${l.on}" aria-label="${esc(l.naam)}"></button></div>${this.schuif('s-'+l.i,l.b,'Helderheid '+l.naam)}</div>`).join('')+`<button class="kn" data-a="uit">Alles uit</button>`;
+  if(S.tab==='stroom')return this.t('zon','Zon',v('zon'),'',G)+this.t('huis','Huis',v('huis'))+this.t('net',v('netN'),v('netW'))+this.grafiek()+this.t('net','Afgenomen',v('af'),'')+this.t('blad','Teruggeleverd',v('te'),'',M)+this.t('gas','Gas',v('gas'),'',GAS)+`<button class="kn" data-a="energie">Alle cijfers en geschiedenis</button>`;
+  if(S.tab==='thuis'){const K=this.lijst.klusjes,B=this.lijst.boodschappen,a=Object.entries(this.C.afval.soorten).map(([n,i])=>[n,this.datum(this.st(i)?.state)]).filter(x=>x[1]).sort((x,y)=>x[1]-y[1]);
+   return this.t('vaat','Vaatwasser',v('vaat'),'h')+this.t('bak','Container',this.afvalT(),'h',M)
+   +this.kaart('klus','Klusjes',`<div class="rol">${this.klusRij()}</div>`,K?.length?K.length+' open':'',G)
+   +this.kaart('kar','Boodschappen',`<div class="rol">${this.boodRij()}</div><form class="erbij" id="erbij"><input id="nieuw" placeholder="Melk, eieren…" aria-label="Boodschap toevoegen" autocomplete="off" enterkeyhint="done"><button aria-label="Toevoegen">+</button></form>`,B?.length?String(B.length):'')
+   +this.kaart('klok','Agenda',`<div class="rol">${this.dagen(8)}</div>`)+this.kaart('bak','Afval',`<div class="rol">${a.map(([n,d])=>`<p class="dag"><b>${dagnaam(d)}</b><span>${esc(n)}</span></p>`).join('')||'<p class="leeg">Geen gegevens</p>'}</div>`,'',M)}
+  return this.recept()}
+ recept(){const S=this.S,R=this.rec;if(!R)return '<p class="leeg">Recepten laden…</p>';const r=R.find(x=>x.id===S.rec),tb=`<button data-a="terug">${ic('terug')}Terug</button>`;
+  if(r)return `<div class="rk">${tb}<h2>${esc(r.name)}</h2><small>${esc(r.time)}</small></div><div class="kook"><section class="k ing"><div class="pm"><button data-a="pmin" aria-label="Minder">−</button>${S.pers} ${esc(eenheid(r,S.pers))}<button data-a="pplus" aria-label="Meer">+</button></div><dl>${r.ing.map(i=>`<dt>${i[0]==null?'':esc(hv(i[0]*S.pers/r.base)+(i[1]?' '+i[1]:''))}</dt><dd>${esc(i[2])}</dd>`).join('')}</dl></section><section class="stp"><ol>${r.steps.map((s,i)=>`<li><b>${i+1}</b><span>${esc(s[0])}</span>${s[1]>0?`<button data-kw="${i}" aria-label="Kookwekker ${+s[1]} minuten">${ic('wekker')}${+s[1]} min</button>`:''}</li>`).join('')}</ol></section></div>`;
+  if(S.groep)return `<div class="rk">${tb}<h2>${esc(S.groep)}</h2></div><div class="rs twee">${kaartjes(R.filter(x=>x.groep===S.groep))}</div>`;
+  return `<div class="rk"><h2>Wat eten we?</h2><label class="zoek">${ic('zoek')}<input id="zoek" type="search" placeholder="Zoek gerecht of ingrediënt" value="" aria-label="Zoek gerecht of ingrediënt"></label></div><div class="rs" id="rs"></div>`}
+ vulZoek(){const e=this.$('rs');if(!e)return;const q=this.S.zoek.toLowerCase().trim();e.className='rs'+(q?' twee':'');
+  if(q){e.innerHTML=kaartjes(this.rec.filter(r=>(r.name+' '+r.ing.map(i=>i[2]).join(' ')).toLowerCase().includes(q)));return}
+  const m=new Map();for(const r of this.rec)m.set(r.groep,(m.get(r.groep)||0)+1);e.innerHTML=[...m].map(([g,n])=>`<button class="k" data-rg="${esc(g)}"><b>${esc(g)}</b><small>${n} ${n===1?'recept':'recepten'}</small></button>`).join('')||'<p>Geen recepten gevonden.</p>'}
+ keuken(){const d=this.cijfers(),a=this.afval(),B=this.lijst.boodschappen,snel=a&&['Vandaag','Morgen'].includes(dagnaam(a.d));
+  return `<div class="par"><div class="kl"><div><time>${v('klok')}</time><p>${v('dag')} · ${v('buiten')}</p></div><div class="mk" id="mk">${d.zon>400?`<span>${ic('zonnig')}Veel zon</span>`:''}${snel?`<span>${ic('bak')}${this.afvalT()}</span>`:''}${this.wissel('Huisscherm')}</div></div>
+<div class="twee-k"><div><h3>Agenda</h3>${this.dagen(4)}</div><div><h3>Klusjes</h3><div class="rol">${this.klusRij()}</div></div></div>
+<div><h3>Boodschappen</h3>${B?.length?B.map(b=>esc(b.summary)).join(' · '):'Niets op de lijst'}</div><button class="naarrec" data-t="recept">Recepten${ic('terug')}</button></div>
+<figure class="boog"><img id="boog" alt="Ons huis"></figure>`}
+ wissel(k=''){return `<button class="ws" data-a="wissel" aria-label="${this.S.scherm==='paars'?'Naar het huisscherm':'Naar het keukenscherm'}">${ic('wissel')}${k}</button>`}
+
+ zet(id,h){if(this.cache[id]===h)return false;const e=this.$(id);if(!e)return false;e.innerHTML=h;this.cache[id]=h;return true}
+ _teken(){const S=this.S,pa=S.scherm==='paars',st=pa&&S.tab!=='recept',R=this.shadowRoot,cl=this.$('sch').classList;this.toggleAttribute('paars',pa);
+  for(const [c,x] of [['vol',pa||S.tab==='recept'],['paars',pa],['start',st]])cl.toggle(c,x);this.$('pan').classList.toggle('thuisp',!pa&&S.tab==='thuis');
+  this.$('menu').style.display=this._n||this._h.dockedSidebar==='always_hidden'?'':'none';
+  this.zet('nav',(pa?[['huis','Start','home'],['recept','Recepten','kook']]:TABS).map(([k,n,i])=>`<button data-t="${k}" aria-pressed="${S.tab===k}">${ic(i)}${n}</button>`).join('')+this.wissel(pa?'Huisscherm':'<span class="mob">Keuken</span>'));
+  const va=this.vaat(),a=this.afval(),K=this.lijst.klusjes;
+  this.zet('lijst',[['vaat','Vaatwasser',v('vaat'),va.ok],['bak','Container',this.afvalT(),a&&dagnaam(a.d)==='Vandaag'],['klus','Klusjes',K?K.length?K.length+' open':'Alles gedaan':'…',K&&!K.length]].map(([i,n,x,o])=>`<div class="rij${o?' ok':''}">${ic(i)}<span>${n}</span><span>${x}</span></div>`).join(''));
+  const f=R.activeElement?.id,inv=this.$('nieuw')?.value,rol=[...R.querySelectorAll('.rol,.stp,.ing')].map(e=>e.scrollTop),wk=this.$('wk');
+  const h=st?this.keuken():this.pan();
+  if(this.cache.pan!==h){wk?.remove();this.wkEl=wk||this.wkEl;this.zet('pan',h);
+   const z=this.$('zoek');if(z){z.value=S.zoek;this.vulZoek()}if(inv&&this.$('nieuw'))this.$('nieuw').value=inv;if(['zoek','nieuw'].includes(f))this.$(f)?.focus();
+   if(this.houd===S.tab+S.rec)[...R.querySelectorAll('.rol,.stp,.ing')].forEach((e,i)=>e.scrollTop=rol[i]||0);this.houd=S.tab+S.rec}
+  const plek=st?this.$('mk'):R.querySelector('.tl');if(this.wkEl||wk){const w=this.wkEl||wk;if(w.parentElement!==plek)plek.append(w)}
+  for(const b of this.$('kant').children)b.setAttribute('aria-pressed',b.dataset.k===S.kant);
+  const av=this.avond;for(const k of['voor','achter'])for(const p of['dag','avond']){const e=this.$(`i-${k}-${p}`);if(e)e.style.opacity=+(S.kant===k&&(av?'avond':'dag')===p)}
+  const bo=this.$('boog');if(bo){const u=this.$(`i-voor-${av?'avond':'dag'}`)?.src;if(u&&bo.src!==u)bo.src=u}
+  const L=this.lampen();for(const l of L){const e=this.$('l-'+l.i);if(e)e.style.opacity=S.kant===l.kant&&l.on?(l.b/100)**.6*(av?1:.45):0}
+  this.zet('punten',L.filter(l=>l.kant===S.kant&&l.er).map(l=>`<button class="punt" data-l="${l.i}" style="left:${l.x}%;top:${l.y}%" aria-pressed="${l.on}" aria-label="${esc(l.naam)}"></button>`).join(''));
+  const pl=(i,x,y)=>{const e=this.$(i);e.style.left=x+'%';e.style.top=y+'%'};S.kant==='voor'?(pl('c-zon',78,17),pl('c-huis',50,56)):(pl('c-zon',49,37),pl('c-huis',80,63));pl('c-net',2.5,3.5);
+  this._tik();this._vul()}
+ _vul(){const n=new Date(),w={...this.waarden(),klok:uur(n),dag:hoofd(n.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'}))};for(const e of this.shadowRoot.querySelectorAll('[data-v]')){const x=w[e.dataset.v]??'';if(e.textContent!==x)e.textContent=x}}
+ _tik(){if(!this.C)return;const n=uur(new Date());if(this.$('klok')&&this.$('klok').textContent!==n){this.$('klok').textContent=n;this._vul()}
+  const W=this.wekkers(),nu=Date.now(),e=this.$('wk');for(const w of W)if(!w.klaar&&new Date(w.eind)-nu>1500)this.klaar.add(w.id);else if(new Date(w.eind)<=nu&&this.klaar.delete(w.id))bel();
+  const h=W.map(w=>{const r=Math.max(0,Math.ceil((new Date(w.eind)-nu)/1000)),k=w.klaar||!r;return `<button class="${k?'af':''}" data-ks="${esc(w.id)}" aria-label="${esc(w.naam)}: wekker weghalen">${ic('wekker')}${esc(w.naam)} ${k?'klaar':Math.floor(r/60)+':'+String(r%60).padStart(2,'0')}</button>`}).join('');
+  this.$('sch').classList.toggle('tw',W.length>0&&this.S.scherm==='huis');if(e&&this.cache.wk!==h){e.innerHTML=h;this.cache.wk=h}}
+
+ // ---- bedienen ----
+ doe(d,s,data,e){return this._h.callService(d,s,data,e?{entity_id:e}:undefined)}
+ lampZet(l,b){this.even[l.id]={b,tot:Date.now()+2500};setTimeout(()=>this._straks(),2600);(b?this.doe('light','turn_on',{brightness_pct:b},l.id):this.doe('light','turn_off',{},l.id))?.catch?.(()=>{delete this.even[l.id];this._straks()})}
+ vink(k,uid){const s=k+uid,w=this.wacht.get(s);if(w){clearTimeout(w.t);this.wacht.delete(s);return}
+  const doe=()=>this.doe('todo','update_item',{item:uid,status:'completed'},this.C[k]);this.wacht.set(s,{doe,t:setTimeout(async()=>{try{await doe()}catch(e){}this.wacht.delete(s);this._straks()},4000)})}
+ _luister(){if(this.geluisterd)return;this.geluisterd=true;const R=this.shadowRoot,S=this.S;
+  R.addEventListener('pointerdown',e=>{if(e.target.closest('button,input[type=range]'))this.sleep=true});for(const n of['pointerup','pointercancel'])window.addEventListener(n,()=>setTimeout(()=>{this.sleep=false},0));
+  R.addEventListener('submit',e=>{e.preventDefault();const i=this.$('nieuw'),d=i.value.split(',').map(x=>x.trim()).filter(Boolean);if(!d.length)return;i.value='';(async()=>{for(const x of d)await this.doe('todo','add_item',{item:x},this.C.boodschappen)})().catch(()=>{if(!i.value)i.value=d.join(', ')})});
+  R.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+   if(x.a==='menu'){this.dispatchEvent(new Event('hass-toggle-menu',{bubbles:true,composed:true}));return}
+   if(x.t){if(x.t==='recept'&&S.tab==='recept'){S.rec=S.groep=null;S.zoek=''}S.tab=x.t}
+   else if(x.a==='wissel'){S.scherm=S.scherm==='paars'?'huis':'paars';if(S.tab!=='recept')S.tab='huis';try{localStorage.setItem('ons-huis-scherm',S.scherm)}catch(err){}}
+   else if(x.a==='energie'){history.pushState(null,'','/energy');window.dispatchEvent(new CustomEvent('location-changed',{detail:{replace:false}}));return}
+   else if(x.vk)this.vink('klusjes',x.vk);else if(x.vb)this.vink('boodschappen',x.vb);
+   else if(x.rg)S.groep=x.rg;else if(x.rr){S.rec=x.rr;S.pers=this.rec.find(r=>r.id===x.rr).base}
+   else if(x.a==='terug'){if(S.rec)S.rec=null;else S.groep=null}
+   else if(x.a==='pmin')S.pers=Math.max(1,S.pers-1);else if(x.a==='pplus')S.pers=Math.min(20,S.pers+1);
+   else if(x.kw){geluid();const s=this.rec.find(r=>r.id===S.rec).steps[+x.kw];this.doe('huize_de_haan','kookwekker_starten',{naam:s[2]||'Wekker',minuten:+s[1]});return}
+   else if(x.ks){this.doe('huize_de_haan','kookwekker_stoppen',{id:x.ks});return}
+   else if(x.k)S.kant=x.k;
+   else if(x.l){const l=this.lampen()[+x.l];if(l.er){this.even[l.id]={b:l.on?0:l.v||100,tot:Date.now()+2500};setTimeout(()=>this._straks(),2600);this.doe('light',l.on?'turn_off':'turn_on',{},l.id)}}
+   else if(x.a==='uit'){for(const l of this.lampen())if(l.on)this.lampZet(l,0)}else return;
+   this._teken();if((x.rr||x.rg||x.a==='terug'||x.t)&&innerWidth<=700)this.scrollTo(0,0)});
+  R.addEventListener('input',e=>{const r=e.target;if(r.id==='zoek'){S.zoek=r.value;this.vulZoek();return}if(r.type!=='range')return;r.style.setProperty('--p',r.value+'%');const t=r.id==='s-alle'?null:this.$('t-'+r.id.slice(2));if(t)t.textContent=+r.value?r.value+'%':'Uit'});
+  R.addEventListener('change',e=>{const r=e.target;if(r.type!=='range')return;const b=+r.value,k=r.id.slice(2),L=this.lampen();if(k==='alle'){const a=L.filter(l=>l.on);for(const l of a.length?a:L.slice(0,1))this.lampZet(l,b)}else this.lampZet(L[+k],b);this.cache.pan=null;this._straks()})}
+}
+const eenheid=(r,n)=>r.unit==='personen'?(n===1?'persoon':'personen'):n===1&&r.unitOne?r.unitOne:r.unit;
+const kaartjes=a=>a.length?a.map(r=>`<button class="k" data-rr="${esc(r.id)}"><b>${esc(r.name)}</b><small>${esc(r.time)}</small></button>`).join(''):'<p>Geen recept gevonden.</p>';
+const hv=n=>{if(n==null)return '';if(n>=10)return nl(n>=100?Math.round(n/10)*10:Math.round(n));const h=Math.floor(n+.04),f=n-h;const b=[[.125,'⅛'],[.25,'¼'],[1/3,'⅓'],[.5,'½'],[2/3,'⅔'],[.75,'¾']].reduce((a,c)=>Math.abs(c[0]-f)<Math.abs(a[0]-f)?c:a,[f<.06?f:9,'']);return f<.06?String(h):f>.9?String(h+1):(h||'')+b[1]};
+let ac=null;const geluid=()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}};
+const bel=()=>{if(!ac)return;try{for(const [i,f] of [[0,880],[.22,1175]]){const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+i;o.frequency.value=f;g.gain.setValueAtTime(.25,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.9);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+1)}}catch(e){}};
+if(!customElements.get('ons-huis-scherm'))customElements.define('ons-huis-scherm',OnsHuisScherm);

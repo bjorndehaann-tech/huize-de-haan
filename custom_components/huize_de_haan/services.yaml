@@ -1,0 +1,22 @@
+kookwekker_starten:
+  fields:
+    naam:
+      required: true
+      example: Pasta
+      selector:
+        text:
+    minuten:
+      required: true
+      example: 10
+      selector:
+        number:
+          min: 1
+          max: 1440
+          unit_of_measurement: min
+          mode: box
+kookwekker_stoppen:
+  fields:
+    id:
+      required: true
+      selector:
+        text:

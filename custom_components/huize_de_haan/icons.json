@@ -7,6 +7,19 @@
       "boodschappen": {
         "default": "mdi:cart"
       }
+    },
+    "sensor": {
+      "kookwekkers": {
+        "default": "mdi:timer-outline"
+      }
+    }
+  },
+  "services": {
+    "kookwekker_starten": {
+      "service": "mdi:timer-plus-outline"
+    },
+    "kookwekker_stoppen": {
+      "service": "mdi:timer-off-outline"
     }
   }
 }
