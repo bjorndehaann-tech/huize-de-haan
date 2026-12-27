@@ -109,7 +109,7 @@ nav .ws{padding:0 calc(1.2*var(--u))}
 .leeg{color:var(--m);margin:0}
 .erbij{display:flex;gap:calc(.6*var(--u));margin-top:auto}.erbij input{flex:1;height:calc(4.2*var(--u));border:0;border-radius:calc(.9*var(--u));background:#ffffff1c;color:inherit;font:inherit;font-size:max(16px,1em);padding:0 calc(1.1*var(--u))}.erbij input::placeholder{color:var(--m)}.erbij button{width:calc(4.8*var(--u));border-radius:calc(.9*var(--u));background:var(--t);color:#0b2947;font-weight:600;font-size:1.3em}
 .pan.thuisp{grid-template-rows:auto minmax(0,1.15fr) minmax(0,1fr)}.thuisp .kaart{grid-column:span 3}.thuisp .kaart.br{grid-column:1/-1}
-.t.k small{white-space:normal}.kn.half{grid-column:span 4}.kn.half.stil{grid-column:span 2;background:#ffffff1c;color:inherit}.st i.n{background:var(--geel)}.g header small{font-weight:400;color:var(--m);font-size:1em}.weg{opacity:.55}
+.t.k small{white-space:normal}.lbl{position:absolute;left:78%;top:50%;transform:translateY(-50%);padding:.2em .6em;border-radius:9em;background:#071a30d9;font-size:calc(1.25*var(--u));font-weight:500;white-space:nowrap}.kn.half{grid-column:span 4}.kn.half.stil{grid-column:span 2;background:#ffffff1c;color:inherit}.st i.n{background:var(--geel)}.g header small{font-weight:400;color:var(--m);font-size:1em}.weg{opacity:.55}
 .paars .erbij button{background:#E8D3B0;color:#3B1420;border-radius:0}.paars .erbij input{border-radius:0}
 .par .rol{max-height:calc(17*var(--u))}.par .vk{padding-left:0}
 .twee-k .dag{padding:.18em 0}.twee-k .dag b{font:500 1.15em "Bodoni Moda",serif;width:5.6em}
@@ -246,7 +246,7 @@ class OnsHuisScherm extends HTMLElement{
   const av=this.avond;for(const k of['voor','achter'])for(const p of['dag','avond']){const e=this.$(`i-${k}-${p}`);if(e)e.style.opacity=+(S.kant===k&&(av?'avond':'dag')===p)}
   const bo=this.$('boog');if(bo){const u=this.$(`i-voor-${av?'avond':'dag'}`)?.src;if(u&&bo.src!==u)bo.src=u}
   const L=this.lampen();for(const l of L){const e=this.$('l-'+l.i);if(e)e.style.opacity=S.kant===l.kant&&l.on?(l.b/100)**.6*(av?1:.45):0}
-  this.zet('punten',L.filter(l=>l.kant===S.kant&&l.er).map(l=>`<button class="punt" data-l="${l.i}" style="left:${l.x}%;top:${l.y}%" aria-pressed="${l.on}" aria-label="${esc(l.naam)}"></button>`).join(''));
+  this.zet('punten',L.filter(l=>l.kant===S.kant&&l.er).map(l=>`<button class="punt" data-l="${l.i}" style="left:${l.x}%;top:${l.y}%" aria-pressed="${l.on}" aria-label="${esc(l.naam)}">${l.label?`<span class="lbl">${esc(l.label)}</span>`:''}</button>`).join(''));
   const pl=(i,x,y)=>{const e=this.$(i);e.style.left=x+'%';e.style.top=y+'%'};S.kant==='voor'?(pl('c-zon',78,17),pl('c-huis',50,56)):(pl('c-zon',49,37),pl('c-huis',80,63));pl('c-net',2.5,3.5);
   this._tik();this._vul()}
  _vul(){const n=new Date(),w={...this.waarden(),klok:uur(n),dag:hoofd(n.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'}))};for(const e of this.shadowRoot.querySelectorAll('[data-v]')){const x=w[e.dataset.v]??'';if(e.textContent!==x)e.textContent=x}}
