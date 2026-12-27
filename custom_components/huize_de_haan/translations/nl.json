@@ -1,0 +1,33 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Huize de Haan",
+        "description": "Log in met hetzelfde e-mailadres en wachtwoord als in de app. Het wachtwoord wordt niet bewaard.",
+        "data": {
+          "email": "E-mail",
+          "password": "Wachtwoord"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-mailadres of wachtwoord klopt niet.",
+      "cannot_connect": "Firebase is niet bereikbaar. Probeer het zo nog eens."
+    },
+    "abort": {
+      "already_configured": "Dit account is al gekoppeld.",
+      "reauth_successful": "Opnieuw ingelogd.",
+      "wrong_account": "Log in met hetzelfde account als eerst."
+    }
+  },
+  "entity": {
+    "todo": {
+      "klusjes": {
+        "name": "Klusjes"
+      },
+      "boodschappen": {
+        "name": "Boodschappen"
+      }
+    }
+  }
+}

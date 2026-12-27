@@ -1,0 +1,12 @@
+{
+  "domain": "huize_de_haan",
+  "name": "Huize de Haan",
+  "codeowners": ["@bjorndehaann-tech"],
+  "config_flow": true,
+  "documentation": "https://github.com/bjorndehaann-tech/huize-de-haan",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/bjorndehaann-tech/huize-de-haan/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

@@ -1,0 +1,12 @@
+{
+  "entity": {
+    "todo": {
+      "klusjes": {
+        "default": "mdi:broom"
+      },
+      "boodschappen": {
+        "default": "mdi:cart"
+      }
+    }
+  }
+}

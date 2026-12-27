@@ -1,0 +1,33 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Huize de Haan",
+        "description": "Sign in with the same email and password as in the app. The password is not stored.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Email or password is incorrect.",
+      "cannot_connect": "Cannot reach Firebase. Please try again."
+    },
+    "abort": {
+      "already_configured": "This account is already linked.",
+      "reauth_successful": "Signed in again.",
+      "wrong_account": "Sign in with the same account as before."
+    }
+  },
+  "entity": {
+    "todo": {
+      "klusjes": {
+        "name": "Klusjes"
+      },
+      "boodschappen": {
+        "name": "Boodschappen"
+      }
+    }
+  }
+}
