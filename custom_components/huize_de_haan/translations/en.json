@@ -32,6 +32,15 @@
     "sensor": {
       "kookwekkers": {
         "name": "Kookwekkers"
+      },
+      "stroomprijs": {
+        "name": "Stroomprijs"
+      },
+      "terugleverprijs": {
+        "name": "Terugleverprijs"
+      },
+      "gasprijs": {
+        "name": "Gasprijs"
       }
     }
   },

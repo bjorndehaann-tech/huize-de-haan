@@ -9,6 +9,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .api import HaanApi
 from .const import CONF_REFRESH_TOKEN
 from .coordinator import HaanConfigEntry, HaanCoordinator
+from .prijzen import PrijsCoordinator
 from .scherm import async_start, async_stop
 
 PLATFORMS = [Platform.SENSOR, Platform.TODO]
@@ -20,6 +21,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: HaanConfigEntry) -> bool
     coordinator = HaanCoordinator(hass, entry, api)
     await coordinator.async_config_entry_first_refresh()
     coordinator.wekkers = await async_start(hass)
+    coordinator.prijzen = PrijsCoordinator(hass, entry)
+    await coordinator.prijzen.async_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True

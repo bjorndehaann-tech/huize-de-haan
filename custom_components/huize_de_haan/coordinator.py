@@ -13,6 +13,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .api import HaanApi, HaanAuthError, HaanError
 from .const import DOMAIN, SCAN_INTERVAL
+from .prijzen import PrijsCoordinator
 from .scherm import Wekkers
 
 _LOGGER = logging.getLogger(__name__)
@@ -33,6 +34,7 @@ class HaanCoordinator(DataUpdateCoordinator[HaanData]):
 
     config_entry: HaanConfigEntry
     wekkers: Wekkers
+    prijzen: PrijsCoordinator
 
     def __init__(self, hass: HomeAssistant, entry: HaanConfigEntry, api: HaanApi) -> None:
         """Stel het ritme in."""

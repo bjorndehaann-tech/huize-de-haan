@@ -109,7 +109,7 @@ nav .ws{padding:0 calc(1.2*var(--u))}
 .leeg{color:var(--m);margin:0}
 .erbij{display:flex;gap:calc(.6*var(--u));margin-top:auto}.erbij input{flex:1;height:calc(4.2*var(--u));border:0;border-radius:calc(.9*var(--u));background:#ffffff1c;color:inherit;font:inherit;font-size:max(16px,1em);padding:0 calc(1.1*var(--u))}.erbij input::placeholder{color:var(--m)}.erbij button{width:calc(4.8*var(--u));border-radius:calc(.9*var(--u));background:var(--t);color:#0b2947;font-weight:600;font-size:1.3em}
 .pan.thuisp{grid-template-rows:auto minmax(0,1.15fr) minmax(0,1fr)}.thuisp .kaart{grid-column:span 3}.thuisp .kaart.br{grid-column:1/-1}
-.t.k small{white-space:normal}.weg{opacity:.55}
+.t.k small{white-space:normal}.kn.half{grid-column:span 4}.kn.half.stil{grid-column:span 2;background:#ffffff1c;color:inherit}.st i.n{background:var(--geel)}.g header small{font-weight:400;color:var(--m);font-size:1em}.weg{opacity:.55}
 .paars .erbij button{background:#E8D3B0;color:#3B1420;border-radius:0}.paars .erbij input{border-radius:0}
 .par .rol{max-height:calc(17*var(--u))}.par .vk{padding-left:0}
 .twee-k .dag{padding:.18em 0}.twee-k .dag b{font:500 1.15em "Bodoni Moda",serif;width:5.6em}
@@ -119,6 +119,8 @@ const G='var(--geel)',M='var(--groen)',GAS='#ff9b5c';
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]||I.huis}"/></svg>`;
 const nl=(n,d=0)=>Number(n).toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const PRIJS='sensor.huize_de_haan_stroomprijs';
+const euro=x=>'€\u00a0'+nl(x,2);
 const hoofd=s=>s?s[0].toUpperCase()+s.slice(1):s;
 const TABS=[['huis','Overzicht','home'],['licht','Lampen','lamp'],['stroom','Energie','zon'],['thuis','Huishouden','klus'],['recept','Recepten','kook']];
 const WEER={'clear-night':'Helder',cloudy:'Bewolkt',exceptional:'Extreem weer',fog:'Mist',hail:'Hagel',lightning:'Onweer','lightning-rainy':'Onweer en regen',partlycloudy:'Half bewolkt',pouring:'Zware regen',rainy:'Regen',snowy:'Sneeuw','snowy-rainy':'Natte sneeuw',sunny:'Zonnig',windy:'Veel wind','windy-variant':'Veel wind'};
@@ -149,7 +151,7 @@ class OnsHuisScherm extends HTMLElement{
  _start(){if(this.op||!this._h||!this._p||!this.isConnected)return;this.op=true;this.uit=[];const C=this.C;
   if(!document.getElementById('ons-huis-letters')){const l=document.createElement('link');l.id='ons-huis-letters';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..700;1,6..96,500&family=Jost:wght@400;500;600&display=swap';document.head.append(l)}
   if(!C){this.ids=[];this.shadowRoot.innerHTML=`<style>${CSS}</style><main><div class="maat"><div class="sch"><button class="menu" data-a="menu" aria-label="Menu">${ic('menu')}</button><p class="melding">Bijna klaar. Ga naar Instellingen, Apparaten en diensten, Huize de Haan, klik op het tandwiel en voeg het zipbestand toe.</p></div></div></main>`;this._luister();return}
-  this.ids=['sun.sun',C.weer,...Object.values(C.zon),...Object.values(C.net),C.gas,...Object.values(C.vaatwasser),C.afval.eerst,...Object.values(C.afval.soorten),...C.lampen.map(l=>l.id),C.klusjes,C.wekkers].filter(Boolean);
+  this.ids=['sun.sun',C.weer,...Object.values(C.zon),...Object.values(C.net),C.gas,...Object.values(C.vaatwasser),C.afval.eerst,...Object.values(C.afval.soorten),...C.lampen.map(l=>l.id),C.klusjes,C.wekkers,PRIJS].filter(Boolean);
   this.shadowRoot.innerHTML=`<style>${CSS}</style><main><div class="maat"><div class="sch" id="sch"><div class="top"><div class="tl"><button class="menu" id="menu" data-a="menu" aria-label="Menu">${ic('menu')}</button><b id="klok"></b><div class="wk" id="wk" role="status"></div></div><nav id="nav" aria-label="Schermen"></nav></div>
 <div class="links"><div class="beeld" id="beeld">${['voor','achter'].map(k=>`<img id="i-${k}-dag" data-src="${k}-dag.jpg" alt="${hoofd(k)}kant van ons huis"><img id="i-${k}-avond" data-src="${k}-schemer.jpg" alt="">`).join('')}${C.lampen.map((l,i)=>`<img class="l" id="l-${i}" data-src="${esc(l.laag)}" alt="">`).join('')}
 <div class="chip" id="c-zon">Zon <em>${v('zon')}</em></div><div class="chip" id="c-huis">Huis <em>${v('huis')}</em></div><div class="chip" id="c-net">${v('netN')} <em>${v('netW')}</em></div><div id="punten"></div>
@@ -193,13 +195,20 @@ class OnsHuisScherm extends HTMLElement{
   return L.slice(0,n).map(k=>`<button class="vk" data-vk="${esc(k.uid)}" aria-pressed="${this.wacht.has('klusjes'+k.uid)}"><span>${esc(k.summary)}</span>${o[k.uid]?`<small>${esc(o[k.uid])} pakt dit</small>`:''}</button>`).join('')}
  boodRij(){const L=this.lijst.boodschappen;if(!L)return '<p class="leeg">Laden…</p>';return L.length?L.map(k=>`<button class="vk" data-vb="${esc(k.uid)}" aria-pressed="${this.wacht.has('boodschappen'+k.uid)}"><span>${esc(k.summary)}</span></button>`).join(''):'<p class="leeg">Niets op de lijst</p>'}
  dagen(n){const A=this.agenda;if(!A)return '<p class="leeg">Laden…</p>';return A.length?A.slice(0,n).map(e=>{const d=e.b<new Date().setHours(0,0,0,0)?new Date():e.b;return `<p class="dag"><b>${dagnaam(d)}</b><span>${e.heel?'':uur(e.b)+' '}${esc(e.t)}</span></p>`}).join(''):`<p class="leeg">${A.fout?'Agenda is niet bereikbaar':'Geen afspraken de komende twee weken'}</p>`}
+ uren(){return (this.st(PRIJS)?.attributes.uren||[]).map(([s,p])=>({s:new Date(s),p}))}
+ blok(U,n){let b=null;for(let i=0;i+n<=U.length;i++){const w=U.slice(i,i+n);if(w[n-1].s-w[0].s!==(n-1)*36e5)continue;const g=w.reduce((a,u)=>a+u.p,0)/n;if(!b||g<b.g-1e-9)b={g,v:w[0].s,t:new Date(+w[n-1].s+36e5)}}return b}
+ prijzen(){const U=this.uren(),nu=Math.floor(Date.now()/36e5)*36e5;if(!U.length)return `<div class="k g" style="grid-row:span 3"><header><span>Stroomprijzen</span></header><p class="leeg">Nog geen prijzen. Voeg in Home Assistant de integratie EnergyZero toe.</p><div></div></div>`;
+  const R=U.filter(u=>+u.s>=nu),b=this.blok(R,Math.min(3,R.length)),d=R.reduce((a,u)=>u.p>a.p?u:a),n=R[0],mx=Math.max(...U.map(u=>u.p),.05),w=u=>`${dagnaam(u).toLowerCase()} ${uur(u)}`;
+  const dag=t=>{const u=U.filter(x=>dagnaam(x.s)===t);return u.length?`<div class="k g"><header><span>${t}</span><small>${t==='Vandaag'&&+n?.s===nu?`<b style="font-size:inherit;color:${G}">nu ${euro(n.p)}</b> · `:''}gemiddeld ${euro(u.reduce((a,x)=>a+x.p,0)/u.length)}</small></header><div class="st">${u.map(x=>`<i class="${x.s>=b.v&&x.s<b.t?'b':+x.s===nu?'n':+x.s<nu?'z':'p'}" style="height:${Math.max(3,x.p/mx*100)}%" title="${uur(x.s)} · ${euro(x.p)}"></i>`).join('')}</div><div class="as"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></div>`:`<div class="k g"><header><span>${t}</span></header><p class="leeg">De prijzen van morgen komen rond 15:00 uur.</p><div></div></div>`};
+  return this.t('blad',`Goedkoopst ${euro(b.g)}`,`${w(b.v)}–${uur(b.t)}`,'h',M)+this.t('net',`Duurst ${euro(d.p)}`,w(d.s),'h',GAS)+dag('Vandaag')+dag('Morgen')}
  kaart(i,n,x,sub='',c='',k=''){return `<div class="k kaart ${k}"${c?` style="--c:${c}"`:''}><h3>${ic(i)}${n}${sub?`<small>${sub}</small>`:''}</h3>${x}</div>`}
  pan(){const S=this.S,L=this.lampen(),gem=(a=>a.length?Math.round(a.reduce((s,l)=>s+l.b,0)/a.length):0)(L.filter(l=>l.on));
   if(S.tab==='huis'){const K=this.lijst.klusjes;return this.t('zon','Zon',v('zon'),'',G)+this.t('huis','Huis',v('huis'))+this.t('buiten',v('buitenW'),v('buiten'))+this.t('weer','Morgen',this.morgen(),'h')+this.t('bak','Container',this.afvalT(),'h br',M)
    +`<div class="k d"><div class="kop" style="--c:${G}">${ic('lamp')}<span>Licht<small id="lt">${this.lichtT()}</small></span></div>${this.schuif('s-alle',gem,'Helderheid van de lampen die aan zijn')}</div>`
    +`<button class="k d" data-t="thuis" style="text-align:left"><div class="kop" style="--c:${M}">${ic('klus')}<span>Klusjes<small>${K?K.length?K.length+' open':'Alles gedaan':'…'}</small></span></div><div class="kop">${ic('klok')}<span>${this.agenda?.[0]?`${esc(this.agenda[0].t)}<small>${dagnaam(this.agenda[0].b)}${this.agenda[0].heel?'':', '+uur(this.agenda[0].b)}</small>`:'Agenda<small>Niets gepland</small>'}</span></div></button>`+this.grafiek()}
   if(S.tab==='licht')return L.map(l=>`<div class="k la${l.er?'':' weg'}"><div class="kop" style="--c:${l.on?G:'var(--m)'}">${ic(l.icoon)}<span>${esc(l.naam)}<small id="t-${l.i}">${l.er?l.on?l.b+'%':'Uit':'Niet bereikbaar'}</small></span><button class="sw" data-l="${l.i}" aria-pressed="${l.on}" aria-label="${esc(l.naam)}"></button></div>${this.schuif('s-'+l.i,l.b,'Helderheid '+l.naam)}</div>`).join('')+`<button class="kn" data-a="uit">Alles uit</button>`;
-  if(S.tab==='stroom')return this.t('zon','Zon',v('zon'),'',G)+this.t('huis','Huis',v('huis'))+this.t('net',v('netN'),v('netW'))+this.grafiek()+this.t('net','Afgenomen',v('af'),'')+this.t('blad','Teruggeleverd',v('te'),'',M)+this.t('gas','Gas',v('gas'),'',GAS)+`<button class="kn" data-a="energie">Alle cijfers en geschiedenis</button>`;
+  if(S.tab==='stroom'&&S.prijs)return this.prijzen()+`<button class="kn" data-a="prijs">Verberg prijzen</button>`;
+  if(S.tab==='stroom')return this.t('zon','Zon',v('zon'),'',G)+this.t('huis','Huis',v('huis'))+this.t('net',v('netN'),v('netW'))+this.grafiek()+this.t('net','Afgenomen',v('af'),'')+this.t('blad','Teruggeleverd',v('te'),'',M)+this.t('gas','Gas',v('gas'),'',GAS)+`<button class="kn half" data-a="prijs">Wanneer is stroom goedkoop?</button><button class="kn half stil" data-a="energie">Alle cijfers</button>`;
   if(S.tab==='thuis'){const K=this.lijst.klusjes,B=this.lijst.boodschappen,a=Object.entries(this.C.afval.soorten).map(([n,i])=>[n,this.datum(this.st(i)?.state)]).filter(x=>x[1]).sort((x,y)=>x[1]-y[1]);
    return this.t('vaat','Vaatwasser',v('vaat'),'h')+this.t('bak','Container',this.afvalT(),'h',M)
    +this.kaart('klus','Klusjes',`<div class="rol">${this.klusRij()}</div>`,K?.length?K.length+' open':'',G)
@@ -258,6 +267,7 @@ class OnsHuisScherm extends HTMLElement{
    if(x.a==='menu'){this.dispatchEvent(new Event('hass-toggle-menu',{bubbles:true,composed:true}));return}
    if(x.t){if(x.t==='recept'&&S.tab==='recept'){S.rec=S.groep=null;S.zoek=''}S.tab=x.t}
    else if(x.a==='wissel'){S.scherm=S.scherm==='paars'?'huis':'paars';if(S.tab!=='recept')S.tab='huis';try{localStorage.setItem('ons-huis-scherm',S.scherm)}catch(err){}}
+   else if(x.a==='prijs')S.prijs=!S.prijs;
    else if(x.a==='energie'){history.pushState(null,'','/energy');window.dispatchEvent(new CustomEvent('location-changed',{detail:{replace:false}}));return}
    else if(x.vk)this.vink('klusjes',x.vk);else if(x.vb)this.vink('boodschappen',x.vb);
    else if(x.rg)S.groep=x.rg;else if(x.rr){S.rec=x.rr;S.pers=this.rec.find(r=>r.id===x.rr).base}

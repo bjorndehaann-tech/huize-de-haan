@@ -1,18 +1,53 @@
-"""De lopende kookwekkers, zodat elk scherm ze toont."""
+"""Kookwekkers en de prijzen van ANWB Energie."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import (
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import HaanConfigEntry
+from .prijzen import PrijsCoordinator, Prijzen, alles_in
 from .scherm import SIGNAL_WEKKERS, Wekkers
+
+
+@dataclass(frozen=True, kw_only=True)
+class PrijsSoort(SensorEntityDescription):
+    """Een prijs en hoe je hem berekent."""
+
+    waarde: Callable[[Prijzen], float | None]
+
+
+PRIJZEN = (
+    PrijsSoort(
+        key="stroomprijs",
+        native_unit_of_measurement="€/kWh",
+        waarde=lambda p: p.stroom_nu(),
+    ),
+    PrijsSoort(
+        key="terugleverprijs",
+        native_unit_of_measurement="€/kWh",
+        waarde=lambda p: p.terug_nu(),
+    ),
+    PrijsSoort(
+        key="gasprijs",
+        native_unit_of_measurement="€/m³",
+        waarde=lambda p: p.gas_nu(),
+    ),
+)
 
 
 async def async_setup_entry(
@@ -20,8 +55,19 @@ async def async_setup_entry(
     entry: HaanConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Maak de sensor aan."""
-    async_add_entities([Kookwekkers(entry, entry.runtime_data.wekkers)])
+    """Maak de sensoren aan."""
+    data = entry.runtime_data
+    async_add_entities(
+        [
+            Kookwekkers(entry, data.wekkers),
+            *(Prijs(entry, data.prijzen, soort) for soort in PRIJZEN),
+        ]
+    )
+
+    async def heel_uur(_: Any) -> None:
+        await data.prijzen.async_refresh()
+
+    entry.async_on_unload(async_track_time_change(hass, heel_uur, minute=0, second=1))
 
 
 class Kookwekkers(SensorEntity):
@@ -56,3 +102,44 @@ class Kookwekkers(SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         """De wekkers zelf."""
         return {"wekkers": [dict(w) for w in self._wekkers.lijst.values()]}
+
+
+class Prijs(CoordinatorEntity[PrijsCoordinator], SensorEntity):
+    """Prijs inclusief opslag, energiebelasting en btw."""
+
+    entity_description: PrijsSoort
+    _attr_has_entity_name = True
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 3
+    _unrecorded_attributes = frozenset({"uren"})
+
+    def __init__(
+        self, entry: HaanConfigEntry, coordinator: PrijsCoordinator, soort: PrijsSoort
+    ) -> None:
+        """Koppel aan het apparaat Huize de Haan."""
+        super().__init__(coordinator)
+        self.entity_description = soort
+        self._attr_translation_key = soort.key
+        self._attr_unique_id = f"{entry.unique_id}_{soort.key}"
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
+
+    @property
+    def available(self) -> bool:
+        """Beschikbaar als er een prijs voor nu is."""
+        return self.native_value is not None
+
+    @property
+    def native_value(self) -> float | None:
+        """De prijs van nu."""
+        prijs = self.entity_description.waarde(self.coordinator.data)
+        return None if prijs is None else round(prijs, 5)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Alle bekende uren van vandaag en morgen, voor de grafiek."""
+        if self.entity_description.key != "stroomprijs":
+            return None
+        stroom = self.coordinator.data.stroom
+        return {
+            "uren": [[s.isoformat(), round(alles_in(s, stroom[s]), 4)] for s in sorted(stroom)]
+        }

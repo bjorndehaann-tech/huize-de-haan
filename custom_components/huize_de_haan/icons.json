@@ -11,6 +11,15 @@
     "sensor": {
       "kookwekkers": {
         "default": "mdi:timer-outline"
+      },
+      "stroomprijs": {
+        "default": "mdi:cash-clock"
+      },
+      "terugleverprijs": {
+        "default": "mdi:cash-plus"
+      },
+      "gasprijs": {
+        "default": "mdi:fire"
       }
     }
   },
