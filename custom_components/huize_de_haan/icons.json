@@ -21,6 +21,11 @@
       "gasprijs": {
         "default": "mdi:fire"
       }
+    },
+    "switch": {
+      "keukenscherm": {
+        "default": "mdi:tablet-dashboard"
+      }
     }
   },
   "services": {

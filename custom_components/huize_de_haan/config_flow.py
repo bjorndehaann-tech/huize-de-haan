@@ -22,6 +22,10 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     FileSelector,
     FileSelectorConfig,
+    SelectOptionDict,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
@@ -29,6 +33,7 @@ from homeassistant.helpers.selector import (
 
 from .api import HaanApi, HaanAuthError, HaanError
 from .const import CONF_REFRESH_TOKEN, DOMAIN
+from .nest import async_zoek
 from .scherm import bestanden_map, pak_uit
 
 SCHEMA = vol.Schema(
@@ -93,9 +98,70 @@ def _verwerk(hass: HomeAssistant, file_id: str) -> None:
 
 
 class HaanOptionsFlow(OptionsFlow):
-    """Voegt huisplaatjes, recepten en instellingen toe."""
+    """Voegt eigen bestanden toe of kiest het Nest-scherm."""
+
+    def __init__(self) -> None:
+        """Nog niet gezocht."""
+        self._schermen: dict[str, dict[str, Any]] = {}
 
     async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Kies wat je wilt instellen."""
+        return self.async_show_menu(step_id="init", menu_options=["bestanden", "scherm"])
+
+    async def async_step_scherm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Kies op welk scherm het dashboard komt. Een IP-adres mag ook."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            keuze = user_input["scherm"].strip()
+            scherm = self._schermen.get(keuze)
+            if scherm is None and keuze != "geen":
+                scherm = next(
+                    (s for s in await async_zoek(self.hass, [keuze]) if s["host"] == keuze),
+                    None,
+                )
+            if scherm is None and keuze != "geen":
+                errors["base"] = "scherm_niet_gevonden"
+            else:
+                opties = {k: v for k, v in self.config_entry.options.items() if k != "scherm"}
+                if scherm is not None:
+                    opties["scherm"] = scherm
+                self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+                return self.async_create_entry(data=opties)
+        nu = self.config_entry.options.get("scherm")
+        gevonden = {s["uuid"]: s for s in ([nu] if nu else [])}
+        gevonden |= {s["uuid"]: s for s in await async_zoek(self.hass)}
+        self._schermen = gevonden
+        op_volgorde = sorted(gevonden.values(), key=lambda s: ("Hub" not in s["model"], s["naam"]))
+        standaard = nu["uuid"] if nu else op_volgorde[0]["uuid"] if op_volgorde else vol.UNDEFINED
+        return self.async_show_form(
+            step_id="scherm",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("scherm", default=standaard): SelectSelector(
+                        SelectSelectorConfig(
+                            options=[
+                                *(
+                                    SelectOptionDict(
+                                        value=s["uuid"], label=f"{s['naam']} ({s['model']})"
+                                    )
+                                    for s in op_volgorde
+                                ),
+                                SelectOptionDict(value="geen", label="Geen scherm"),
+                            ],
+                            custom_value=True,
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    )
+                }
+            ),
+            errors=errors,
+        )
+
+    async def async_step_bestanden(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Vraag om het zipbestand en herstart daarna de koppeling."""
@@ -111,7 +177,7 @@ class HaanOptionsFlow(OptionsFlow):
                 self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
                 return self.async_create_entry(data=dict(self.config_entry.options))
         return self.async_show_form(
-            step_id="init",
+            step_id="bestanden",
             data_schema=vol.Schema(
                 {vol.Required("bestand"): FileSelector(FileSelectorConfig(accept=".zip"))}
             ),

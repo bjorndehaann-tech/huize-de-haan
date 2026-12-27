@@ -2,6 +2,7 @@
   "domain": "huize_de_haan",
   "name": "Huize de Haan",
   "after_dependencies": [
+    "cast",
     "energyzero",
     "recorder"
   ],
@@ -13,12 +14,16 @@
     "file_upload",
     "frontend",
     "http",
-    "panel_custom"
+    "network",
+    "panel_custom",
+    "zeroconf"
   ],
   "documentation": "https://github.com/bjorndehaann-tech/huize-de-haan",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/bjorndehaann-tech/huize-de-haan/issues",
-  "requirements": [],
-  "version": "1.2.3"
+  "requirements": [
+    "PyChromecast>=14.0.0"
+  ],
+  "version": "1.3.0"
 }

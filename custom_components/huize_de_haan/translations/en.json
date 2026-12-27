@@ -42,20 +42,40 @@
       "gasprijs": {
         "name": "Gasprijs"
       }
+    },
+    "switch": {
+      "keukenscherm": {
+        "name": "Keukenscherm"
+      }
     }
   },
   "options": {
     "step": {
-      "init": {
+      "bestanden": {
         "title": "Dashboard files",
         "description": "Choose the zip file with your house pictures, recipes and settings. It stays in your own Home Assistant.",
         "data": {
           "bestand": "Zip file"
         }
+      },
+      "init": {
+        "title": "Set up the dashboard",
+        "menu_options": {
+          "bestanden": "Add your own files",
+          "scherm": "Dashboard on a Nest display"
+        }
+      },
+      "scherm": {
+        "title": "Dashboard on a Nest display",
+        "description": "Choose the display for the dashboard. If it is not listed, enter its IP address. The dashboard starts within a minute.",
+        "data": {
+          "scherm": "Display"
+        }
       }
     },
     "error": {
-      "invalid_file": "This is not the right zip file."
+      "invalid_file": "This is not the right zip file.",
+      "scherm_niet_gevonden": "Display not found. Is it on and on the same Wi-Fi?"
     }
   },
   "services": {

@@ -9,10 +9,11 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .api import HaanApi
 from .const import CONF_REFRESH_TOKEN
 from .coordinator import HaanConfigEntry, HaanCoordinator
+from .nest import SIGNAL_NEST, async_gebruiker, async_start_nest
 from .prijzen import PrijsCoordinator
 from .scherm import async_start, async_stop
 
-PLATFORMS = [Platform.SENSOR, Platform.TODO]
+PLATFORMS = [Platform.SENSOR, Platform.SWITCH, Platform.TODO]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: HaanConfigEntry) -> bool:
@@ -23,6 +24,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HaanConfigEntry) -> bool
     coordinator.wekkers = await async_start(hass)
     coordinator.prijzen = PrijsCoordinator(hass, entry)
     await coordinator.prijzen.async_refresh()
+    coordinator.nest = await async_start_nest(hass, entry.options.get("scherm"))
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -33,4 +35,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: HaanConfigEntry) -> boo
     ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if ok:
         async_stop(hass, entry.runtime_data.wekkers)
+        if (nest := entry.runtime_data.nest) is not None:
+            hass.data.pop(SIGNAL_NEST, None)
+            await nest.async_einde()
     return ok
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: HaanConfigEntry) -> None:
+    """Haal de gebruiker van het scherm weg."""
+    if (user := await async_gebruiker(hass, maken=False)) is not None:
+        await hass.auth.async_remove_user(user)

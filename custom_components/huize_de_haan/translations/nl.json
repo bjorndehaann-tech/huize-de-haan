@@ -42,20 +42,40 @@
       "gasprijs": {
         "name": "Gasprijs"
       }
+    },
+    "switch": {
+      "keukenscherm": {
+        "name": "Keukenscherm"
+      }
     }
   },
   "options": {
     "step": {
-      "init": {
+      "bestanden": {
         "title": "Bestanden voor het dashboard",
         "description": "Kies het zipbestand met jullie huisplaatjes, recepten en instellingen. Het blijft in je eigen Home Assistant.",
         "data": {
           "bestand": "Zipbestand"
         }
+      },
+      "init": {
+        "title": "Dashboard instellen",
+        "menu_options": {
+          "bestanden": "Eigen bestanden toevoegen",
+          "scherm": "Dashboard op een Nest-scherm"
+        }
+      },
+      "scherm": {
+        "title": "Dashboard op een Nest-scherm",
+        "description": "Kies het scherm waar het dashboard op moet. Staat het er niet bij, vul dan het IP-adres in. Na het verzenden start het dashboard binnen een minuut.",
+        "data": {
+          "scherm": "Scherm"
+        }
       }
     },
     "error": {
-      "invalid_file": "Dit is niet het juiste zipbestand."
+      "invalid_file": "Dit is niet het juiste zipbestand.",
+      "scherm_niet_gevonden": "Dit scherm is niet gevonden. Staat het aan en zit het op dezelfde wifi?"
     }
   },
   "services": {

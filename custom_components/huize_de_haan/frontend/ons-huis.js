@@ -98,7 +98,8 @@ nav .ws{padding:0 calc(1.2*var(--u))}
 .sch.start .pan{display:block}.kl{flex-direction:column}.mk{justify-content:flex-start}.twee-k{grid-template-columns:1fr}.naarrec{min-height:56px;margin:6px 0 18px}.vk{min-height:44px}.boog{height:380px}nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}nav button{font-size:12px}.paars nav{grid-template-columns:repeat(3,minmax(0,1fr))}.sch.vol .pan{display:block}.rk{flex-wrap:wrap;margin-bottom:12px}.rk small{margin-left:0;width:100%;white-space:normal}.zoek{width:100%}.rs{grid-template-columns:1fr 1fr;overflow:visible}.rs.twee{grid-template-columns:1fr}.rs button{min-height:76px}.kook{display:block}.ing,.stp{overflow:visible}.stp{margin-top:14px}.tl{flex-wrap:wrap}.wk{flex-wrap:wrap}.stp li{align-items:flex-start;flex-wrap:wrap}.stp li span{flex:1 1 70%}.stp li button{margin-left:44px}.chip{font-size:13px}.st{height:90px}
 }
 
-.maat{width:min(100%,calc(100dvh*1.70667));margin:auto}
+.maat{width:min(100%,calc(100vh*1.70667));width:min(100%,calc(100dvh*1.70667));margin:auto}
+:host([nest]){overflow:hidden}:host([nest]) .erbij,:host([nest]) .zoek,:host([nest]) .kn.stil{display:none}:host([nest]) .kn.half{grid-column:1/-1}
 .menu{display:grid;place-items:center;width:calc(4.4*var(--u));height:calc(4.4*var(--u));border-radius:50%;background:#ffffff12;padding:0;flex:none}
 .sch.naar{outline:0}.melding{grid-column:1/-1;margin:auto;max-width:44ch;text-align:center;font-size:calc(1.9*var(--u));line-height:1.5}
 .kaart{padding:calc(1*var(--u)) calc(1.4*var(--u));display:flex;flex-direction:column;gap:calc(.3*var(--u));min-height:0}

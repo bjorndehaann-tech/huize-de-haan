@@ -11,3 +11,7 @@ Klusjes, boodschappen en complimentjes voor thuis.
 1. Ga naar **Instellingen > Marketplace** en kies rechtsboven **Toevoegen via link**.
 2. Vul `bjorndehaann-tech/huize-de-haan` in en installeer.
 3. Voeg bij **Apparaten & diensten** de integratie **Huize de Haan** toe en log in met je account van de app. Het wachtwoord wordt niet bewaard.
+
+## Dashboard op een Nest-scherm
+
+Instellingen, Apparaten en diensten, Huize de Haan, tandwiel, **Dashboard op een Nest-scherm**. Daarna zet de schakelaar `Keukenscherm` het dashboard aan (dashboard) of uit (fotolijst). Het scherm gebruikt [DashCast](https://github.com/stestagg/dashcast), een eigen gebruiker zonder beheerrechten en een toegangssleutel die een half uur geldig is.
