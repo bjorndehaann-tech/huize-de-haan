@@ -22,6 +22,9 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     FileSelector,
     FileSelectorConfig,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -36,6 +39,7 @@ from .const import CONF_REFRESH_TOKEN, DOMAIN
 from .fotos import async_fotos, async_link
 from .nest import async_zoek
 from .scherm import bestanden_map, pak_uit
+from .seintjes import STANDAARD
 
 SCHEMA = vol.Schema(
     {
@@ -109,7 +113,7 @@ class HaanOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Kies wat je wilt instellen."""
-        return self.async_show_menu(step_id="init", menu_options=["bestanden", "scherm", "fotos"])
+        return self.async_show_menu(step_id="init", menu_options=["bestanden", "scherm", "fotos", "seintjes"])
 
     async def async_step_scherm(
         self, user_input: dict[str, Any] | None = None
@@ -157,6 +161,51 @@ class HaanOptionsFlow(OptionsFlow):
                             mode=SelectSelectorMode.DROPDOWN,
                         )
                     )
+                }
+            ),
+            errors=errors,
+        )
+
+    async def async_step_seintjes(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Wanneer er een seintje over stroom komt."""
+        errors: dict[str, str] = {}
+        nu = STANDAARD | self.config_entry.options.get("seintjes", {}) | (user_input or {})
+        if user_input is not None:
+            if user_input.pop("proef", False):
+                if not await self.config_entry.runtime_data.seintjes.async_proef():
+                    errors["base"] = "bericht_mislukt"
+            if user_input["goedkoop"] >= user_input["duur"]:
+                errors["base"] = "grenzen"
+            if not errors:
+                self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+                return self.async_create_entry(
+                    data={**self.config_entry.options, "seintjes": user_input}
+                )
+
+        def getal(laag: float, hoog: float, stap: float, eenheid: str) -> NumberSelector:
+            return NumberSelector(
+                NumberSelectorConfig(
+                    min=laag,
+                    max=hoog,
+                    step=stap,
+                    unit_of_measurement=eenheid,
+                    mode=NumberSelectorMode.BOX,
+                )
+            )
+
+        return self.async_show_form(
+            step_id="seintjes",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("prijs_aan", default=nu["prijs_aan"]): bool,
+                    vol.Required("goedkoop", default=nu["goedkoop"]): getal(-1, 1, 0.01, "€"),
+                    vol.Required("duur", default=nu["duur"]): getal(0, 3, 0.01, "€"),
+                    vol.Required("zon_aan", default=nu["zon_aan"]): bool,
+                    vol.Required("zon", default=nu["zon"]): getal(200, 10000, 50, "W"),
+                    vol.Required("zon_allen", default=nu["zon_allen"]): bool,
+                    vol.Required("proef", default=False): bool,
                 }
             ),
             errors=errors,

@@ -63,7 +63,8 @@
         "menu_options": {
           "bestanden": "Add your own files",
           "scherm": "Dashboard on a Nest display",
-          "fotos": "Photos on the TV"
+          "fotos": "Photos on the TV",
+          "seintjes": "Electricity alerts"
         }
       },
       "scherm": {
@@ -79,11 +80,26 @@
         "data": {
           "link": "Address for the TV"
         }
+      },
+      "seintjes": {
+        "title": "Electricity alerts",
+        "description": "At most one price alert and one solar alert a day, never between 21:00 and 08:00. Prices include tax and surcharge. Tomorrow's prices are announced the afternoon before.",
+        "data": {
+          "prijs_aan": "Alert for very cheap or expensive power",
+          "goedkoop": "Very cheap: at most, per kWh",
+          "duur": "Very expensive: at least, per kWh",
+          "zon_aan": "Alert for a large solar surplus",
+          "zon": "Large surplus: at least, to the grid",
+          "zon_allen": "Send the solar alert to all phones",
+          "proef": "Send a test message now"
+        }
       }
     },
     "error": {
       "invalid_file": "This is not the right zip file.",
-      "scherm_niet_gevonden": "Display not found. Is it on and on the same Wi-Fi?"
+      "scherm_niet_gevonden": "Display not found. Is it on and on the same Wi-Fi?",
+      "bericht_mislukt": "The test message was not delivered. Is the phone linked?",
+      "grenzen": "The cheap limit must be lower than the expensive one."
     }
   },
   "services": {

@@ -63,7 +63,8 @@
         "menu_options": {
           "bestanden": "Eigen bestanden toevoegen",
           "scherm": "Dashboard op een Nest-scherm",
-          "fotos": "Foto's op de tv"
+          "fotos": "Foto's op de tv",
+          "seintjes": "Seintjes over stroom"
         }
       },
       "scherm": {
@@ -79,11 +80,26 @@
         "data": {
           "link": "Adres voor de tv"
         }
+      },
+      "seintjes": {
+        "title": "Seintjes over stroom",
+        "description": "Je krijgt hoogstens één seintje per dag over de prijs en één over de zon, en nooit tussen 21:00 en 08:00. De prijzen zijn inclusief belasting en opslag. De prijzen van morgen hoor je de middag ervoor.",
+        "data": {
+          "prijs_aan": "Seintje bij heel goedkope of dure stroom",
+          "goedkoop": "Heel goedkoop is: per kWh hoogstens",
+          "duur": "Heel duur is: per kWh minstens",
+          "zon_aan": "Seintje bij veel zon over",
+          "zon": "Veel zon is: naar het net minstens",
+          "zon_allen": "Het zon-seintje naar alle telefoons sturen",
+          "proef": "Stuur nu een proefbericht"
+        }
       }
     },
     "error": {
       "invalid_file": "Dit is niet het juiste zipbestand.",
-      "scherm_niet_gevonden": "Dit scherm is niet gevonden. Staat het aan en zit het op dezelfde wifi?"
+      "scherm_niet_gevonden": "Dit scherm is niet gevonden. Staat het aan en zit het op dezelfde wifi?",
+      "bericht_mislukt": "Het proefbericht kwam niet aan. Is de telefoon gekoppeld?",
+      "grenzen": "De grens voor goedkoop moet lager zijn dan die voor duur."
     }
   },
   "services": {

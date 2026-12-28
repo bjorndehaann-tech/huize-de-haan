@@ -16,6 +16,7 @@ from .const import DOMAIN, SCAN_INTERVAL
 from .nest import NestScherm
 from .prijzen import PrijsCoordinator
 from .scherm import Wekkers
+from .seintjes import Seintjes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -37,6 +38,7 @@ class HaanCoordinator(DataUpdateCoordinator[HaanData]):
     wekkers: Wekkers
     prijzen: PrijsCoordinator
     nest: NestScherm | None
+    seintjes: Seintjes
 
     def __init__(self, hass: HomeAssistant, entry: HaanConfigEntry, api: HaanApi) -> None:
         """Stel het ritme in."""

@@ -27,3 +27,7 @@ Op een Android-tablet vult het dashboard het hele scherm en komt de radio uit de
 ## Foto's op de tv
 
 Dezelfde foto's als op de tablet, als schermbeveiliging op een Android-tv of Chromecast met Google TV. Kies achter het tandwiel **Foto's op de tv** en vul het adres in bij de app ImmichFrame. De hele foto blijft in beeld, staande foto's komen per twee en de rand is wazig in plaats van zwart. Wie het adres heeft, kan alleen de foto's in dit album zien.
+
+## Seintjes over stroom
+
+Een melding als stroom morgen uitzonderlijk goedkoop of duur is, en als er een kwartier lang veel zonnestroom naar het net gaat. Hoogstens één keer per dag per soort en nooit 's nachts. De grenzen staan achter het tandwiel bij **Seintjes over stroom**, met een knop voor een proefbericht.
