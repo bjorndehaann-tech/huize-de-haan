@@ -19,3 +19,7 @@ Instellingen, Apparaten en diensten, Huize de Haan, tandwiel, **Dashboard op een
 ## Muziek
 
 Met Music Assistant speelt het dashboard afspeellijsten, albums en radio op een speler naar keuze. Zet daarvoor `"muziek": {"speler": "media_player.…", "naam": "Soundbar"}` in `instellingen.json`.
+
+## Tablet
+
+Op een Android-tablet vult het dashboard het hele scherm en komt de radio uit de tablet zelf. Na vijf minuten verschijnen foto's uit het Immich-album met 'keuken' in de naam, of anders de favorieten. Daarvoor is de integratie Immich nodig. Met `"rust": 10` in `instellingen.json` wordt het tien minuten, met `0` gaat het uit.
