@@ -339,7 +339,7 @@ class TekenView(HomeAssistantView):
         except (ValueError, AttributeError) as err:
             raise web.HTTPBadRequest from err
         nest.teken(*velden)
-        if (keuze := str(data.get("scherm") or "")) in ("huis", "glas", "paars"):
+        if (keuze := str(data.get("scherm") or "")) in ("glas", "paars"):
             nest.keuze = keuze
         return self.json({"sleutel": await nest.async_sleutel()})
 

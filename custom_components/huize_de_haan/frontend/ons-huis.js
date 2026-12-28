@@ -172,12 +172,11 @@ const nl=(n,d=0)=>Number(n).toLocaleString('nl-NL',{minimumFractionDigits:d,maxi
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const GI={huis:'M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6',licht:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 2V16h5.4v-.2c0-.8.3-1.5.9-2A6 6 0 0 0 12 3Z',stroom:'M13 2.500 5 13.500h6l-1 8 8-11h-6l1-8Z',thuis:'M4 6.500l1.500 1.500L8.500 5M4 13.500l1.500 1.500 3-3M12 7h8M12 14h8M12 20h8M5 20h2',muziek:'M9 18V5.500l11-2V16M9 18a2.700 2.700 0 1 1-2.700-2.700A2.700 2.700 0 0 1 9 18ZM20 16a2.700 2.700 0 1 1-2.700-2.700A2.700 2.700 0 0 1 20 16Z',recept:'M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4ZM2.500 10h19M9 6.500V4M12 6.500V3M15 6.500V4',zon:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400',buiten:'M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0Z',bak:'M5 7h14M9 7V4.500h6V7M6.500 7l1 13h9l1-13M10 11v5M14 11v5',vaat:'M5 3.500h14v17H5ZM5 8h14M12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',speel:'M8 5.500v13l10-6.500-10-6.500Z',pauze:'M8 5.500h2.500v13H8zM13.500 5.500H16v13h-2.500z',vol:'M4 10v4h3.500L12 18V6L7.500 10H4ZM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11',wissel:'M4 8h15l-3.500-3.500M20 16H5l3.500 3.500',menu:'M4 7h16M4 12h16M4 17h16'};
 const gic=n=>`<svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="${GI[n]}"/></svg>`;
-const SCHERMEN=['huis','glas','paars'];
+const SCHERMEN=['glas','paars'];
 const ZENDERS=[['Qmusic','https://stream.qmusic.nl/qmusic/mp3'],['Joe','https://stream.joe.nl/joe/mp3']];
 const PRIJS='sensor.huize_de_haan_stroomprijs';
 const euro=x=>'€\u00a0'+nl(x,2);
 const hoofd=s=>s?s[0].toUpperCase()+s.slice(1):s;
-const TABS=[['huis','Overzicht','home'],['licht','Lampen','lamp'],['stroom','Energie','zon'],['thuis','Huishouden','klus'],['recept','Recepten','kook']];
 const WEER={'clear-night':'Helder',cloudy:'Bewolkt',exceptional:'Extreem weer',fog:'Mist',hail:'Hagel',lightning:'Onweer','lightning-rainy':'Onweer en regen',partlycloudy:'Half bewolkt',pouring:'Zware regen',rainy:'Regen',snowy:'Sneeuw','snowy-rainy':'Natte sneeuw',sunny:'Zonnig',windy:'Veel wind','windy-variant':'Veel wind'};
 const VAAT={inactive:'Uit',ready:'Uit',delayedstart:'Start later',run:'Bezig',pause:'Gepauzeerd',actionrequired:'Vraagt aandacht',finished:'Klaar',error:'Storing',aborting:'Stopt'};
 const v=(k,x='')=>`<span data-v="${k}" style="font-weight:inherit;color:inherit">${x}</span>`;
@@ -186,7 +185,7 @@ const uur=d=>d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
 
 class OnsHuisScherm extends HTMLElement{
  constructor(){super();this.attachShadow({mode:'open'});
-  let scherm='huis';try{const o=localStorage.getItem('ons-huis-scherm');if(SCHERMEN.includes(o))scherm=o}catch(e){}
+  let scherm='glas';try{const o=localStorage.getItem('ons-huis-scherm');if(SCHERMEN.includes(o))scherm=o}catch(e){}
   this.S={tab:'huis',kant:'voor',groep:null,rec:null,pers:2,zoek:'',scherm};
   this.rec=null;this.lijst={klusjes:null,boodschappen:null};this.agenda=null;this.stat=null;this.verw=null;
   this.wacht=new Map();this.even={};this.sleep=false;this.cache={};this.klaar=new Set();this.urls=[]}
@@ -232,9 +231,9 @@ class OnsHuisScherm extends HTMLElement{
  // ---- gegevens ----
  get avond(){return this._h.states['sun.sun']?.state==='below_horizon'}
  lampen(){return this.C.lampen.map((l,i)=>{const s=this.st(l.id),e=this.even[l.id];let on=s?.state==='on',b=on?Math.max(1,Math.round((s.attributes.brightness??255)/2.55)):0;if(e&&e.tot>Date.now()){on=e.b>0;b=e.b}return{...l,i,er:!!s,on,b}})}
- cijfers(){const C=this.C,z=this.num(C.zon.vermogen),n=this.num(C.net.vermogen);return{zon:z,net:n,huis:n==null?null:Math.max(0,n+(z||0))}}
+ cijfers(){const C=this.C,z=this.num(C.zon.vermogen),n=this.num(C.net.vermogen);return{zon:z,net:n,huis:n==null||(z==null&&(n<0||!this.avond))?null:Math.max(0,n+(z||0))}}
  waarden(){const C=this.C,d=this.cijfers(),w=x=>x==null?'–':nl(Math.round(x))+'\u00a0W',k=(x,u,p=1)=>x==null?'–':nl(x,p)+'\u00a0'+u,s=this.stat?.som||{},we=this.st(C.weer),va=this.vaat();
-  return{zon:w(d.zon),huis:w(d.huis),netN:d.net!=null&&d.net<0?'Terug naar net':'Van het net',netW:w(d.net==null?null:Math.abs(d.net)),buiten:k(we?.attributes.temperature,'°C'),buitenW:WEER[we?.state]||'',zonD:k(this.num(C.zon.vandaag),'kWh'),af:k(s[C.net.afname],'kWh'),te:k(s[C.net.terug],'kWh'),gas:k(s[C.gas],'m³',2),vaat:va.t}}
+  return{zon:w(d.zon),huis:w(d.huis),netN:d.net!=null&&d.net<0?'Terug naar net':'Van het net',netW:w(d.net==null?null:Math.abs(d.net)),buiten:k(we?.attributes.temperature,'°C'),buitenW:WEER[we?.state]||'',zonD:k(this.num(C.zon.vandaag)??s[C.zon.totaal],'kWh'),af:k(s[C.net.afname],'kWh'),te:k(s[C.net.terug],'kWh'),gas:k(s[C.gas],'m³',2),vaat:va.t}}
  vaat(){const V=this.C.vaatwasser,s=this.st(V.status);if(!s)return{t:'Niet bereikbaar',ok:0};const e=this.st(V.einde),p=this.num(V.voortgang);let t=VAAT[s.state]||s.state;
   if(s.state==='run'){const m=e?Math.round((new Date(e.state)-Date.now())/6e4):NaN;t=m>0?`Nog ${m>=60?Math.floor(m/60)+' uur '+String(m%60).padStart(2,'0'):m+' min'}`:p!=null?`Bezig, ${nl(p)}%`:'Bezig'}
   return{t,ok:s.state==='finished'}}
@@ -246,9 +245,7 @@ class OnsHuisScherm extends HTMLElement{
 
  // ---- schermen ----
  t(i,n,x,k='',c=''){return `<div class="k t ${k}"${c?` style="--c:${c}"`:''}>${ic(i)}<span>${n}<small>${x}</small></span></div>`}
- schuif(id,x,l){return `<input type="range" id="${id}" min="0" max="100" value="${x}" style="--p:${x}%" aria-label="${esc(l)}">`}
  lichtT(){const a=this.lampen().filter(l=>l.on);return a.length?`${a.length} aan · ${Math.round(a.reduce((s,l)=>s+l.b,0)/a.length)}%`:'Alles uit'}
- grafiek(){const u=this.stat?.u||[],mx=Math.max(.3,...u),nu=new Date().getHours();return `<div class="k g"><header><span>Zon vandaag</span><b>${v('zonD')}</b></header><div class="st">${Array.from({length:17},(_,i)=>i+6).map(h=>`<i class="${h>nu||!u[h]?'z':''}" style="height:${Math.max(3,(u[h]||0)/mx*100)}%" title="${h}:00 · ${nl(u[h]||0,1)} kWh"></i>`).join('')}</div><div class="as"><span>06:00</span><span>14:00</span><span>22:00</span></div></div>`}
  klusRij(n=99){const L=this.lijst.klusjes;if(!L)return '<p class="leeg">Laden…</p>';if(!L.length)return '<p class="leeg">Alles is gedaan 🐓</p>';const o=this._h.states[this.C.klusjes]?.attributes.opgepakt_door||{};
   return L.slice(0,n).map(k=>`<button class="vk" data-vk="${esc(k.uid)}" aria-pressed="${this.wacht.has('klusjes'+k.uid)}"><span>${esc(k.summary)}</span>${o[k.uid]?`<small>${esc(o[k.uid])} pakt dit</small>`:''}</button>`).join('')}
  boodRij(){const L=this.lijst.boodschappen;if(!L)return '<p class="leeg">Laden…</p>';return L.length?L.map(k=>`<button class="vk" data-vb="${esc(k.uid)}" aria-pressed="${this.wacht.has('boodschappen'+k.uid)}"><span>${esc(k.summary)}</span></button>`).join(''):'<p class="leeg">Niets op de lijst</p>'}
@@ -260,19 +257,6 @@ class OnsHuisScherm extends HTMLElement{
   const dag=t=>{const u=U.filter(x=>dagnaam(x.s)===t);return u.length?`<div class="k g"><header><span>${t}</span><small>${t==='Vandaag'&&+n?.s===nu?`<b style="font-size:inherit;color:${G}">nu ${euro(n.p)}</b> · `:''}gemiddeld ${euro(u.reduce((a,x)=>a+x.p,0)/u.length)}</small></header><div class="st">${u.map(x=>`<i class="${x.s>=b.v&&x.s<b.t?'b':+x.s===nu?'n':+x.s<nu?'z':'p'}" style="height:${Math.max(3,x.p/mx*100)}%" title="${uur(x.s)} · ${euro(x.p)}"></i>`).join('')}</div><div class="as"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></div>`:`<div class="k g"><header><span>${t}</span></header><p class="leeg">De prijzen van morgen komen rond 15:00 uur.</p><div></div></div>`};
   return this.t('blad',`Goedkoopst ${euro(b.g)}`,`${w(b.v)}–${uur(b.t)}`,'h',M)+this.t('net',`Duurst ${euro(d.p)}`,w(d.s),'h',GAS)+dag('Vandaag')+dag('Morgen')}
  kaart(i,n,x,sub='',c='',k=''){return `<div class="k kaart ${k}"${c?` style="--c:${c}"`:''}><h3>${ic(i)}${n}${sub?`<small>${sub}</small>`:''}</h3>${x}</div>`}
- pan(){const S=this.S,L=this.lampen(),gem=(a=>a.length?Math.round(a.reduce((s,l)=>s+l.b,0)/a.length):0)(L.filter(l=>l.on));
-  if(S.tab==='huis'){const K=this.lijst.klusjes;return this.t('zon','Zon',v('zon'),'',G)+this.t('huis','Huis',v('huis'))+this.t('buiten',v('buitenW'),v('buiten'))+this.t('weer','Morgen',this.morgen(),'h')+this.t('bak','Container',this.afvalT(),'h br',M)
-   +`<div class="k d"><div class="kop" style="--c:${G}">${ic('lamp')}<span>Licht<small id="lt">${this.lichtT()}</small></span></div>${this.schuif('s-alle',gem,'Helderheid van de lampen die aan zijn')}</div>`
-   +`<button class="k d" data-t="thuis" style="text-align:left"><div class="kop" style="--c:${M}">${ic('klus')}<span>Klusjes<small>${K?K.length?K.length+' open':'Alles gedaan':'…'}</small></span></div><div class="kop">${ic('klok')}<span>${this.agenda?.[0]?`${esc(this.agenda[0].t)}<small>${dagnaam(this.agenda[0].b)}${this.agenda[0].heel?'':', '+uur(this.agenda[0].b)}</small>`:'Agenda<small>Niets gepland</small>'}</span></div></button>`+this.grafiek()}
-  if(S.tab==='licht')return L.map(l=>`<div class="k la${l.er?'':' weg'}"><div class="kop" style="--c:${l.on?G:'var(--m)'}">${ic(l.icoon)}<span>${esc(l.naam)}<small id="t-${l.i}">${l.er?l.on?l.b+'%':'Uit':'Niet bereikbaar'}</small></span><button class="sw" data-l="${l.i}" aria-pressed="${l.on}" aria-label="${esc(l.naam)}"></button></div>${this.schuif('s-'+l.i,l.b,'Helderheid '+l.naam)}</div>`).join('')+`<button class="kn" data-a="uit">Alles uit</button>`;
-  if(S.tab==='stroom'&&S.prijs)return this.prijzen()+`<button class="kn" data-a="prijs">Verberg prijzen</button>`;
-  if(S.tab==='stroom')return this.t('zon','Zon',v('zon'),'',G)+this.t('huis','Huis',v('huis'))+this.t('net',v('netN'),v('netW'))+this.grafiek()+this.t('net','Afgenomen',v('af'),'')+this.t('blad','Teruggeleverd',v('te'),'',M)+this.t('gas','Gas',v('gas'),'',GAS)+`<button class="kn half" data-a="prijs">Wanneer is stroom goedkoop?</button><button class="kn half stil" data-a="energie">Alle cijfers</button>`;
-  if(S.tab==='thuis'){const K=this.lijst.klusjes,B=this.lijst.boodschappen,a=Object.entries(this.C.afval.soorten).map(([n,i])=>[n,this.datum(this.st(i)?.state)]).filter(x=>x[1]).sort((x,y)=>x[1]-y[1]);
-   return this.t('vaat','Vaatwasser',v('vaat'),'h')+this.t('bak','Container',this.afvalT(),'h',M)
-   +this.kaart('klus','Klusjes',`<div class="rol">${this.klusRij()}</div>`,K?.length?K.length+' open':'',G)
-   +this.kaart('kar','Boodschappen',`<div class="rol">${this.boodRij()}</div><form class="erbij" id="erbij"><input id="nieuw" placeholder="Melk, eieren…" aria-label="Boodschap toevoegen" autocomplete="off" enterkeyhint="done"><button aria-label="Toevoegen">+</button></form>`,B?.length?String(B.length):'')
-   +this.kaart('klok','Agenda',`<div class="rol">${this.dagen(8)}</div>`)+this.kaart('bak','Afval',`<div class="rol">${a.map(([n,d])=>`<p class="dag"><b>${dagnaam(d)}</b><span>${esc(n)}</span></p>`).join('')||'<p class="leeg">Geen gegevens</p>'}</div>`,'',M)}
-  return this.recept()}
  recept(){const S=this.S,R=this.rec;if(!R)return '<p class="leeg">Recepten laden…</p>';const r=R.find(x=>x.id===S.rec),tb=`<button data-a="terug">${ic('terug')}Terug</button>`;
   if(r)return `<div class="rk">${tb}<h2>${esc(r.name)}</h2><small>${esc(r.time)}</small></div><div class="kook"><section class="k ing"><div class="pm"><button data-a="pmin" aria-label="Minder">−</button>${S.pers} ${esc(eenheid(r,S.pers))}<button data-a="pplus" aria-label="Meer">+</button></div><dl>${r.ing.map(i=>`<dt>${i[0]==null?'':esc(hv(i[0]*S.pers/r.base)+(i[1]?' '+i[1]:''))}</dt><dd>${esc(i[2])}</dd>`).join('')}</dl></section><section class="stp"><ol>${r.steps.map((s,i)=>`<li><b>${i+1}</b><span>${esc(s[0])}</span>${s[1]>0?`<button data-kw="${i}" aria-label="Kookwekker ${+s[1]} minuten">${ic('wekker')}${+s[1]} min</button>`:''}</li>`).join('')}</ol></section></div>`;
   if(S.groep)return `<div class="rk">${tb}<h2>${esc(S.groep)}</h2></div><div class="rs twee">${kaartjes(R.filter(x=>x.groep===S.groep))}</div>`;
@@ -285,18 +269,18 @@ class OnsHuisScherm extends HTMLElement{
 <div class="twee-k"><div><h3>Agenda</h3>${this.dagen(4)}</div><div><h3>Klusjes</h3><div class="rol">${this.klusRij()}</div></div></div>
 <div><h3>Boodschappen</h3>${B?.length?B.map(b=>esc(b.summary)).join(' · '):'Niets op de lijst'}</div><button class="naarrec" data-t="recept">Recepten${ic('terug')}</button></div>
 <figure class="boog"><img id="boog" alt="Ons huis"></figure>`}
- wissel(k=''){return `<button class="ws" data-a="wissel" aria-label="${this.S.scherm==='paars'?'Naar het huisscherm':'Naar het glasscherm'}">${ic('wissel')}${k}</button>`}
+ wissel(k=''){return `<button class="ws" data-a="wissel" aria-label="Naar het huisscherm">${ic('wissel')}${k}</button>`}
 
  zet(id,h){if(this.cache[id]===h)return false;const e=this.$(id);if(!e)return false;e.innerHTML=h;this.cache[id]=h;return true}
  _teken(){const S=this.S,pa=S.scherm==='paars',st=pa&&S.tab!=='recept',R=this.shadowRoot,cl=this.$('sch').classList;this.toggleAttribute('paars',pa);const gl=S.scherm==='glas';this.toggleAttribute('glas',gl);this.$('gls').hidden=!gl;this.$('sch').style.display=gl?'none':'';
   if(gl){const w=this.$('wk')||this.wkEl;if(w)R.querySelector('.tl').append(w);this.zet('pan','');this._glas();return}this.zet('g-pan','');
   for(const [c,x] of [['vol',pa||S.tab==='recept'],['paars',pa],['start',st]])cl.toggle(c,x);this.$('pan').classList.toggle('thuisp',!pa&&S.tab==='thuis');
   this.$('menu').style.display=this._n||this._h.dockedSidebar==='always_hidden'?'':'none';
-  this.zet('nav',(pa?[['huis','Start','home'],['recept','Recepten','kook']]:TABS).map(([k,n,i])=>`<button data-t="${k}" aria-pressed="${S.tab===k}">${ic(i)}${n}</button>`).join('')+this.wissel(pa?'Huisscherm':'<span class="mob">Glas</span>'));
+  this.zet('nav',[['huis','Start','home'],['recept','Recepten','kook']].map(([k,n,i])=>`<button data-t="${k}" aria-pressed="${S.tab===k}">${ic(i)}${n}</button>`).join('')+this.wissel('Huisscherm'));
   const va=this.vaat(),a=this.afval(),K=this.lijst.klusjes;
   this.zet('lijst',[['vaat','Vaatwasser',v('vaat'),va.ok],['bak','Container',this.afvalT(),a&&dagnaam(a.d)==='Vandaag'],['klus','Klusjes',K?K.length?K.length+' open':'Alles gedaan':'…',K&&!K.length]].map(([i,n,x,o])=>`<div class="rij${o?' ok':''}">${ic(i)}<span>${n}</span><span>${x}</span></div>`).join(''));
   const f=R.activeElement?.id,inv=this.$('nieuw')?.value,rol=[...R.querySelectorAll('.rol,.stp,.ing')].map(e=>e.scrollTop),wk=this.$('wk');
-  const h=st?this.keuken():this.pan();
+  const h=st?this.keuken():this.recept();
   if(this.cache.pan!==h){wk?.remove();this.wkEl=wk||this.wkEl;this.zet('pan',h);
    const z=this.$('zoek');if(z){z.value=S.zoek;this.vulZoek()}if(inv&&this.$('nieuw'))this.$('nieuw').value=inv;if(['zoek','nieuw'].includes(f))this.$(f)?.focus();
    if(this.houd===S.tab+S.rec)[...R.querySelectorAll('.rol,.stp,.ing')].forEach((e,i)=>e.scrollTop=rol[i]||0);this.houd=S.tab+S.rec}
@@ -312,7 +296,7 @@ class OnsHuisScherm extends HTMLElement{
  _tik(){if(!this.C)return;const n=uur(new Date());if(this.$('klok')&&this.$('klok').textContent!==n){this.$('klok').textContent=n;this._vul()}
   const W=this.wekkers(),nu=Date.now(),e=this.$('wk');for(const w of W)if(!w.klaar&&new Date(w.eind)-nu>1500)this.klaar.add(w.id);else if(new Date(w.eind)<=nu&&this.klaar.delete(w.id))bel();
   const h=this.radioRij()+W.map(w=>{const r=Math.max(0,Math.ceil((new Date(w.eind)-nu)/1000)),k=w.klaar||!r;return `<button class="${k?'af':''}" data-ks="${esc(w.id)}" aria-label="${esc(w.naam)}: wekker weghalen">${ic('wekker')}${esc(w.naam)} ${k?'klaar':Math.floor(r/60)+':'+String(r%60).padStart(2,'0')}</button>`}).join('');
-  this.$('sch').classList.toggle('tw',(W.length>0||!!this.S.radioKies)&&this.S.scherm==='huis');if(e&&this.cache.wk!==h){e.innerHTML=h;this.cache.wk=h}if(this.S.scherm==='glas')this.zet('g-wk',h.slice(this.radioRij().length))}
+  if(e&&this.cache.wk!==h){e.innerHTML=h;this.cache.wk=h}if(this.S.scherm==='glas')this.zet('g-wk',h.slice(this.radioRij().length))}
 
  // ---- glas ----
  gsl(k,x,n,i,o=''){return `<div class="g-sl" role="slider" tabindex="0" data-s="${k}"${o?' data-o="1" aria-orientation="vertical"':''} aria-label="${esc(n)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${x}" style="--p:${x}%"><i></i>${gic(i)}</div>`}
@@ -329,7 +313,7 @@ class OnsHuisScherm extends HTMLElement{
 <div class="gl g-c g-vul"><div class="g-kop"><h2>Licht</h2><small id="glt">${this.lichtT()}</small></div>${this.gsl('alle',gem,'Helderheid van de lampen die aan zijn','licht')}</div>${nest?`<div class="gl g-c">${this.speler()}</div>`:''}
 <div class="gl g-c">${rij('bak','Container',this.afvalT())}${rij('vaat','Vaatwasser',v('vaat'))}<button class="g-r" data-t="thuis">${gic('thuis')}Klusjes<small>${K?K.length?K.length+' open':'Alles gedaan':'…'}</small></button></div>`}
  _glas(){const S=this.S,R=this.shadowRoot,nest=this.hasAttribute('nest'),g=this.$('gls'),av=this.avond,L=this.lampen();if(S.tab==='muziek'&&!nest)S.tab='huis';g.classList.toggle('breed',S.tab==='recept');this.$('g-menu').classList.toggle('aan',!!this._n);
-  this.zet('g-dok',[['huis','Overzicht'],['licht','Lampen'],['stroom','Energie'],['thuis','Huishouden'],['recept','Recepten'],...(nest?[['muziek','Radio']]:[])].map(([k,n])=>`<button data-t="${k}" aria-label="${n}" aria-pressed="${S.tab===k}">${gic(k)}</button>`).join('')+`<button data-a="wissel" aria-label="Ander scherm">${gic('wissel')}</button>`);
+  this.zet('g-dok',[['huis','Overzicht'],['licht','Lampen'],['stroom','Energie'],['thuis','Huishouden'],['recept','Recepten'],...(nest?[['muziek','Radio']]:[])].map(([k,n])=>`<button data-t="${k}" aria-label="${n}" aria-pressed="${S.tab===k}">${gic(k)}</button>`).join('')+`<button data-a="wissel" aria-label="Naar het keukenscherm">${gic('wissel')}</button>`);
   const f=R.activeElement?.id,inv=this.$('nieuw')?.value,q='.rol,.stp,.ing,.rs',rol=[...g.querySelectorAll(q)].map(e=>e.scrollTop);
   if(this.zet('g-pan',this.gpan())){const z=this.$('zoek');if(z){z.value=S.zoek;this.vulZoek()}if(inv&&this.$('nieuw'))this.$('nieuw').value=inv;if(['zoek','nieuw'].includes(f))this.$(f)?.focus();const h=S.tab+S.rec+S.groep;if(this.ghoud===h)[...g.querySelectorAll(q)].forEach((e,i)=>e.scrollTop=rol[i]||0);this.ghoud=h}
   for(const b of this.$('g-kant').children)b.setAttribute('aria-pressed',b.dataset.k===S.kant);
@@ -375,7 +359,7 @@ class OnsHuisScherm extends HTMLElement{
    if(x.ra){this.radioDoe(x.ra);this._rt();return}
    if(x.a==='menu'){this.dispatchEvent(new Event('hass-toggle-menu',{bubbles:true,composed:true}));return}
    if(x.t){if(x.t==='recept'&&S.tab==='recept'){S.rec=S.groep=null;S.zoek=''}S.tab=x.t}
-   else if(x.a==='wissel'){S.scherm=SCHERMEN[(SCHERMEN.indexOf(S.scherm)+1)%3];if(S.tab!=='recept')S.tab='huis';try{localStorage.setItem('ons-huis-scherm',S.scherm)}catch(err){}}
+   else if(x.a==='wissel'){S.scherm=SCHERMEN[(SCHERMEN.indexOf(S.scherm)+1)%2];if(S.tab!=='recept')S.tab='huis';try{localStorage.setItem('ons-huis-scherm',S.scherm)}catch(err){}}
    else if(x.a==='prijs')S.prijs=!S.prijs;
    else if(x.a==='energie'){history.pushState(null,'','/energy');window.dispatchEvent(new CustomEvent('location-changed',{detail:{replace:false}}));return}
    else if(x.vk)this.vink('klusjes',x.vk);else if(x.vb)this.vink('boodschappen',x.vb);
