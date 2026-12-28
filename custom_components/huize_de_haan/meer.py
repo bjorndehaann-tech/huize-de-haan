@@ -49,6 +49,8 @@ STANDAARD_BERICHTEN: dict[str, Any] = {
 SIGNAL_MEER = f"{DOMAIN}_meer"
 GEVONDEN = "HDH_GEVONDEN"
 WAS_BINNEN = "HDH_WAS_BINNEN"
+# Zit in de iPhone-app zelf. Het standaardgeluid bleef in de praktijk stil.
+ZOEKGELUID = "US-EN-Morgan-Freeman-Searching-For-Car-Keys.wav"
 REGEN_URL = "https://gps.buienradar.nl/getrr.php"
 NAT = {"rainy", "pouring", "snowy", "snowy-rainy", "hail", "lightning-rainy", "fog"}
 SNEEUW = {"snowy", "snowy-rainy", "hail"}
@@ -243,12 +245,12 @@ class Meer:
                             "tag": tag,
                             "push": {
                                 "interruption-level": "critical",
-                                "sound": {"name": "default", "critical": 1, "volume": 1.0},
+                                "sound": {"name": ZOEKGELUID, "critical": 1, "volume": 1.0},
                             },
                             "actions": [{"action": GEVONDEN, "title": "Gevonden"}],
                         },
                     )
-                    await asyncio.sleep(3)
+                    await asyncio.sleep(5)
             finally:
                 self.zoekt = None
                 async_dispatcher_send(self.hass, SIGNAL_MEER)
