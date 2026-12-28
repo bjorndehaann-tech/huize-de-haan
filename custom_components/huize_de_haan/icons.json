@@ -34,6 +34,9 @@
     },
     "kookwekker_stoppen": {
       "service": "mdi:timer-off-outline"
+    },
+    "muziek": {
+      "service": "mdi:playlist-music"
     }
   }
 }

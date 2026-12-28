@@ -4,6 +4,7 @@
   "after_dependencies": [
     "cast",
     "energyzero",
+    "music_assistant",
     "recorder"
   ],
   "codeowners": [
@@ -25,5 +26,5 @@
   "requirements": [
     "PyChromecast>=14.0.0"
   ],
-  "version": "1.5.0"
+  "version": "1.6.0"
 }

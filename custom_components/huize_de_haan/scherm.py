@@ -18,8 +18,15 @@ import voluptuous as vol
 
 from homeassistant.components import frontend, panel_custom
 from homeassistant.components.http import HomeAssistantView, StaticPathConfig
-from homeassistant.core import HomeAssistant, ServiceCall, callback
-from homeassistant.exceptions import ServiceNotFound
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
+from homeassistant.exceptions import HomeAssistantError, ServiceNotFound
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
@@ -152,6 +159,43 @@ class Wekkers:
             self.stop(wid)
 
 
+async def async_muziek(hass: HomeAssistant) -> dict[str, list[dict[str, Any]]]:
+    """Afspeellijsten, albums en zenders uit de bibliotheek van Music Assistant."""
+    uit: dict[str, list[dict[str, Any]]] = {"playlist": [], "album": [], "radio": []}
+    entry = next(
+        (
+            e
+            for e in hass.config_entries.async_entries("music_assistant")
+            if e.state is ConfigEntryState.LOADED
+        ),
+        None,
+    )
+    if entry is None:
+        return uit
+    for soort in uit:
+        try:
+            antwoord = await hass.services.async_call(
+                "music_assistant",
+                "get_library",
+                {"config_entry_id": entry.entry_id, "media_type": soort, "limit": 60},
+                blocking=True,
+                return_response=True,
+            )
+        except (HomeAssistantError, ServiceNotFound, vol.Invalid) as err:
+            _LOGGER.warning("Muziekbibliotheek (%s) lezen lukt niet: %s", soort, err)
+            continue
+        uit[soort] = [
+            {
+                "naam": i["name"],
+                "uri": i["uri"],
+                "beeld": i.get("image"),
+                "wie": ", ".join(a["name"] for a in i.get("artists") or []),
+            }
+            for i in (antwoord or {}).get("items", [])
+        ]
+    return uit
+
+
 async def async_start(hass: HomeAssistant) -> Wekkers:
     """Zet het scherm in het menu en maak de acties aan."""
     versie = (await async_get_integration(hass, DOMAIN)).version
@@ -201,6 +245,13 @@ async def async_start(hass: HomeAssistant) -> Wekkers:
     hass.services.async_register(
         DOMAIN, "kookwekker_stoppen", stoppen, vol.Schema({vol.Required("id"): cv.string})
     )
+
+    async def muziek(call: ServiceCall) -> ServiceResponse:
+        return await async_muziek(hass)
+
+    hass.services.async_register(
+        DOMAIN, "muziek", muziek, vol.Schema({}), supports_response=SupportsResponse.ONLY
+    )
     return wekkers
 
 
@@ -211,3 +262,4 @@ def async_stop(hass: HomeAssistant, wekkers: Wekkers) -> None:
     frontend.async_remove_panel(hass, PANEL_URL)
     hass.services.async_remove(DOMAIN, "kookwekker_starten")
     hass.services.async_remove(DOMAIN, "kookwekker_stoppen")
+    hass.services.async_remove(DOMAIN, "muziek")

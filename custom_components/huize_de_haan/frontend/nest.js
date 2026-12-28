@@ -1,8 +1,8 @@
 // Pagina voor het Nest-scherm: verbinding met Home Assistant en het dashboard Ons huis.
 (function(){
-var N=window.NEST,C=N.config.instellingen,fout='',E=null,hass=null,ws=null,id=1,wacht={},subs={},S=null,open=false;
+var sinds=0,N=window.NEST,C=N.config.instellingen,fout='',E=null,hass=null,ws=null,id=1,wacht={},subs={},S=null,open=false;
 function meld(){return fetch('/api/huize_de_haan/nest_teken',{method:'POST',headers:{Authorization:'Bearer '+N.sleutel,'Content-Type':'application/json'},body:JSON.stringify({versie:N.versie,browser:navigator.userAgent.slice(-200),fout:fout||(E&&open?'':'Nog geen verbinding'),scherm:E&&E.S?E.S.scherm:''})}).then(function(r){if(!r.ok)throw Error(r.status);return r.json()}).then(function(j){N.sleutel=j.sleutel}).catch(function(){})}
-window.addEventListener('error',function(e){if(!E&&e.message){fout=e.message+' '+(e.filename||'').split('/').pop()+':'+e.lineno;meld()}});
+window.addEventListener('error',function(e){if((!E||Date.now()-sinds<8000)&&e.message&&(e.filename||'').indexOf('ons-huis')>=0||!E&&e.message){fout=e.message+' '+(e.filename||'').split('/').pop()+':'+e.lineno;meld()}});
 window.addEventListener('unhandledrejection',function(e){if(!E){fout='Belofte: '+(e.reason&&e.reason.message||e.reason);meld()}});
 
 function stuur(m){return new Promise(function(ok,nee){if(!open){nee(Error('Geen verbinding'));return}var i=++id;m=Object.assign({},m,{id:i});wacht[i]={ok:ok,nee:nee};ws.send(JSON.stringify(m))})}
@@ -16,7 +16,7 @@ function standen(e){var n=Object.assign({},S||{});
  if(e.r)e.r.forEach(function(k){delete n[k]});
  if(e.c)Object.keys(e.c).forEach(function(k){if(!n[k])return;var p=e.c[k]['+']||{},m=e.c[k]['-']||{},a=Object.assign({},n[k].attributes,p.a||{});(m.a||[]).forEach(function(x){delete a[x]});n[k]={entity_id:k,state:p.s===undefined?n[k].state:p.s,attributes:a}});
  S=n;hass=Object.assign({},hass,{states:S});if(E)E.hass=hass;else toon()}
-function toon(){if(toon.bezig)return;toon.bezig=true;customElements.whenDefined('ons-huis-scherm').then(function(){E=document.createElement('ons-huis-scherm');E.setAttribute('nest','');if((N.scherm==='glas'||N.scherm==='paars')&&E.S)E.S.scherm=N.scherm;E.narrow=false;E.hass=hass;E.panel={config:N.config};document.getElementById('w').remove();document.body.appendChild(E);fout='';meld()})}
+function toon(){if(toon.bezig)return;toon.bezig=true;customElements.whenDefined('ons-huis-scherm').then(function(){E=document.createElement('ons-huis-scherm');E.setAttribute('nest','');if((N.scherm==='glas'||N.scherm==='paars')&&E.S)E.S.scherm=N.scherm;E.narrow=false;E.hass=hass;E.panel={config:N.config};sinds=Date.now();fout='';document.getElementById('w').remove();document.body.appendChild(E);setTimeout(meld,300)})}
 
 function api(m,p,d){return fetch('/api/'+p,{method:m,headers:{Authorization:'Bearer '+N.sleutel,'Content-Type':'application/json'},body:d?JSON.stringify(d):undefined}).then(function(r){if(!r.ok)throw Error(r.status);return r.json()})}
 hass={states:{},dockedSidebar:'docked',callApi:api,callWS:stuur,

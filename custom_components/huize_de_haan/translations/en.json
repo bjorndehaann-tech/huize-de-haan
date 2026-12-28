@@ -102,6 +102,10 @@
           "description": "The ID of the timer."
         }
       }
+    },
+    "muziek": {
+      "name": "Get music",
+      "description": "Returns playlists, albums and stations from Music Assistant."
     }
   }
 }

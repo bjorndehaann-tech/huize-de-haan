@@ -102,6 +102,10 @@
           "description": "Het id van de wekker."
         }
       }
+    },
+    "muziek": {
+      "name": "Muziek ophalen",
+      "description": "Geeft de afspeellijsten, albums en zenders uit Music Assistant."
     }
   }
 }

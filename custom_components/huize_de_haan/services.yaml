@@ -20,3 +20,4 @@ kookwekker_stoppen:
       required: true
       selector:
         text:
+muziek:
