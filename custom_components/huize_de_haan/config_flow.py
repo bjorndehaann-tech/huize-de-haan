@@ -179,7 +179,8 @@ class HaanOptionsFlow(OptionsFlow):
             if user_input["goedkoop"] >= user_input["duur"]:
                 errors["base"] = "grenzen"
             if not errors:
-                self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+                # Meteen overnemen. Herladen zou het dashboard van de tablet halen.
+                self.config_entry.runtime_data.seintjes.kies(user_input)
                 return self.async_create_entry(
                     data={**self.config_entry.options, "seintjes": user_input}
                 )
@@ -204,7 +205,7 @@ class HaanOptionsFlow(OptionsFlow):
                     vol.Required("duur", default=nu["duur"]): getal(0, 3, 0.01, "€"),
                     vol.Required("zon_aan", default=nu["zon_aan"]): bool,
                     vol.Required("zon", default=nu["zon"]): getal(200, 10000, 50, "W"),
-                    vol.Required("zon_allen", default=nu["zon_allen"]): bool,
+                    vol.Required("allen", default=nu["allen"]): bool,
                     vol.Required("proef", default=False): bool,
                 }
             ),

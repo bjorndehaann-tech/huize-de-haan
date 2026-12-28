@@ -20,6 +20,9 @@
       },
       "gasprijs": {
         "default": "mdi:fire"
+      },
+      "seintje": {
+        "default": "mdi:flash-alert"
       }
     },
     "switch": {

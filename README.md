@@ -30,4 +30,4 @@ Dezelfde foto's als op de tablet, als schermbeveiliging op een Android-tv of Chr
 
 ## Seintjes over stroom
 
-Een melding als stroom morgen uitzonderlijk goedkoop of duur is, en als er een kwartier lang veel zonnestroom naar het net gaat. Hoogstens één keer per dag per soort en nooit 's nachts. De grenzen staan achter het tandwiel bij **Seintjes over stroom**, met een knop voor een proefbericht.
+Een melding als stroom morgen uitzonderlijk goedkoop of duur is, en als er een kwartier lang veel zonnestroom naar het net gaat. Op alle telefoons, en op de tablet zolang het geldt. Hoogstens één keer per dag per soort en nooit 's nachts. De grenzen staan achter het tandwiel bij **Seintjes over stroom**, met een knop voor een proefbericht.

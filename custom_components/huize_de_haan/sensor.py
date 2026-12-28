@@ -22,6 +22,7 @@ from .const import DOMAIN
 from .coordinator import HaanConfigEntry
 from .prijzen import PrijsCoordinator, Prijzen, alles_in
 from .scherm import SIGNAL_WEKKERS, Wekkers
+from .seintjes import SIGNAL_SEINTJE, Seintjes
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -60,6 +61,7 @@ async def async_setup_entry(
     async_add_entities(
         [
             Kookwekkers(entry, data.wekkers),
+            Seintje(entry, data.seintjes),
             *(Prijs(entry, data.prijzen, soort) for soort in PRIJZEN),
         ]
     )
@@ -102,6 +104,38 @@ class Kookwekkers(SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         """De wekkers zelf."""
         return {"wekkers": [dict(w) for w in self._wekkers.lijst.values()]}
+
+
+class Seintje(SensorEntity):
+    """Wat er nu over stroom te melden is, voor het dashboard."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = "seintje"
+    _unrecorded_attributes = frozenset({"tekst"})
+
+    def __init__(self, entry: HaanConfigEntry, seintjes: Seintjes) -> None:
+        """Koppel aan het apparaat Huize de Haan."""
+        self._seintjes = seintjes
+        self._attr_unique_id = f"{entry.unique_id}_seintje"
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
+
+    async def async_added_to_hass(self) -> None:
+        """Luister naar wijzigingen."""
+        self.async_on_remove(
+            async_dispatcher_connect(self.hass, SIGNAL_SEINTJE, self.async_write_ha_state)
+        )
+
+    @property
+    def native_value(self) -> str:
+        """De titel, of niets te melden."""
+        return (self._seintjes.scherm or {}).get("titel", "Niets te melden")
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str]:
+        """De soort en de tekst."""
+        nu = self._seintjes.scherm or {}
+        return {"soort": nu.get("soort", ""), "tekst": nu.get("tekst", "")}
 
 
 class Prijs(CoordinatorEntity[PrijsCoordinator], SensorEntity):

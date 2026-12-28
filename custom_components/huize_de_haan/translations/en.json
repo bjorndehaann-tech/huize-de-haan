@@ -41,6 +41,9 @@
       },
       "gasprijs": {
         "name": "Gasprijs"
+      },
+      "seintje": {
+        "name": "Seintje"
       }
     },
     "switch": {
@@ -83,14 +86,14 @@
       },
       "seintjes": {
         "title": "Electricity alerts",
-        "description": "At most one price alert and one solar alert a day, never between 21:00 and 08:00. Prices include tax and surcharge. Tomorrow's prices are announced the afternoon before.",
+        "description": "At most one price alert and one solar alert a day, never between 21:00 and 08:00. Prices include tax and surcharge. Tomorrow's prices are announced the afternoon before. The dashboard shows it for as long as it applies.",
         "data": {
           "prijs_aan": "Alert for very cheap or expensive power",
           "goedkoop": "Very cheap: at most, per kWh",
           "duur": "Very expensive: at least, per kWh",
           "zon_aan": "Alert for a large solar surplus",
           "zon": "Large surplus: at least, to the grid",
-          "zon_allen": "Send the solar alert to all phones",
+          "allen": "Send the phone messages to all phones",
           "proef": "Send a test message now"
         }
       }
