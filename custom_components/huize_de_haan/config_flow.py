@@ -40,6 +40,7 @@ from .fotos import async_fotos, async_link
 from .nest import async_zoek
 from .scherm import bestanden_map, pak_uit
 from .seintjes import STANDAARD
+from .thuis import STANDAARD_WEG
 
 SCHEMA = vol.Schema(
     {
@@ -113,7 +114,7 @@ class HaanOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Kies wat je wilt instellen."""
-        return self.async_show_menu(step_id="init", menu_options=["bestanden", "scherm", "fotos", "seintjes"])
+        return self.async_show_menu(step_id="init", menu_options=["weg", "seintjes", "fotos", "scherm", "bestanden"])
 
     async def async_step_scherm(
         self, user_input: dict[str, Any] | None = None
@@ -209,6 +210,42 @@ class HaanOptionsFlow(OptionsFlow):
                     vol.Required("proef", default=False): bool,
                 }
             ),
+            errors=errors,
+        )
+
+    async def async_step_weg(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Lampen uit als iedereen weg is."""
+        errors: dict[str, str] = {}
+        thuis = self.config_entry.runtime_data.thuis
+        nu = STANDAARD_WEG | self.config_entry.options.get("weg", {}) | (user_input or {})
+        if user_input is not None:
+            if user_input.pop("proef", False) and not await thuis.async_lampen_uit(proef=True):
+                errors["base"] = "bericht_mislukt"
+            else:
+                thuis.kies(user_input)
+                return self.async_create_entry(
+                    data={**self.config_entry.options, "weg": user_input}
+                )
+        return self.async_show_form(
+            step_id="weg",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("aan", default=nu["aan"]): bool,
+                    vol.Required("minuten", default=nu["minuten"]): NumberSelector(
+                        NumberSelectorConfig(
+                            min=5,
+                            max=240,
+                            step=5,
+                            unit_of_measurement="min",
+                            mode=NumberSelectorMode.BOX,
+                        )
+                    ),
+                    vol.Required("proef", default=False): bool,
+                }
+            ),
+            description_placeholders={"overzicht": thuis.overzicht()},
             errors=errors,
         )
 

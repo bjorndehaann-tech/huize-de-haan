@@ -15,6 +15,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from .const import DOMAIN
 from .coordinator import HaanConfigEntry
 from .nest import SIGNAL_NEST, NestScherm
+from .thuis import SIGNAL_THUIS
 
 
 async def async_setup_entry(
@@ -22,9 +23,43 @@ async def async_setup_entry(
     entry: HaanConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Alleen als er een scherm gekozen is."""
+    """De oppas, en het Nest-scherm als dat gekozen is."""
+    async_add_entities([Oppas(entry)])
     if entry.runtime_data.nest is not None:
         async_add_entities([Keukenscherm(entry, entry.runtime_data.nest)])
+
+
+class Oppas(SwitchEntity):
+    """Aan betekent dat de lampen niet vanzelf uitgaan."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = "oppas"
+
+    def __init__(self, entry: HaanConfigEntry) -> None:
+        """Koppel aan het apparaat Huize de Haan."""
+        self._thuis = entry.runtime_data.thuis
+        self._attr_unique_id = f"{entry.unique_id}_oppas"
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
+
+    async def async_added_to_hass(self) -> None:
+        """Luister naar wijzigingen."""
+        self.async_on_remove(
+            async_dispatcher_connect(self.hass, SIGNAL_THUIS, self.async_write_ha_state)
+        )
+
+    @property
+    def is_on(self) -> bool:
+        """Of er een oppas is."""
+        return self._thuis.oppas
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Er is een oppas."""
+        await self._thuis.zet_oppas(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """De oppas is weg."""
+        await self._thuis.zet_oppas(False)
 
 
 class Keukenscherm(SwitchEntity, RestoreEntity):

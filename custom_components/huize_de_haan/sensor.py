@@ -23,6 +23,7 @@ from .coordinator import HaanConfigEntry
 from .prijzen import PrijsCoordinator, Prijzen, alles_in
 from .scherm import SIGNAL_WEKKERS, Wekkers
 from .seintjes import SIGNAL_SEINTJE, Seintjes
+from .thuis import SIGNAL_THUIS, Thuis
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -62,6 +63,7 @@ async def async_setup_entry(
         [
             Kookwekkers(entry, data.wekkers),
             Seintje(entry, data.seintjes),
+            Onderweg(entry, data.thuis),
             *(Prijs(entry, data.prijzen, soort) for soort in PRIJZEN),
         ]
     )
@@ -136,6 +138,41 @@ class Seintje(SensorEntity):
         """De soort en de tekst."""
         nu = self._seintjes.scherm or {}
         return {"soort": nu.get("soort", ""), "tekst": nu.get("tekst", "")}
+
+
+class Onderweg(SensorEntity):
+    """Wie er onderweg naar huis is, voor het dashboard."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = "onderweg"
+
+    def __init__(self, entry: HaanConfigEntry, thuis: Thuis) -> None:
+        """Koppel aan het apparaat Huize de Haan."""
+        self._thuis = thuis
+        self._attr_unique_id = f"{entry.unique_id}_onderweg"
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
+
+    async def async_added_to_hass(self) -> None:
+        """Luister naar wijzigingen."""
+        self.async_on_remove(
+            async_dispatcher_connect(self.hass, SIGNAL_THUIS, self.async_write_ha_state)
+        )
+
+    @property
+    def native_value(self) -> str:
+        """De namen, of niemand."""
+        return ", ".join(o["naam"] for o in self._thuis.onderweg.values()) or "Niemand"
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Met de aankomsttijd."""
+        return {
+            "onderweg": [
+                {"wie": u, "naam": o["naam"], "aankomst": o["aankomst"].isoformat()}
+                for u, o in self._thuis.onderweg.items()
+            ]
+        }
 
 
 class Prijs(CoordinatorEntity[PrijsCoordinator], SensorEntity):

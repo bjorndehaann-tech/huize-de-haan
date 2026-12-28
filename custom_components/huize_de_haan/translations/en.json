@@ -44,11 +44,28 @@
       },
       "seintje": {
         "name": "Seintje"
+      },
+      "onderweg": {
+        "name": "Onderweg"
       }
     },
     "switch": {
       "keukenscherm": {
         "name": "Keukenscherm"
+      },
+      "oppas": {
+        "name": "Oppas"
+      }
+    },
+    "button": {
+      "ik_kom_thuis_15": {
+        "name": "Ik kom thuis over 15 minuten"
+      },
+      "ik_kom_thuis_30": {
+        "name": "Ik kom thuis over 30 minuten"
+      },
+      "ik_kom_thuis_45": {
+        "name": "Ik kom thuis over 45 minuten"
       }
     }
   },
@@ -67,7 +84,8 @@
           "bestanden": "Add your own files",
           "scherm": "Dashboard on a Nest display",
           "fotos": "Photos on the TV",
-          "seintjes": "Electricity alerts"
+          "seintjes": "Electricity alerts",
+          "weg": "Lights off when everyone is away"
         }
       },
       "scherm": {
@@ -95,6 +113,15 @@
           "zon": "Large surplus: at least, to the grid",
           "allen": "Send the phone messages to all phones",
           "proef": "Send a test message now"
+        }
+      },
+      "weg": {
+        "title": "Lights off when everyone is away",
+        "description": "What Home Assistant knows now:\n\n{overzicht}\n\nWhen everyone has been away this long, all lights go off and you get a message. The Oppas (babysitter) button keeps them on.",
+        "data": {
+          "aan": "Turn lights off automatically",
+          "minuten": "After how many minutes",
+          "proef": "Try now: turn the lights off and send the message"
         }
       }
     },
@@ -141,6 +168,16 @@
         "client_id": {
           "name": "Id",
           "description": "The id of the player on the tablet."
+        }
+      }
+    },
+    "ik_kom_thuis": {
+      "name": "Coming home",
+      "description": "Tells the other when you will be home. Zero minutes cancels it.",
+      "fields": {
+        "minuten": {
+          "name": "Minutes",
+          "description": "In how many minutes you arrive."
         }
       }
     }

@@ -23,11 +23,28 @@
       },
       "seintje": {
         "default": "mdi:flash-alert"
+      },
+      "onderweg": {
+        "default": "mdi:car"
       }
     },
     "switch": {
       "keukenscherm": {
         "default": "mdi:tablet-dashboard"
+      },
+      "oppas": {
+        "default": "mdi:human-baby-changing-table"
+      }
+    },
+    "button": {
+      "ik_kom_thuis_15": {
+        "default": "mdi:car-clock"
+      },
+      "ik_kom_thuis_30": {
+        "default": "mdi:car-clock"
+      },
+      "ik_kom_thuis_45": {
+        "default": "mdi:car-clock"
       }
     }
   },
@@ -43,6 +60,9 @@
     },
     "tablet_speler": {
       "service": "mdi:tablet"
+    },
+    "ik_kom_thuis": {
+      "service": "mdi:car-clock"
     }
   }
 }

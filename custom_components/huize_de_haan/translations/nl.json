@@ -44,11 +44,28 @@
       },
       "seintje": {
         "name": "Seintje"
+      },
+      "onderweg": {
+        "name": "Onderweg"
       }
     },
     "switch": {
       "keukenscherm": {
         "name": "Keukenscherm"
+      },
+      "oppas": {
+        "name": "Oppas"
+      }
+    },
+    "button": {
+      "ik_kom_thuis_15": {
+        "name": "Ik kom thuis over 15 minuten"
+      },
+      "ik_kom_thuis_30": {
+        "name": "Ik kom thuis over 30 minuten"
+      },
+      "ik_kom_thuis_45": {
+        "name": "Ik kom thuis over 45 minuten"
       }
     }
   },
@@ -67,7 +84,8 @@
           "bestanden": "Eigen bestanden toevoegen",
           "scherm": "Dashboard op een Nest-scherm",
           "fotos": "Foto's op de tv",
-          "seintjes": "Seintjes over stroom"
+          "seintjes": "Seintjes over stroom",
+          "weg": "Lampen uit als iedereen weg is"
         }
       },
       "scherm": {
@@ -95,6 +113,15 @@
           "zon": "Veel zon is: naar het net minstens",
           "allen": "De telefoonberichten naar alle telefoons sturen",
           "proef": "Stuur nu een proefbericht"
+        }
+      },
+      "weg": {
+        "title": "Lampen uit als iedereen weg is",
+        "description": "Dit weet Home Assistant nu:\n\n{overzicht}\n\nZijn jullie allemaal zo lang weg, dan gaan alle lampen uit en krijgen jullie een bericht. Met de knop Oppas op het tabblad Lampen blijft alles aan.",
+        "data": {
+          "aan": "Lampen vanzelf uitzetten",
+          "minuten": "Na hoeveel minuten",
+          "proef": "Nu proberen: zet de lampen uit en stuur het bericht"
         }
       }
     },
@@ -141,6 +168,16 @@
         "client_id": {
           "name": "Id",
           "description": "Het id van de speler op de tablet."
+        }
+      }
+    },
+    "ik_kom_thuis": {
+      "name": "Ik kom thuis",
+      "description": "Vertelt de ander hoe laat je er bent. Nul minuten haalt het weer weg.",
+      "fields": {
+        "minuten": {
+          "name": "Minuten",
+          "description": "Over hoeveel minuten je er bent."
         }
       }
     }

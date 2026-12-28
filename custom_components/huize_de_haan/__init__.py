@@ -14,8 +14,9 @@ from .nest import SIGNAL_NEST, async_gebruiker, async_start_nest
 from .prijzen import PrijsCoordinator
 from .scherm import async_start, async_stop
 from .seintjes import Seintjes
+from .thuis import Thuis
 
-PLATFORMS = [Platform.SENSOR, Platform.SWITCH, Platform.TODO]
+PLATFORMS = [Platform.BUTTON, Platform.SENSOR, Platform.SWITCH, Platform.TODO]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: HaanConfigEntry) -> bool:
@@ -30,6 +31,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: HaanConfigEntry) -> bool
     async_start_fotos(hass)
     coordinator.seintjes = Seintjes(hass, coordinator.prijzen, entry.options.get("seintjes", {}))
     await coordinator.seintjes.async_start()
+    coordinator.thuis = Thuis(hass, entry.options.get("weg", {}))
+    await coordinator.thuis.async_start()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -41,6 +44,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: HaanConfigEntry) -> boo
     if ok:
         async_stop(hass, entry.runtime_data.wekkers)
         entry.runtime_data.seintjes.stop()
+        entry.runtime_data.thuis.stop()
         if (nest := entry.runtime_data.nest) is not None:
             hass.data.pop(SIGNAL_NEST, None)
             await nest.async_einde()

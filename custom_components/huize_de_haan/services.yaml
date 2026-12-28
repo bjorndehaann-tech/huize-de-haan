@@ -27,3 +27,14 @@ tablet_speler:
       required: true
       selector:
         text:
+ik_kom_thuis:
+  fields:
+    minuten:
+      required: true
+      default: 30
+      selector:
+        number:
+          min: 0
+          max: 240
+          unit_of_measurement: min
+          mode: box

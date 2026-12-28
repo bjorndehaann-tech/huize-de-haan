@@ -1,0 +1,40 @@
+"""Knoppen Ik kom thuis, handig voor een widget of de actieknop."""
+
+from __future__ import annotations
+
+from homeassistant.components.button import ButtonEntity
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+
+from .const import DOMAIN
+from .coordinator import HaanConfigEntry
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: HaanConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Voor elke tijd een knop."""
+    async_add_entities(IkKomThuis(entry, m) for m in (15, 30, 45))
+
+
+class IkKomThuis(ButtonEntity):
+    """Wie drukt, komt thuis."""
+
+    _attr_has_entity_name = True
+
+    def __init__(self, entry: HaanConfigEntry, minuten: int) -> None:
+        """Koppel aan het apparaat Huize de Haan."""
+        self._thuis = entry.runtime_data.thuis
+        self._minuten = minuten
+        self._attr_translation_key = f"ik_kom_thuis_{minuten}"
+        self._attr_unique_id = f"{entry.unique_id}_ik_kom_thuis_{minuten}"
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
+
+    async def async_press(self) -> None:
+        """Stuur het bericht namens wie er drukt."""
+        await self._thuis.async_kom_thuis(
+            self._context.user_id if self._context else None, self._minuten
+        )
