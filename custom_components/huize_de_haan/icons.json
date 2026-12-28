@@ -26,6 +26,9 @@
       },
       "onderweg": {
         "default": "mdi:car"
+      },
+      "aftellen": {
+        "default": "mdi:calendar-star"
       }
     },
     "switch": {
@@ -34,6 +37,12 @@
       },
       "oppas": {
         "default": "mdi:human-baby-changing-table"
+      },
+      "was": {
+        "default": "mdi:tshirt-crew"
+      },
+      "vakantie": {
+        "default": "mdi:beach"
       }
     },
     "button": {
@@ -69,6 +78,18 @@
     },
     "klusje": {
       "service": "mdi:broom"
+    },
+    "zoek_telefoon": {
+      "service": "mdi:cellphone-sound"
+    },
+    "wifi": {
+      "service": "mdi:wifi"
+    },
+    "aftellen_erbij": {
+      "service": "mdi:calendar-plus"
+    },
+    "aftellen_weg": {
+      "service": "mdi:calendar-minus"
     }
   }
 }

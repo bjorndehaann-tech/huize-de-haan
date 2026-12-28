@@ -19,6 +19,7 @@ from homeassistant.config_entries import (
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.selector import (
     FileSelector,
     FileSelectorConfig,
@@ -32,11 +33,13 @@ from homeassistant.helpers.selector import (
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
+    TimeSelector,
 )
 
 from .api import HaanApi, HaanAuthError, HaanError
 from .const import CONF_REFRESH_TOKEN, DOMAIN
 from .fotos import async_fotos, async_link
+from .meer import SIGNAL_MEER, STANDAARD_BERICHTEN, zones
 from .nest import async_zoek
 from .scherm import bestanden_map, pak_uit
 from .seintjes import STANDAARD
@@ -114,7 +117,7 @@ class HaanOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Kies wat je wilt instellen."""
-        return self.async_show_menu(step_id="init", menu_options=["weg", "seintjes", "fotos", "scherm", "bestanden"])
+        return self.async_show_menu(step_id="init", menu_options=["berichten", "wifi", "weg", "seintjes", "fotos", "scherm", "bestanden"])
 
     async def async_step_scherm(
         self, user_input: dict[str, Any] | None = None
@@ -247,6 +250,106 @@ class HaanOptionsFlow(OptionsFlow):
             ),
             description_placeholders={"overzicht": thuis.overzicht()},
             errors=errors,
+        )
+
+    async def async_step_berichten(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Gladheid, weekoverzicht, back-up en onderweg van het werk."""
+        errors: dict[str, str] = {}
+        meer = self.config_entry.runtime_data.meer
+        opties = dict(self.config_entry.options)
+        nu = STANDAARD_BERICHTEN | opties.get("berichten", {}) | (user_input or {})
+        if user_input is not None:
+            proef = user_input.pop("proef", "geen")
+            opties["berichten"] = user_input
+            meer.kies(opties)
+            gelukt = True
+            if proef == "glad":
+                gelukt = await meer.async_glad(proef=True)
+            elif proef == "week":
+                gelukt = await meer.async_week(proef=True)
+            if gelukt:
+                return self.async_create_entry(data=opties)
+            errors["base"] = "bericht_mislukt"
+
+        def keuze(waarden: dict[str, str]) -> SelectSelector:
+            return SelectSelector(
+                SelectSelectorConfig(
+                    options=[SelectOptionDict(value=k, label=v) for k, v in waarden.items()],
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            )
+
+        personen = {"geen": "Niemand"} | {
+            p.entity_id: p.name for p in self.hass.states.async_all("person")
+        }
+        plekken = {"geen": "Nog geen plek"} | zones(self.hass)
+        for sleutel, lijst in (("onderweg_wie", personen), ("onderweg_zone", plekken)):
+            if nu[sleutel] not in lijst:
+                nu[sleutel] = "geen"
+        return self.async_show_form(
+            step_id="berichten",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("glad_aan", default=nu["glad_aan"]): bool,
+                    vol.Required("glad_tijd", default=nu["glad_tijd"]): TimeSelector(),
+                    vol.Required("glad_vast", default=nu["glad_vast"]): bool,
+                    vol.Required("week_aan", default=nu["week_aan"]): bool,
+                    vol.Required("week_tijd", default=nu["week_tijd"]): TimeSelector(),
+                    vol.Required("backup_aan", default=nu["backup_aan"]): bool,
+                    vol.Required("onderweg_wie", default=nu["onderweg_wie"]): keuze(personen),
+                    vol.Required("onderweg_zone", default=nu["onderweg_zone"]): keuze(plekken),
+                    vol.Required("onderweg_vanaf", default=nu["onderweg_vanaf"]): TimeSelector(),
+                    vol.Required(
+                        "onderweg_minuten", default=nu["onderweg_minuten"]
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=5,
+                            max=180,
+                            step=5,
+                            unit_of_measurement="min",
+                            mode=NumberSelectorMode.BOX,
+                        )
+                    ),
+                    vol.Required("proef", default="geen"): keuze(
+                        {"geen": "Niets", "glad": "Gladheid", "week": "Weekoverzicht"}
+                    ),
+                }
+            ),
+            description_placeholders={
+                "backup": meer.backup_stand(),
+                "fiets": meer.fiets_stand(),
+            },
+            errors=errors,
+        )
+
+    async def async_step_wifi(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """De wifi voor gasten."""
+        opties = dict(self.config_entry.options)
+        nu = opties.get("wifi", {})
+        if user_input is not None:
+            opties["wifi"] = {
+                "naam": user_input.get("naam", "").strip(),
+                "wachtwoord": user_input.get("wachtwoord", ""),
+            }
+            self.config_entry.runtime_data.meer.kies(opties)
+            async_dispatcher_send(self.hass, SIGNAL_MEER)
+            return self.async_create_entry(data=opties)
+        return self.async_show_form(
+            step_id="wifi",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(
+                        "naam", description={"suggested_value": nu.get("naam", "")}
+                    ): TextSelector(),
+                    vol.Optional(
+                        "wachtwoord", description={"suggested_value": nu.get("wachtwoord", "")}
+                    ): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+                }
+            ),
         )
 
     async def async_step_fotos(

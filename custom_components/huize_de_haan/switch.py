@@ -14,6 +14,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import DOMAIN
 from .coordinator import HaanConfigEntry
+from .meer import SIGNAL_MEER
 from .nest import SIGNAL_NEST, NestScherm
 from .thuis import SIGNAL_THUIS
 
@@ -24,7 +25,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """De oppas, en het Nest-scherm als dat gekozen is."""
-    async_add_entities([Oppas(entry)])
+    async_add_entities([Oppas(entry), Extra(entry, "was"), Extra(entry, "vakantie")])
     if entry.runtime_data.nest is not None:
         async_add_entities([Keukenscherm(entry, entry.runtime_data.nest)])
 
@@ -60,6 +61,40 @@ class Oppas(SwitchEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:
         """De oppas is weg."""
         await self._thuis.zet_oppas(False)
+
+
+class Extra(SwitchEntity):
+    """De was hangt buiten, of de vakantiestand."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+
+    def __init__(self, entry: HaanConfigEntry, soort: str) -> None:
+        """Koppel aan het apparaat Huize de Haan."""
+        self._meer = entry.runtime_data.meer
+        self._soort = soort
+        self._attr_translation_key = soort
+        self._attr_unique_id = f"{entry.unique_id}_{soort}"
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
+
+    async def async_added_to_hass(self) -> None:
+        """Luister naar wijzigingen."""
+        self.async_on_remove(
+            async_dispatcher_connect(self.hass, SIGNAL_MEER, self.async_write_ha_state)
+        )
+
+    @property
+    def is_on(self) -> bool:
+        """Of het aanstaat."""
+        return getattr(self._meer, self._soort)
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Zet aan."""
+        await getattr(self._meer, f"zet_{self._soort}")(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Zet uit."""
+        await getattr(self._meer, f"zet_{self._soort}")(False)
 
 
 class Keukenscherm(SwitchEntity, RestoreEntity):

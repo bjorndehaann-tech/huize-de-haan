@@ -7,6 +7,7 @@
     "immich",
     "media_source",
     "music_assistant",
+    "proxmoxve",
     "recorder"
   ],
   "codeowners": [
@@ -26,7 +27,8 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/bjorndehaann-tech/huize-de-haan/issues",
   "requirements": [
-    "PyChromecast>=14.0.0"
+    "PyChromecast>=14.0.0",
+    "segno==1.6.6"
   ],
-  "version": "1.16.0"
+  "version": "1.17.0"
 }

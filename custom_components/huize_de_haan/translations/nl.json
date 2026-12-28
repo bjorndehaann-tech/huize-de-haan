@@ -47,6 +47,9 @@
       },
       "onderweg": {
         "name": "Onderweg"
+      },
+      "aftellen": {
+        "name": "Aftellen"
       }
     },
     "switch": {
@@ -55,6 +58,12 @@
       },
       "oppas": {
         "name": "Oppas"
+      },
+      "was": {
+        "name": "Was buiten"
+      },
+      "vakantie": {
+        "name": "Vakantiestand"
       }
     },
     "button": {
@@ -85,7 +94,9 @@
           "scherm": "Dashboard op een Nest-scherm",
           "fotos": "Foto's op de tv",
           "seintjes": "Seintjes over stroom",
-          "weg": "Lampen uit als iedereen weg is"
+          "weg": "Lampen uit als iedereen weg is",
+          "berichten": "Vaste berichten en onderweg",
+          "wifi": "Wifi voor gasten"
         }
       },
       "scherm": {
@@ -122,6 +133,31 @@
           "aan": "Lampen vanzelf uitzetten",
           "minuten": "Na hoeveel minuten",
           "proef": "Nu proberen: zet de lampen uit en stuur het bericht"
+        }
+      },
+      "berichten": {
+        "title": "Vaste berichten en onderweg",
+        "description": "{backup}\n\n{fiets}\n\nGladheid is een schatting uit de weersverwachting, geen waarschuwing van het KNMI. Voor Onderweg kies je een plek die je eerst zelf op de kaart zet bij Instellingen, Gebieden, labels en zones, Zones.",
+        "data": {
+          "glad_aan": "Bericht bij kans op gladheid",
+          "glad_tijd": "Hoe laat",
+          "glad_vast": "Op het vergrendelscherm laten staan",
+          "week_aan": "Weekoverzicht op zondag",
+          "week_tijd": "Hoe laat op zondag",
+          "backup_aan": "Bericht als de back-up mislukt",
+          "onderweg_wie": "Vanzelf melden: wie",
+          "onderweg_zone": "Die vertrekt van",
+          "onderweg_vanaf": "Niet eerder dan",
+          "onderweg_minuten": "Reistijd naar huis",
+          "proef": "Nu een proefbericht sturen"
+        }
+      },
+      "wifi": {
+        "title": "Wifi voor gasten",
+        "description": "Deze gegevens blijven in je eigen Home Assistant. De code komt alleen op het scherm als je erop tikt.",
+        "data": {
+          "naam": "Naam van de wifi",
+          "wachtwoord": "Wachtwoord"
         }
       }
     },
@@ -214,6 +250,44 @@
         "tablet": {
           "name": "Tablet",
           "description": "Toegevoegd vanaf een tablet."
+        }
+      }
+    },
+    "zoek_telefoon": {
+      "name": "Zoek telefoon",
+      "description": "Laat een telefoon hard afgaan. Nog een keer stopt het.",
+      "fields": {
+        "wie": {
+          "name": "Wie",
+          "description": "Het account van de telefoon."
+        }
+      }
+    },
+    "wifi": {
+      "name": "Wifi voor gasten",
+      "description": "Geeft de code om te scannen."
+    },
+    "aftellen_erbij": {
+      "name": "Aftellen toevoegen",
+      "description": "Zet een dag op de aftellijst.",
+      "fields": {
+        "naam": {
+          "name": "Naam",
+          "description": "Waar jullie naar uitkijken."
+        },
+        "datum": {
+          "name": "Datum",
+          "description": "De dag zelf."
+        }
+      }
+    },
+    "aftellen_weg": {
+      "name": "Aftellen weghalen",
+      "description": "Haalt een dag van de aftellijst.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Het id van de regel."
         }
       }
     }

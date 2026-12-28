@@ -20,6 +20,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import HaanConfigEntry
+from .meer import SIGNAL_MEER, Meer
 from .prijzen import PrijsCoordinator, Prijzen, alles_in
 from .scherm import SIGNAL_WEKKERS, Wekkers
 from .seintjes import SIGNAL_SEINTJE, Seintjes
@@ -64,6 +65,7 @@ async def async_setup_entry(
             Kookwekkers(entry, data.wekkers),
             Seintje(entry, data.seintjes),
             Onderweg(entry, data.thuis),
+            Aftellen(entry, data.meer),
             *(Prijs(entry, data.prijzen, soort) for soort in PRIJZEN),
         ]
     )
@@ -173,6 +175,43 @@ class Onderweg(SensorEntity):
                 for u, o in self._thuis.onderweg.items()
             ],
             "antwoorden": list(ANTWOORDEN),
+        }
+
+
+class Aftellen(SensorEntity):
+    """Waar jullie naar uitkijken, en wat het tabblad Meer verder nodig heeft."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = "aftellen"
+
+    def __init__(self, entry: HaanConfigEntry, meer: Meer) -> None:
+        """Koppel aan het apparaat Huize de Haan."""
+        self._meer = meer
+        self._attr_unique_id = f"{entry.unique_id}_aftellen"
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
+
+    async def async_added_to_hass(self) -> None:
+        """Luister naar wijzigingen."""
+        self.async_on_remove(
+            async_dispatcher_connect(self.hass, SIGNAL_MEER, self.async_write_ha_state)
+        )
+
+    @property
+    def native_value(self) -> str:
+        """Het eerste waar jullie naar uitkijken."""
+        return self._meer.aftellen[0]["naam"] if self._meer.aftellen else "Niets"
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Voor het dashboard. Het wachtwoord van de wifi staat hier niet bij."""
+        return {
+            "aftellen": list(self._meer.aftellen),
+            "telefoons": self._meer.telefoons(),
+            "zoekt": self._meer.zoekt,
+            "wifi": bool(self._meer.wifi.get("naam")),
+            "regen": self._meer.regen,
+            "regen_bekend": self._meer.regen_bekend,
         }
 
 

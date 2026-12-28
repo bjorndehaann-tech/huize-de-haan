@@ -66,3 +66,26 @@ klusje:
     tablet:
       selector:
         boolean:
+zoek_telefoon:
+  fields:
+    wie:
+      required: true
+      selector:
+        text:
+wifi:
+aftellen_erbij:
+  fields:
+    naam:
+      required: true
+      selector:
+        text:
+    datum:
+      required: true
+      selector:
+        date:
+aftellen_weg:
+  fields:
+    id:
+      required: true
+      selector:
+        text:

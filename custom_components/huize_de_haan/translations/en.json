@@ -47,6 +47,9 @@
       },
       "onderweg": {
         "name": "Onderweg"
+      },
+      "aftellen": {
+        "name": "Aftellen"
       }
     },
     "switch": {
@@ -55,6 +58,12 @@
       },
       "oppas": {
         "name": "Oppas"
+      },
+      "was": {
+        "name": "Was buiten"
+      },
+      "vakantie": {
+        "name": "Vakantiestand"
       }
     },
     "button": {
@@ -85,7 +94,9 @@
           "scherm": "Dashboard on a Nest display",
           "fotos": "Photos on the TV",
           "seintjes": "Electricity alerts",
-          "weg": "Lights off when everyone is away"
+          "weg": "Lights off when everyone is away",
+          "berichten": "Regular messages and commute",
+          "wifi": "Guest wifi"
         }
       },
       "scherm": {
@@ -122,6 +133,31 @@
           "aan": "Turn lights off automatically",
           "minuten": "After how many minutes",
           "proef": "Try now: turn the lights off and send the message"
+        }
+      },
+      "berichten": {
+        "title": "Regular messages and commute",
+        "description": "{backup}\n\n{fiets}\n\nSlippery roads are an estimate from the forecast, not an official warning.",
+        "data": {
+          "glad_aan": "Message when roads may be slippery",
+          "glad_tijd": "What time",
+          "glad_vast": "Keep it on the lock screen",
+          "week_aan": "Weekly summary on Sunday",
+          "week_tijd": "What time on Sunday",
+          "backup_aan": "Message when the backup fails",
+          "onderweg_wie": "Report automatically: who",
+          "onderweg_zone": "Leaving from",
+          "onderweg_vanaf": "Not before",
+          "onderweg_minuten": "Travel time home",
+          "proef": "Send a test message now"
+        }
+      },
+      "wifi": {
+        "title": "Guest wifi",
+        "description": "This stays in your own Home Assistant. The code is only shown when you tap it.",
+        "data": {
+          "naam": "Wifi name",
+          "wachtwoord": "Password"
         }
       }
     },
@@ -214,6 +250,44 @@
         "tablet": {
           "name": "Tablet",
           "description": "Added from a tablet."
+        }
+      }
+    },
+    "zoek_telefoon": {
+      "name": "Find phone",
+      "description": "Makes a phone ring loudly. Calling it again stops it.",
+      "fields": {
+        "wie": {
+          "name": "Who",
+          "description": "The account of the phone."
+        }
+      }
+    },
+    "wifi": {
+      "name": "Guest wifi",
+      "description": "Returns the code to scan."
+    },
+    "aftellen_erbij": {
+      "name": "Add countdown",
+      "description": "Adds a day to the countdown list.",
+      "fields": {
+        "naam": {
+          "name": "Name",
+          "description": "What you look forward to."
+        },
+        "datum": {
+          "name": "Date",
+          "description": "The day itself."
+        }
+      }
+    },
+    "aftellen_weg": {
+      "name": "Remove countdown",
+      "description": "Removes a day from the countdown list.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The id of the item."
         }
       }
     }

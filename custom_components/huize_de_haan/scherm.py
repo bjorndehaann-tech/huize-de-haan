@@ -309,10 +309,49 @@ async def async_start(hass: HomeAssistant) -> Wekkers:
         DOMAIN, "kookwekker_stoppen", stoppen, vol.Schema({vol.Required("id"): cv.string})
     )
 
-    async def ik_kom_thuis(call: ServiceCall) -> None:
+    def koppeling() -> Any:
         entry = next(iter(hass.config_entries.async_loaded_entries(DOMAIN)), None)
         if entry is None:
             raise HomeAssistantError("Huize de Haan is nog niet gestart.")
+        return entry
+
+    async def zoek_telefoon(call: ServiceCall) -> None:
+        await koppeling().runtime_data.meer.async_zoek(call.data["wie"])
+
+    async def wifi(call: ServiceCall) -> ServiceResponse:
+        return await koppeling().runtime_data.meer.async_wifi()
+
+    async def aftellen_erbij(call: ServiceCall) -> None:
+        await koppeling().runtime_data.meer.async_aftellen_erbij(
+            call.data["naam"], call.data["datum"]
+        )
+
+    async def aftellen_weg(call: ServiceCall) -> None:
+        await koppeling().runtime_data.meer.async_aftellen_weg(call.data["id"])
+
+    hass.services.async_register(
+        DOMAIN, "zoek_telefoon", zoek_telefoon, vol.Schema({vol.Required("wie"): cv.string})
+    )
+    hass.services.async_register(
+        DOMAIN, "wifi", wifi, vol.Schema({}), supports_response=SupportsResponse.ONLY
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "aftellen_erbij",
+        aftellen_erbij,
+        vol.Schema(
+            {
+                vol.Required("naam"): vol.All(cv.string, vol.Strip, vol.Length(min=1, max=40)),
+                vol.Required("datum"): cv.date,
+            }
+        ),
+    )
+    hass.services.async_register(
+        DOMAIN, "aftellen_weg", aftellen_weg, vol.Schema({vol.Required("id"): cv.string})
+    )
+
+    async def ik_kom_thuis(call: ServiceCall) -> None:
+        entry = koppeling()
         await entry.runtime_data.thuis.async_kom_thuis(
             call.context.user_id, call.data["minuten"]
         )
@@ -327,9 +366,7 @@ async def async_start(hass: HomeAssistant) -> Wekkers:
     )
 
     async def antwoord(call: ServiceCall) -> None:
-        entry = next(iter(hass.config_entries.async_loaded_entries(DOMAIN)), None)
-        if entry is None:
-            raise HomeAssistantError("Huize de Haan is nog niet gestart.")
+        entry = koppeling()
         await entry.runtime_data.thuis.async_antwoord(
             call.context.user_id, call.data["wie"], call.data["nummer"], call.data["tablet"]
         )
@@ -348,9 +385,7 @@ async def async_start(hass: HomeAssistant) -> Wekkers:
     )
 
     async def klusje(call: ServiceCall) -> None:
-        entry = next(iter(hass.config_entries.async_loaded_entries(DOMAIN)), None)
-        if entry is None:
-            raise HomeAssistantError("Huize de Haan is nog niet gestart.")
+        entry = koppeling()
         await entry.runtime_data.async_klusje(
             call.data["titel"], call.data["voor"], call.context.user_id, call.data["tablet"]
         )
@@ -402,3 +437,7 @@ def async_stop(hass: HomeAssistant, wekkers: Wekkers) -> None:
     hass.services.async_remove(DOMAIN, "ik_kom_thuis")
     hass.services.async_remove(DOMAIN, "antwoord")
     hass.services.async_remove(DOMAIN, "klusje")
+    hass.services.async_remove(DOMAIN, "zoek_telefoon")
+    hass.services.async_remove(DOMAIN, "wifi")
+    hass.services.async_remove(DOMAIN, "aftellen_erbij")
+    hass.services.async_remove(DOMAIN, "aftellen_weg")

@@ -67,7 +67,7 @@ class Thuis:
         self._stop = [
             async_track_time_interval(self.hass, self._tik, timedelta(minutes=1)),
             self.hass.bus.async_listen("mobile_app_notification_action", self._knop),
-            self.hass.bus.async_listen("state_changed", self._persoon, self._is_persoon),
+            self.hass.bus.async_listen("state_changed", self._persoon, self.is_persoon),
         ]
 
     def stop(self) -> None:
@@ -90,7 +90,7 @@ class Thuis:
             None,
         )
 
-    def _telefoons(self) -> dict[str, str | None]:
+    def telefoons(self) -> dict[str, str | None]:
         """De telefoons uit de instellingen, met de gebruiker die erop is ingelogd."""
         van = {
             f"mobile_app_{slugify(e.data.get('device_name', ''))}": e.data.get("user_id")
@@ -100,20 +100,20 @@ class Thuis:
 
     def _bewoners(self) -> list[State]:
         """Personen met een eigen telefoon. Een kind of een beheerder zonder telefoon telt niet."""
-        gebruikers = {u for u in self._telefoons().values() if u}
+        gebruikers = {u for u in self.telefoons().values() if u}
         return [p for p in self._personen() if p.attributes.get("user_id") in gebruikers]
 
     def iedereen_weg(self) -> bool | None:
         """Ja, nee, of niets als het niet zeker is."""
         bewoners = self._bewoners()
-        gebruikers = set(self._telefoons().values())
+        gebruikers = set(self.telefoons().values())
         if any(p.state == STATE_HOME for p in bewoners):
             return False
         # Alleen zeker als elke telefoon een eigen persoon heeft met een bekende plek.
         if (
             None in gebruikers
             or len(bewoners) < 2
-            or len(bewoners) != len(self._telefoons())
+            or len(bewoners) != len(self.telefoons())
             or any(p.state in ONBEKEND for p in bewoners)
         ):
             return None
@@ -122,7 +122,7 @@ class Thuis:
     def overzicht(self) -> str:
         """Voor het instelscherm: of alles herkend is."""
         regels = []
-        for telefoon, user_id in self._telefoons().items():
+        for telefoon, user_id in self.telefoons().items():
             naam = telefoon.removeprefix("mobile_app_").replace("_", " ")
             persoon = next(
                 (p for p in self._personen() if user_id and p.attributes.get("user_id") == user_id),
@@ -135,12 +135,12 @@ class Thuis:
             if persoon.state in ONBEKEND:
                 plek = "plek onbekend"
             regels.append(f"- {naam}: {persoon.name}, {plek}")
-        gebruikers = [u for u in self._telefoons().values() if u]
+        gebruikers = [u for u in self.telefoons().values() if u]
         if len(gebruikers) != len(set(gebruikers)):
             regels.append("- Let op: deze telefoons zijn met hetzelfde account ingelogd.")
         return "\n".join(regels) or "- Geen telefoons gevonden"
 
-    async def _stuur(self, telefoon: str, titel: str, tekst: str, data: dict[str, Any]) -> bool:
+    async def stuur(self, telefoon: str, titel: str, tekst: str, data: dict[str, Any]) -> bool:
         try:
             await self.hass.services.async_call(
                 "notify",
@@ -155,10 +155,10 @@ class Thuis:
 
     async def async_klusje(self, titel: str, naam: str | None, niet: str | None) -> None:
         """Vertel over een nieuw klusje, aan een naam of aan iedereen behalve wie het maakte."""
-        for telefoon, user_id in self._telefoons().items():
+        for telefoon, user_id in self.telefoons().items():
             van = (self.naam(user_id) or "").strip().lower()
             if user_id and (van == naam.strip().lower() if naam else user_id != niet):
-                await self._stuur(
+                await self.stuur(
                     telefoon,
                     titel,
                     "Het staat op de lijst met klusjes.",
@@ -167,20 +167,22 @@ class Thuis:
 
     # ---- ik kom thuis ----
 
-    async def async_kom_thuis(self, user_id: str | None, minuten: int) -> None:
+    async def async_kom_thuis(
+        self, user_id: str | None, minuten: int, vanzelf: bool = False
+    ) -> None:
         """Vertel de ander hoe laat je er bent. Nul minuten haalt het weer weg."""
         naam = self.naam(user_id)
         if user_id is None or naam is None:
             raise HomeAssistantError(
                 "Ik weet niet wie dit is. Koppel je account aan een persoon in Home Assistant."
             )
-        anderen = [t for t, u in self._telefoons().items() if u and u != user_id]
+        anderen = [t for t, u in self.telefoons().items() if u and u != user_id]
         tag = f"{DOMAIN}_onderweg_{user_id[:8]}"
         if minuten <= 0:
             if self.onderweg.pop(user_id, None) is not None:
                 self._bijgewerkt()
                 for telefoon in anderen:
-                    await self._stuur(
+                    await self.stuur(
                         telefoon, naam, "Ik kom toch later. Je hoort het nog.", {"tag": tag}
                     )
             return
@@ -195,9 +197,9 @@ class Thuis:
         persoon = next(p for p in self._personen() if p.attributes.get("user_id") == user_id)
         gelukt = False
         for telefoon in anderen:
-            gelukt |= await self._stuur(
+            gelukt |= await self.stuur(
                 telefoon,
-                f"{naam} komt thuis",
+                f"{naam} is onderweg naar huis" if vanzelf else f"{naam} komt thuis",
                 f"Over ongeveer {minuten} minuten, rond {tijd}.",
                 {
                     "url": "/ons-huis",
@@ -223,7 +225,7 @@ class Thuis:
         async_dispatcher_send(self.hass, SIGNAL_THUIS)
 
     @callback
-    def _is_persoon(self, data: dict[str, Any]) -> bool:
+    def is_persoon(self, data: dict[str, Any]) -> bool:
         return data["entity_id"].startswith("person.")
 
     @callback
@@ -255,9 +257,9 @@ class Thuis:
 
     async def _antwoord(self, naar: str, nummer: int, van: str) -> bool:
         gelukt = False
-        for telefoon, user_id in self._telefoons().items():
+        for telefoon, user_id in self.telefoons().items():
             if user_id == naar:
-                gelukt |= await self._stuur(
+                gelukt |= await self.stuur(
                     telefoon,
                     van,
                     ANTWOORDEN[nummer],
@@ -362,8 +364,8 @@ class Thuis:
         if lampen:
             data["actions"] = [{"action": WEER_AAN, "title": "Toch weer aan"}]
         gelukt = False
-        for telefoon in self._telefoons():
-            gelukt |= await self._stuur(
+        for telefoon in self.telefoons():
+            gelukt |= await self.stuur(
                 telefoon, "Proef: lampen uit" if proef else "Niemand thuis, lampen uit", tekst, data
             )
         return gelukt
