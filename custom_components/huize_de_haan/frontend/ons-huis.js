@@ -181,6 +181,20 @@ svg.gi{width:calc(2.6*var(--u));height:calc(2.6*var(--u));fill:none;stroke:curre
 @media(max-width:700px){#g-sein{display:none}}
 .rk1{position:absolute;left:4vw;bottom:calc(4vh + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));color:#fff;text-shadow:0 2px 14px #000c}.rk1 b{display:block;font-weight:600;font-size:15vh;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.rk1 p{margin:1vh 0 0;font-size:3.4vh;font-weight:500}
 @media (min-width:701px){:host([vol]) .g-dok{gap:calc(.3*var(--u))}}
+.g-au{padding:0 .8em;min-height:calc(3.6*var(--u));border-radius:9em;background:#ffffff24;font-weight:600;font-size:.92em;white-space:nowrap;font-variant-numeric:tabular-nums}.g-au[aria-pressed=true]{background:#ffe6a3;color:#3a2c05;text-shadow:none}.g-au:disabled{opacity:.5}
+.paars .gl{background:#4A1A28;border-radius:0;box-shadow:none;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}.paars .g-pan{position:static;width:auto;height:100%;min-height:0}.paars .g-pan small{color:var(--m)}
+.paars .g-sl,.paars .g-lp .g-sl,.paars .g-zen button,.paars .g-uit button,.paars .g-au,.paars .g-hoes,.paars .g-pl i,.paars .sein{border-radius:0}.paars .g-sl,.paars .g-zen button,.paars .g-knop button,.paars .g-au,.paars .g-hoes,.paars .g-pl i{background:#5A2433;box-shadow:none}.paars .g-sl i,.paars .g-lp .g-sl i,.paars .g-st i{background:#E8D3B0}.paars .g-st i{border-radius:0}.paars .g-st i.z{background:#E8D3B033}.paars .g-sl svg,.paars .g-lp .g-sl svg{color:#A0766A}
+.paars .g-speel,.paars .g-knop .g-speel,.paars .g-zen [aria-pressed=true],.paars .g-uit [aria-pressed=true],.paars .g-au[aria-pressed=true]{background:#E8D3B0;color:#3B1420}
+.paars .g-kn{min-height:calc(5.2*var(--u));font-weight:600;width:100%;flex:none;background:#5A2433}.paars .g-uit{flex:none}.paars .kaart{min-height:0;padding:calc(1.4*var(--u)) calc(1.8*var(--u))}.paars .p-pan .rol{flex:1}.paars .p-pan .kaart h3 svg{display:none}
+.paars .p-licht .g-lampen{grid-template-columns:repeat(auto-fit,minmax(calc(12*var(--u)),1fr))}.paars .p-licht .g-lampen.n7{grid-auto-rows:minmax(calc(24*var(--u)),1fr)}.paars .p-licht .g-lp .g-sl{width:calc(9*var(--u))}
+.paars .pan>.p-pan{grid-row:1/-1}.p-kant{position:absolute;left:50%;bottom:calc(1.6*var(--u));transform:translateX(-50%);display:flex;background:#3B1420d9}.p-kant button{min-height:calc(4.2*var(--u));padding:0 calc(1.6*var(--u));font-weight:600;font-size:calc(1.5*var(--u))}.p-kant [aria-pressed=true]{background:#E8D3B0;color:#3B1420}.boog .sein{position:absolute;left:calc(1.2*var(--u));right:calc(1.2*var(--u));bottom:calc(7*var(--u));font-size:calc(1.4*var(--u))}.paars .g-pr .t,.paars .g-pr .g{grid-column:1/-1}.paars .g-pr .t{display:flex}.paars .g-pr .st{min-height:0}.paars .g-pr .st i.p{background:#E8D3B080}.paars .g-pr .st i.n,.paars .g-pr .st i.b{background:#E8D3B0}.p-dok{display:none}.paars .p-dok{display:grid;position:absolute;z-index:4;left:calc(1.6*var(--u));top:50%;transform:translateY(-50%);gap:calc(.6*var(--u))}.paars .p-dok button{border-radius:0;color:#E8D3B0}.paars .p-dok [aria-pressed=true]{background:#E8D3B0;color:#3B1420}
+.p-lamp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(.8*var(--u))}.p-lamp button{display:flex;align-items:center;gap:calc(.7*var(--u));min-height:calc(5*var(--u));padding:calc(.3*var(--u)) calc(.9*var(--u));text-align:left;background:#5A2433;font-size:calc(1.35*var(--u));font-weight:500;line-height:1.15}.p-lamp button[aria-pressed=true]{background:#E8D3B0;color:#3B1420}.p-lamp button:disabled{opacity:.45}
+.p-cijf{display:flex;flex-wrap:wrap;gap:.3em 2em;color:var(--m)}.p-cijf b{color:var(--t);font-weight:600}
+@media(min-width:701px){.sch.paars{position:relative;padding-left:calc(9.4*var(--u))}
+.paars .p-stroom:not(.p-prijs){display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,2fr) minmax(0,3fr)}.paars .p-stroom:not(.p-prijs)>:nth-child(2){grid-area:1/2/3/3}.paars .p-stroom:not(.p-prijs)>:nth-child(3){grid-area:2/1/3/2}.paars .p-stroom:not(.p-prijs)>:nth-child(4){grid-area:3/1/4/3}
+.paars .p-thuis{display:grid;grid-template:minmax(0,1fr)/repeat(3,minmax(0,1fr))}
+.paars .p-muziek{display:grid;grid-template:auto auto auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}.paars .p-muziek>*{grid-column:1}.paars .p-muziek>.g-vul{grid-area:1/2/5/3}}
+@media(max-width:700px){.p-lamp{grid-template-columns:1fr 1fr;margin:14px 0}.p-lamp button{min-height:48px;font-size:14px}.sch.paars{padding-bottom:110px}.paars .g-pan{height:auto}.paars .g-lp .g-sl{min-height:180px}.paars .g-st{flex:none;height:120px}.paars .wk{bottom:calc(92px + env(safe-area-inset-bottom))}.paars .p-dok{position:fixed;left:50%;top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:3px;padding:6px;background:#2C0E17}.paars .p-dok button{width:46px;height:46px}.paars .p-stroom,.paars .p-thuis,.paars .p-muziek{gap:12px}}
 `;
 const G='var(--geel)',M='var(--groen)',GAS='#ff9b5c';
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]||I.huis}"/></svg>`;
@@ -231,7 +245,7 @@ class OnsHuisScherm extends HTMLElement{
   if(!document.getElementById('ons-huis-letters')){const l=document.createElement('link');l.id='ons-huis-letters';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..700;1,6..96,500&family=Jost:wght@400;500;600&display=swap';document.head.append(l)}
   if(!C){this.ids=[];this.shadowRoot.innerHTML=`<style>${CSS}</style><main><div class="maat"><div class="sch"><button class="menu" data-a="menu" aria-label="Menu">${ic('menu')}</button><p class="melding">Bijna klaar. Ga naar Instellingen, Apparaten en diensten, Huize de Haan, klik op het tandwiel en voeg het zipbestand toe.</p></div></div></main>`;this._luister();return}
   this.ids=['sun.sun',C.weer,...Object.values(C.zon),...Object.values(C.net),C.gas,...Object.values(C.vaatwasser),C.afval.eerst,...Object.values(C.afval.soorten),...C.lampen.map(l=>l.id),C.klusjes,C.wekkers,PRIJS,SEIN,C.muziek?.speler].filter(Boolean);
-  this.shadowRoot.innerHTML=`<style>${CSS}</style><main><div class="maat"><div class="sch" id="sch"><div class="top"><div class="tl"><button class="menu" id="menu" data-a="menu" aria-label="Menu">${ic('menu')}</button><b id="klok"></b><div class="wk" id="wk" role="status"></div></div><nav id="nav" aria-label="Schermen"></nav></div>
+  this.shadowRoot.innerHTML=`<style>${CSS}</style><main><div class="maat"><div class="sch" id="sch"><div class="top"><div class="tl"><button class="menu" id="menu" data-a="menu" aria-label="Menu">${ic('menu')}</button><b id="klok"></b><div class="wk" id="wk" role="status"></div></div></div><div class="g-dok p-dok" id="p-dok" role="navigation" aria-label="Schermen"></div>
 <div class="links"><div class="beeld" id="beeld">${['voor','achter'].map(k=>`<img id="i-${k}-dag" data-src="${k}-dag.jpg" alt="${hoofd(k)}kant van ons huis"><img id="i-${k}-avond" data-src="${k}-schemer.jpg" alt="">`).join('')}${C.lampen.map((l,i)=>`<img class="l" id="l-${i}" data-src="${esc(l.laag)}" alt="">`).join('')}
 <div class="chip" id="c-zon">Zon <em>${v('zon')}</em></div><div class="chip" id="c-huis">Huis <em>${v('huis')}</em></div><div class="chip" id="c-net">${v('netN')} <em>${v('netW')}</em></div><div id="punten"></div>
 <div class="kant" id="kant"><button data-k="voor">Voor</button><button data-k="achter">Achter</button></div></div><div class="k lijst" id="lijst"></div></div><div class="pan" id="pan"></div></div>
@@ -255,7 +269,11 @@ class OnsHuisScherm extends HTMLElement{
 
  // ---- gegevens ----
  get avond(){return this._h.states['sun.sun']?.state==='below_horizon'}
- lampen(){return[...this.C.lampen,...this.nieuweLampen()].map((l,i)=>{const s=this.st(l.id),e=this.even[l.id];let on=s?.state==='on',b=on?Math.max(1,Math.round((s.attributes.brightness??255)/2.55)):0;if(e&&e.tot>Date.now()){on=e.b>0;b=e.b}return{...l,i,er:!!s&&s.state!=='unavailable',on,b}})}
+ // De laatste helderheid per lamp, zodat hij na uit en aan hetzelfde brandt.
+ get helder(){if(!this._helder){try{this._helder=JSON.parse(localStorage.getItem('ons-huis-helder'))||{}}catch(e){this._helder={}}}return this._helder}
+ bewaar(id,b){if(!b||this.helder[id]===b)return;this.helder[id]=b;try{localStorage.setItem('ons-huis-helder',JSON.stringify(this.helder))}catch(e){}}
+ lampKlik(l){if(!l?.er)return;if(l.on)this.bewaar(l.id,l.b);this.lampZet(l,l.on?0:this.helder[l.id]||100);this.cache['g-pan']=this.cache.pan=null;this._straks()}
+ lampen(){return[...this.C.lampen,...this.nieuweLampen()].map((l,i)=>{const s=this.st(l.id),e=this.even[l.id];let on=s?.state==='on',b=on?Math.max(1,Math.round((s.attributes.brightness??255)/2.55)):0;if(e&&e.tot>Date.now()){on=e.b>0;b=e.b}if(on&&!(e&&e.tot>Date.now()))this.bewaar(l.id,b);return{...l,i,er:!!s&&s.state!=='unavailable',on,b}})}
  cijfers(){const C=this.C,z=this.num(C.zon.vermogen),n=this.num(C.net.vermogen);return{zon:z,net:n,huis:n==null||(z==null&&(n<0||!this.avond))?null:Math.max(0,n+(z||0))}}
  waarden(){const C=this.C,d=this.cijfers(),w=x=>x==null?'–':nl(Math.round(x))+'\u00a0W',k=(x,u,p=1)=>x==null?'–':nl(x,p)+'\u00a0'+u,s=this.stat?.som||{},we=this.st(C.weer),va=this.vaat();
   return{zon:w(d.zon),huis:w(d.huis),netN:d.net!=null&&d.net<0?'Terug naar net':'Van het net',netW:w(d.net==null?null:Math.abs(d.net)),buiten:k(we?.attributes.temperature,'°C'),buitenW:WEER[we?.state]||'',zonD:k(this.num(C.zon.vandaag)??s[C.zon.totaal],'kWh'),af:k(s[C.net.afname],'kWh'),te:k(s[C.net.terug],'kWh'),gas:k(s[C.gas],'m³',2),vaat:va.t}}
@@ -292,29 +310,29 @@ class OnsHuisScherm extends HTMLElement{
   if(q){e.innerHTML=kaartjes(this.rec.filter(r=>(r.name+' '+r.ing.map(i=>i[2]).join(' ')).toLowerCase().includes(q)));return}
   const m=new Map();for(const r of this.rec)m.set(r.groep,(m.get(r.groep)||0)+1);e.innerHTML=[...m].map(([g,n])=>`<button class="k" data-rg="${esc(g)}"><b>${esc(g)}</b><small>${n} ${n===1?'recept':'recepten'}</small></button>`).join('')||'<p>Geen recepten gevonden.</p>'}
  keuken(){const d=this.cijfers(),a=this.afval(),B=this.lijst.boodschappen,snel=a&&['Vandaag','Morgen'].includes(dagnaam(a.d));
-  return `<div class="par"><div class="kl"><div><time>${v('klok')}</time><p>${v('dag')} · ${v('buiten')}</p></div><div class="mk" id="mk">${d.zon>400?`<span>${ic('zonnig')}Veel zon</span>`:''}${snel?`<span>${ic('bak')}${this.afvalT()}</span>`:''}${this.wissel('Huisscherm')}</div></div>
+  return `<div class="par"><div class="kl"><div><time>${v('klok')}</time><p>${v('dag')} · ${v('buiten')}</p></div><div class="mk" id="mk">${d.zon>400?`<span>${ic('zonnig')}Veel zon</span>`:''}${snel?`<span>${ic('bak')}${this.afvalT()}</span>`:''}</div></div>
 <div class="twee-k"><div><h3>Agenda</h3>${this.dagen(4)}</div><div><h3>Klusjes</h3><div class="rol">${this.klusRij()}</div></div></div>
-<div><h3>Boodschappen</h3>${B?.length?B.map(b=>esc(b.summary)).join(' · '):'Niets op de lijst'}</div><button class="naarrec" data-t="recept">Recepten${ic('terug')}</button></div>
-<figure class="boog"><img id="boog" alt="Ons huis"></figure>`}
+<div><h3>Boodschappen</h3>${B?.length?B.map(b=>esc(b.summary)).join(' · '):'Niets op de lijst'}</div>
+<div class="p-lamp">${this.lampen().slice(0,8).map(l=>`<button data-l="${l.i}" aria-pressed="${l.on}"${l.er?'':' disabled'}>${gic('licht')}<span>${esc(l.naam)}</span></button>`).join('')}</div><div class="p-cijf"><span>Zon <b>${v('zon')}</b></span><span>Huis <b>${v('huis')}</b></span><span>Vaatwasser <b>${v('vaat')}</b></span></div><button class="naarrec" data-t="recept">Recepten${ic('terug')}</button></div>
+<figure class="boog"><img id="boog" alt="Ons huis"><div class="p-kant">${['voor','achter'].map(k=>`<button data-k="${k}" aria-pressed="${this.S.kant===k}">${hoofd(k)}</button>`).join('')}</div>${this.sein()}</figure>`}
  wissel(k=''){return `<button class="ws" data-a="wissel" aria-label="Naar het huisscherm">${ic('wissel')}${k}</button>`}
 
  zet(id,h){if(this.cache[id]===h)return false;const e=this.$(id);if(!e)return false;e.innerHTML=h;this.cache[id]=h;return true}
- _teken(){const S=this.S,pa=S.scherm==='paars',st=pa&&S.tab!=='recept',R=this.shadowRoot,cl=this.$('sch').classList;this.toggleAttribute('paars',pa);const gl=S.scherm==='glas';this.toggleAttribute('glas',gl);this.$('gls').hidden=!gl;this.$('sch').style.display=gl?'none':'';
-  if(gl){const w=this.$('wk')||this.wkEl;if(w)R.querySelector('.tl').append(w);this.zet('pan','');this._glas();return}this.zet('g-pan','');
+ _teken(){const S=this.S,pa=S.scherm==='paars',st=pa&&S.tab==='huis',R=this.shadowRoot,cl=this.$('sch').classList;this.toggleAttribute('paars',pa);const gl=S.scherm==='glas';this.toggleAttribute('glas',gl);this.$('gls').hidden=!gl;this.$('sch').style.display=gl?'none':'';
+  if(gl){const w=this.$('wk')||this.wkEl;if(w)R.querySelector('.tl').append(w);this.zet('pan','');this.zet('p-dok','');this._glas();return}this.zet('g-pan','');this.zet('p-dok',this.dok(this._muz(),'Naar het huisscherm'));
   for(const [c,x] of [['vol',pa||S.tab==='recept'],['paars',pa],['start',st]])cl.toggle(c,x);this.$('pan').classList.toggle('thuisp',!pa&&S.tab==='thuis');
   this.$('menu').style.display=this._n||this._h.dockedSidebar==='always_hidden'?'':'none';
-  this.zet('nav',[['huis','Start','home'],['recept','Recepten','kook']].map(([k,n,i])=>`<button data-t="${k}" aria-pressed="${S.tab===k}">${ic(i)}${n}</button>`).join('')+this.wissel('Huisscherm'));
   const va=this.vaat(),a=this.afval(),K=this.lijst.klusjes;
   this.zet('lijst',[['vaat','Vaatwasser',v('vaat'),va.ok],['bak','Container',this.afvalT(),a&&dagnaam(a.d)==='Vandaag'],['klus','Klusjes',K?K.length?K.length+' open':'Alles gedaan':'…',K&&!K.length]].map(([i,n,x,o])=>`<div class="rij${o?' ok':''}">${ic(i)}<span>${n}</span><span>${x}</span></div>`).join(''));
-  const f=R.activeElement?.id,inv=this.$('nieuw')?.value,rol=[...R.querySelectorAll('.rol,.stp,.ing')].map(e=>e.scrollTop),wk=this.$('wk');
-  const h=st?this.keuken():this.recept();
+  const f=R.activeElement?.id,inv=this.$('nieuw')?.value,rol=[...R.querySelectorAll('.rol,.stp,.ing,.g-pls,.g-lampen')].map(e=>e.scrollTop),wk=this.$('wk');
+  const h=st?this.keuken():S.tab==='recept'?this.recept():`<div class="g-pan p-pan p-${S.tab}${S.prijs?' p-prijs':''}">${this.gpan()}</div>`;
   if(this.cache.pan!==h){wk?.remove();this.wkEl=wk||this.wkEl;this.zet('pan',h);
    const z=this.$('zoek');if(z){z.value=S.zoek;this.vulZoek()}if(inv&&this.$('nieuw'))this.$('nieuw').value=inv;if(['zoek','nieuw'].includes(f))this.$(f)?.focus();
-   if(this.houd===S.tab+S.rec)[...R.querySelectorAll('.rol,.stp,.ing')].forEach((e,i)=>e.scrollTop=rol[i]||0);this.houd=S.tab+S.rec}
+   if(this.houd===S.tab+S.rec)[...R.querySelectorAll('.rol,.stp,.ing,.g-pls,.g-lampen')].forEach((e,i)=>e.scrollTop=rol[i]||0);this.houd=S.tab+S.rec}
   const plek=st?this.$('mk'):R.querySelector('.tl');if(this.wkEl||wk){const w=this.wkEl||wk;if(w.parentElement!==plek)plek.append(w)}
   for(const b of this.$('kant').children)b.setAttribute('aria-pressed',b.dataset.k===S.kant);
   const av=this.avond;for(const k of['voor','achter'])for(const p of['dag','avond']){const e=this.$(`i-${k}-${p}`);if(e)e.style.opacity=+(S.kant===k&&(av?'avond':'dag')===p)}
-  const bo=this.$('boog');if(bo){const u=this.$(`i-voor-${av?'avond':'dag'}`)?.src;if(u&&bo.src!==u)bo.src=u}
+  const bo=this.$('boog');if(bo){const u=this.$(`i-${S.kant}-${av?'avond':'dag'}`)?.src;if(u&&bo.src!==u)bo.src=u}
   const L=this.lampen();for(const l of L){const e=this.$('l-'+l.i);if(e)e.style.opacity=S.kant===l.kant&&l.on?(l.b/100)**.6*(av?1:.45):0}
   this.zet('punten',L.filter(l=>l.kant===S.kant&&l.er).map(l=>`<button class="punt" data-l="${l.i}" style="left:${l.x}%;top:${l.y}%" aria-pressed="${l.on}" aria-label="${esc(l.naam)}">${l.label?`<span class="lbl">${esc(l.label)}</span>`:''}</button>`).join(''));
   const pl=(i,x,y)=>{const e=this.$(i);e.style.left=x+'%';e.style.top=y+'%'};S.kant==='voor'?(pl('c-zon',78,17),pl('c-huis',50,56)):(pl('c-zon',49,37),pl('c-huis',80,63));pl('c-net',2.5,3.5);
@@ -351,7 +369,7 @@ ${nest&&M?`<div class="gl g-uit"><button data-uit="nest" aria-pressed="${u==='ne
  zender(i){const S=this.S;if(this.kies==='nest'){if(['playing','buffering'].includes(this.bar?.state)&&S.barz!=null)this.doe('media_player','media_stop',{},this.C.muziek.speler);S.barz=null;S.mfout='';this.radioDoe(String(i));return}
   S.zender=i;const n=ZENDERS[i][0],f=S.bieb?.radio?.find(r=>r.naam.toLowerCase().replace(/[^a-z]/g,'')===n.toLowerCase());this.speelBar(n,f?.uri||ZENDERS[i][1],'radio',i)}
  gpan(){const S=this.S,L=this.lampen(),aan=L.filter(l=>l.on),gem=aan.length?Math.round(aan.reduce((a,l)=>a+l.b,0)/aan.length):0,K=this.lijst.klusjes,B=this.lijst.boodschappen,nest=this.hier,rij=(i,n,x)=>`<div class="g-r">${gic(i)}${n}<small>${x}</small></div>`;
-  if(S.tab==='licht')return `<div class="g-lampen n${L.length>6?7:L.length}">${L.map(l=>`<div class="gl g-lp${l.er?'':' weg'}"><h2>${esc(l.naam)}</h2>${this.gsl(l.i,l.b,l.naam,'licht','v')}<small id="gt-${l.i}">${l.er?l.on?l.b+'%':'Uit':'Weg'}</small></div>`).join('')}</div><button class="gl g-kn" data-a="uit">Alles uit</button>`;
+  if(S.tab==='licht')return `<div class="g-lampen n${L.length>6?7:L.length}">${L.map(l=>`<div class="gl g-lp${l.er?'':' weg'}"><h2>${esc(l.naam)}</h2>${this.gsl(l.i,l.b,l.naam,'licht','v')}<button class="g-au" data-l="${l.i}" aria-pressed="${l.on}"${l.er?'':' disabled'} id="gt-${l.i}">${l.er?l.on?'Aan · '+l.b+'%':'Uit':'Weg'}</button></div>`).join('')}</div><button class="gl g-kn" data-a="uit">Alles uit</button>`;
   if(S.tab==='stroom'&&S.prijs)return `<div class="g-pr">${this.prijzen().replace(/class="k /g,'class="gl k ')}</div><button class="gl g-kn" data-a="prijs">Verberg prijzen</button>`;
   if(S.tab==='stroom'){const u=this.stat?.u||[],mx=Math.max(.3,...u),nu=new Date().getHours();return `<div class="gl g-c"><small>${v('netN')}</small><p class="g-groot">${v('netW')}</p></div><div class="gl g-c g-vul"><div class="g-kop"><h2>Zon vandaag</h2><small>${v('zonD')}</small></div><div class="g-st">${Array.from({length:15},(_,i)=>i+7).map(h=>`<i class="${h>nu||!u[h]?'z':''}" style="height:${Math.max(4,(u[h]||0)/mx*100)}%"></i>`).join('')}</div><div class="g-kop"><small>07:00</small><small>14:00</small><small>21:00</small></div></div>
 <div class="gl g-c">${rij('stroom','Afgenomen',v('af'))}${rij('zon','Teruggeleverd',v('te'))}${rij('buiten','Gas',v('gas'))}</div><button class="gl g-kn" data-a="prijs">Wanneer is stroom goedkoop?</button>`}
@@ -361,8 +379,10 @@ ${nest&&M?`<div class="gl g-uit"><button data-uit="nest" aria-pressed="${u==='ne
   return `<div class="g-drie"><div class="gl">${gic('zon')}<span>Zon<b>${v('zon')}</b></span></div><div class="gl">${gic('stroom')}<span>Huis<b>${v('huis')}</b></span></div><div class="gl">${gic('buiten')}<span>Buiten<b>${v('buiten')}</b></span></div></div>
 <div class="gl g-c g-vul"><div class="g-kop"><h2>Licht</h2><small id="glt">${this.lichtT()}</small></div>${this.hasAttribute('tablet')?`<div class="g-ls${L.length>3?' veel':''}">${L.map(l=>`<button data-l="${l.i}" aria-pressed="${l.on}"${l.er?'':' disabled'}>${gic('licht')}<span>${esc(l.naam)}</span></button>`).join('')}</div>`:''}${aan.length||!this.hasAttribute('tablet')?this.gsl('alle',gem,'Helderheid van de lampen die aan zijn','licht'):''}</div>${nest||this.C.muziek?`<div class="gl g-c">${this.speler()}</div>`:''}
 <div class="gl g-c">${rij('bak','Container',this.afvalT())}${rij('vaat','Vaatwasser',v('vaat'))}<button class="g-r" data-t="thuis">${gic('thuis')}Klusjes<small>${K?K.length?K.length+' open':'Alles gedaan':'…'}</small></button></div>`}
- _glas(){const S=this.S,R=this.shadowRoot,nest=this.hier,g=this.$('gls'),av=this.avond,L=this.lampen();const mus=nest||!!this.C.muziek,bs=this.bar?.state==='playing';if(bs&&!this.barS&&S.radio==null)S.uit='bar';this.barS=bs;if(S.tab==='muziek'){if(!mus)S.tab='huis';else this.haalMuziek()}g.classList.toggle('breed',S.tab==='recept');this.$('g-menu').classList.toggle('aan',!!this._n&&!this.hasAttribute('tablet'));this.toggleAttribute('app',!!this._h?.auth?.external?.config?.hasSettingsScreen);
-  this.zet('g-dok',[['huis','Overzicht'],['licht','Lampen'],['stroom','Energie'],['thuis','Huishouden'],['recept','Recepten'],...(mus?[['muziek','Muziek']]:[])].map(([k,n])=>`<button data-t="${k}" aria-label="${n}" aria-pressed="${S.tab===k}">${gic(k)}</button>`).join('')+`<button data-a="wissel" aria-label="Naar het keukenscherm">${gic('wissel')}</button>`+(this.hasAttribute('tablet')?`<button data-a="ha" aria-label="Menu van Home Assistant">${gic('ha')}</button>`:''));
+ _muz(){const S=this.S,mus=this.hier||!!this.C.muziek,bs=this.bar?.state==='playing';if(bs&&!this.barS&&S.radio==null)S.uit='bar';this.barS=bs;if(S.tab==='muziek'){if(!mus)S.tab='huis';else this.haalMuziek()}return mus}
+ dok(mus,wissel){return [['huis','Overzicht'],['licht','Lampen'],['stroom','Energie'],['thuis','Huishouden'],['recept','Recepten'],...(mus?[['muziek','Muziek']]:[])].map(([k,n])=>`<button data-t="${k}" aria-label="${n}" aria-pressed="${this.S.tab===k}">${gic(k)}</button>`).join('')+`<button data-a="wissel" aria-label="${wissel}">${gic('wissel')}</button>`+(this.hasAttribute('tablet')?`<button data-a="ha" aria-label="Menu van Home Assistant">${gic('ha')}</button>`:'')}
+ _glas(){const S=this.S,R=this.shadowRoot,nest=this.hier,g=this.$('gls'),av=this.avond,L=this.lampen();const mus=this._muz();g.classList.toggle('breed',S.tab==='recept');this.$('g-menu').classList.toggle('aan',!!this._n&&!this.hasAttribute('tablet'));this.toggleAttribute('app',!!this._h?.auth?.external?.config?.hasSettingsScreen);
+  this.zet('g-dok',this.dok(mus,'Naar het keukenscherm'));
   const f=R.activeElement?.id,inv=this.$('nieuw')?.value,q='.rol,.stp,.ing,.rs,.g-pls',rol=[...g.querySelectorAll(q)].map(e=>e.scrollTop);
   if(this.zet('g-pan',this.gpan())){const z=this.$('zoek');if(z){z.value=S.zoek;this.vulZoek()}if(inv&&this.$('nieuw'))this.$('nieuw').value=inv;if(['zoek','nieuw'].includes(f))this.$(f)?.focus();const h=S.tab+S.rec+S.groep;if(this.ghoud===h)[...g.querySelectorAll(q)].forEach((e,i)=>e.scrollTop=rol[i]||0);this.ghoud=h}
   for(const b of this.$('g-kant').children)b.setAttribute('aria-pressed',b.dataset.k===S.kant);
@@ -379,11 +399,13 @@ ${nest&&M?`<div class="gl g-uit"><button data-uit="nest" aria-pressed="${u==='ne
     g.style.setProperty('--waas',`url(${c.toDataURL('image/jpeg',.9)})`);g.style.setProperty('--W',w+'px');g.style.setProperty('--H',h+'px')}}
   const r=g.getBoundingClientRect();for(const e of g.querySelectorAll('.gl')){const q=e.getBoundingClientRect();e.style.setProperty('--x',r.left-q.left+'px');e.style.setProperty('--y',r.top-q.top+'px')}}
  gzet(e,x,vast){x=Math.max(0,Math.min(100,Math.round(x)));const k=e.dataset.s;e.style.setProperty('--p',x+'%');e.setAttribute('aria-valuenow',x);if(k==='vol'){if(this.kies==='bar'){if(vast)this.doe('media_player','volume_set',{volume_level:x/100},this.C.muziek.speler);return}this.S.vol=x;if(this.ra)this.ra.volume=x/100;return}
-  const t=this.$('gt-'+k);if(t)t.textContent=x?x+'%':'Uit';if(!vast)return;const L=this.lampen();if(k==='alle'){const a=L.filter(l=>l.on);for(const l of a.length?a:L.slice(0,1))this.lampZet(l,x)}else this.lampZet(L[+k],x);this.cache['g-pan']=null;this._straks()}
- _gluister(){const R=this.shadowRoot;let s=null,x=0;const plek=e=>{const r=s.getBoundingClientRect();x=s.dataset.o?(r.bottom-e.clientY)/r.height*100:(e.clientX-r.left)/r.width*100;this.gzet(s,x)};
-  R.addEventListener('pointerdown',e=>{s=e.target.closest('.g-sl');if(!s)return;this.sleep=true;try{s.setPointerCapture(e.pointerId)}catch(err){}plek(e)});R.addEventListener('pointermove',e=>{if(s)plek(e)});
-  R.addEventListener('pointerup',()=>{if(s)this.gzet(s,x,true);s=null});R.addEventListener('pointercancel',()=>{s=null});
-  R.addEventListener('keydown',e=>{const b=e.target.closest?.('.g-sl'),d={ArrowUp:5,ArrowRight:5,ArrowDown:-5,ArrowLeft:-5}[e.key];if(b&&d){e.preventDefault();this.gzet(b,+b.getAttribute('aria-valuenow')+d,true)}});
+  const t=this.$('gt-'+k);if(t)t.textContent=x?'Aan · '+x+'%':'Uit';if(!vast)return;const L=this.lampen();if(k==='alle'){const a=L.filter(l=>l.on);for(const l of a.length?a:L.slice(0,1))this.lampZet(l,x)}else this.lampZet(L[+k],x);this.cache['g-pan']=this.cache.pan=null;this._straks()}
+ _gluister(){const R=this.shadowRoot;let s=null,x=0,b0=null;const plek=e=>{const r=s.getBoundingClientRect();x=s.dataset.o?(r.bottom-e.clientY)/r.height*100:(e.clientX-r.left)/r.width*100;this.gzet(s,x)};
+  R.addEventListener('pointerdown',e=>{s=e.target.closest('.g-sl');if(!s)return;this.sleep=true;try{s.setPointerCapture(e.pointerId)}catch(err){}
+   // Een lamp: tikken zet hem aan of uit, pas bij slepen verandert de helderheid.
+   b0=s.dataset.o?{x:e.clientX,y:e.clientY}:null;if(!b0)plek(e)});R.addEventListener('pointermove',e=>{if(!s)return;if(b0){if(Math.hypot(e.clientX-b0.x,e.clientY-b0.y)<10)return;b0=null}plek(e)});
+  R.addEventListener('pointerup',()=>{if(s){if(b0)this.lampKlik(this.lampen()[+s.dataset.s]);else this.gzet(s,x,true)}s=b0=null});R.addEventListener('pointercancel',()=>{if(s&&!b0)this.gzet(s,x,true);s=b0=null});
+  R.addEventListener('keydown',e=>{const b=e.target.closest?.('.g-sl'),d={ArrowUp:5,ArrowRight:5,ArrowDown:-5,ArrowLeft:-5}[e.key];if(b?.dataset.o&&[' ','Enter'].includes(e.key)){e.preventDefault();this.lampKlik(this.lampen()[+b.dataset.s]);return}if(b&&d){e.preventDefault();this.gzet(b,+b.getAttribute('aria-valuenow')+d,true)}});
   new ResizeObserver(()=>{if(this.S.scherm==='glas'&&this.op&&this.C)this._straks()}).observe(this)}
 
  // ---- rust: familiefoto's op de keukentablet ----
@@ -412,7 +434,7 @@ ${nest&&M?`<div class="gl g-uit"><button data-uit="nest" aria-pressed="${u==='ne
 
  // ---- bedienen ----
  doe(d,s,data,e){return this._h.callService(d,s,data,e?{entity_id:e}:undefined)}
- lampZet(l,b){this.even[l.id]={b,tot:Date.now()+2500};setTimeout(()=>this._straks(),2600);(b?this.doe('light','turn_on',{brightness_pct:b},l.id):this.doe('light','turn_off',{},l.id))?.catch?.(()=>{delete this.even[l.id];this._straks()})}
+ lampZet(l,b){this.bewaar(l.id,b);this.even[l.id]={b,tot:Date.now()+2500};setTimeout(()=>this._straks(),2600);(b?this.doe('light','turn_on',{brightness_pct:b},l.id):this.doe('light','turn_off',{},l.id))?.catch?.(()=>{delete this.even[l.id];this._straks()})}
  vink(k,uid){const s=k+uid,w=this.wacht.get(s);if(w){clearTimeout(w.t);this.wacht.delete(s);return}
   const doe=()=>this.doe('todo','update_item',{item:uid,status:'completed'},this.C[k]);this.wacht.set(s,{doe,t:setTimeout(async()=>{try{await doe()}catch(e){}this.wacht.delete(s);this._straks()},4000)})}
  _luister(){if(this.geluisterd)return;this.geluisterd=true;this._gluister();const R=this.shadowRoot,S=this.S;
@@ -430,7 +452,7 @@ ${nest&&M?`<div class="gl g-uit"><button data-uit="nest" aria-pressed="${u==='ne
    if(x.sein){this.seinWeg=x.sein;this._straks();return}
    if(x.a==='menu'){this.dispatchEvent(new Event('hass-toggle-menu',{bubbles:true,composed:true}));return}
    if(x.t){if(x.t==='recept'&&S.tab==='recept'){S.rec=S.groep=null;S.zoek=''}S.tab=x.t}
-   else if(x.a==='wissel'){S.scherm=SCHERMEN[(SCHERMEN.indexOf(S.scherm)+1)%2];if(S.tab!=='recept')S.tab='huis';try{localStorage.setItem('ons-huis-scherm',S.scherm)}catch(err){}}
+   else if(x.a==='wissel'){S.scherm=SCHERMEN[(SCHERMEN.indexOf(S.scherm)+1)%2];try{localStorage.setItem('ons-huis-scherm',S.scherm)}catch(err){}}
    else if(x.a==='prijs')S.prijs=!S.prijs;
    else if(x.a==='energie'){history.pushState(null,'','/energy');window.dispatchEvent(new CustomEvent('location-changed',{detail:{replace:false}}));return}
    else if(x.vk)this.vink('klusjes',x.vk);else if(x.vb)this.vink('boodschappen',x.vb);
@@ -440,7 +462,7 @@ ${nest&&M?`<div class="gl g-uit"><button data-uit="nest" aria-pressed="${u==='ne
    else if(x.kw){geluid();const s=this.rec.find(r=>r.id===S.rec).steps[+x.kw];this.doe('huize_de_haan','kookwekker_starten',{naam:s[2]||'Wekker',minuten:+s[1]});return}
    else if(x.ks){this.doe('huize_de_haan','kookwekker_stoppen',{id:x.ks});return}
    else if(x.k)S.kant=x.k;
-   else if(x.l){const l=this.lampen()[+x.l];if(l.er){this.even[l.id]={b:l.on?0:l.v||100,tot:Date.now()+2500};setTimeout(()=>this._straks(),2600);this.doe('light',l.on?'turn_off':'turn_on',{},l.id)}}
+   else if(x.l)this.lampKlik(this.lampen()[+x.l]);
    else if(x.a==='uit'){for(const l of this.lampen())if(l.on)this.lampZet(l,0)}else return;
    this._teken();if((x.rr||x.rg||x.a==='terug'||x.t)&&innerWidth<=700)this.scrollTo(0,0)});
   R.addEventListener('input',e=>{const r=e.target;if(r.id==='zoek'){S.zoek=r.value;this.vulZoek();return}if(r.type!=='range')return;r.style.setProperty('--p',r.value+'%');const t=r.id==='s-alle'?null:this.$('t-'+r.id.slice(2));if(t)t.textContent=+r.value?r.value+'%':'Uit'});
