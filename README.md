@@ -23,3 +23,7 @@ Met Music Assistant speelt het dashboard afspeellijsten, albums en radio op een 
 ## Tablet
 
 Op een Android-tablet vult het dashboard het hele scherm en komt de radio uit de tablet zelf. Na vijf minuten verschijnen foto's uit het Immich-album met 'keuken' in de naam, of anders de favorieten. Daarvoor is de integratie Immich nodig. Met `"rust": 10` in `instellingen.json` wordt het tien minuten, met `0` gaat het uit.
+
+## Foto's op de tv
+
+Dezelfde foto's als op de tablet, als schermbeveiliging op een Android-tv of Chromecast met Google TV. Kies achter het tandwiel **Foto's op de tv** en vul het adres in bij de app ImmichFrame. De hele foto blijft in beeld, staande foto's komen per twee en de rand is wazig in plaats van zwart. Wie het adres heeft, kan alleen de foto's in dit album zien.

@@ -62,7 +62,8 @@
         "title": "Dashboard instellen",
         "menu_options": {
           "bestanden": "Eigen bestanden toevoegen",
-          "scherm": "Dashboard op een Nest-scherm"
+          "scherm": "Dashboard op een Nest-scherm",
+          "fotos": "Foto's op de tv"
         }
       },
       "scherm": {
@@ -70,6 +71,13 @@
         "description": "Kies het scherm waar het dashboard op moet. Staat het er niet bij, vul dan het IP-adres in. Na het verzenden start het dashboard binnen een minuut.",
         "data": {
           "scherm": "Scherm"
+        }
+      },
+      "fotos": {
+        "title": "Foto's op de tv",
+        "description": "Aantal foto's gevonden in het album Keuken: {aantal}. Kopieer het adres hieronder en vul het in bij de app ImmichFrame op de tv. Deel het adres met niemand, want wie het heeft kan binnen jullie wifi de foto's in dit album zien.",
+        "data": {
+          "link": "Adres voor de tv"
         }
       }
     },

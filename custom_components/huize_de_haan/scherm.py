@@ -217,7 +217,7 @@ async def async_start(hass: HomeAssistant) -> Wekkers:
         sidebar_title="Ons huis",
         sidebar_icon="mdi:home-heart",
         module_url=f"{STATIC_URL}/ons-huis.js?v={versie}",
-        config={"instellingen": instellingen, "stempel": stempel},
+        config={"instellingen": instellingen, "stempel": stempel, "versie": versie},
     )
     wekkers = Wekkers(hass, (instellingen or {}).get("meldingen", []))
 

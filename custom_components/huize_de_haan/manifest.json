@@ -4,6 +4,8 @@
   "after_dependencies": [
     "cast",
     "energyzero",
+    "immich",
+    "media_source",
     "music_assistant",
     "recorder"
   ],
@@ -26,5 +28,5 @@
   "requirements": [
     "PyChromecast>=14.0.0"
   ],
-  "version": "1.7.2"
+  "version": "1.8.0"
 }

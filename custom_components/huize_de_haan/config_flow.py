@@ -33,6 +33,7 @@ from homeassistant.helpers.selector import (
 
 from .api import HaanApi, HaanAuthError, HaanError
 from .const import CONF_REFRESH_TOKEN, DOMAIN
+from .fotos import async_fotos, async_link
 from .nest import async_zoek
 from .scherm import bestanden_map, pak_uit
 
@@ -108,7 +109,7 @@ class HaanOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Kies wat je wilt instellen."""
-        return self.async_show_menu(step_id="init", menu_options=["bestanden", "scherm"])
+        return self.async_show_menu(step_id="init", menu_options=["bestanden", "scherm", "fotos"])
 
     async def async_step_scherm(
         self, user_input: dict[str, Any] | None = None
@@ -159,6 +160,24 @@ class HaanOptionsFlow(OptionsFlow):
                 }
             ),
             errors=errors,
+        )
+
+    async def async_step_fotos(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Laat het adres zien dat in de app op de tv moet."""
+        link = await async_link(self.hass, self.config_entry)
+        if user_input is not None:
+            return self.async_create_entry(data=dict(self.config_entry.options))
+        return self.async_show_form(
+            step_id="fotos",
+            data_schema=vol.Schema(
+                {vol.Optional("link", default=link): TextSelector(TextSelectorConfig())}
+            ),
+            description_placeholders={
+                "aantal": str(len(await async_fotos(self.hass))),
+                "link": link,
+            },
         )
 
     async def async_step_bestanden(

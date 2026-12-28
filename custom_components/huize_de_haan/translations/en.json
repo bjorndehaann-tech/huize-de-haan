@@ -62,7 +62,8 @@
         "title": "Set up the dashboard",
         "menu_options": {
           "bestanden": "Add your own files",
-          "scherm": "Dashboard on a Nest display"
+          "scherm": "Dashboard on a Nest display",
+          "fotos": "Photos on the TV"
         }
       },
       "scherm": {
@@ -70,6 +71,13 @@
         "description": "Choose the display for the dashboard. If it is not listed, enter its IP address. The dashboard starts within a minute.",
         "data": {
           "scherm": "Display"
+        }
+      },
+      "fotos": {
+        "title": "Photos on the TV",
+        "description": "Photos found in the album Keuken: {aantal}. Copy the address below into the ImmichFrame app on the TV. Keep the address private, because anyone on your network who has it can see the photos in this album.",
+        "data": {
+          "link": "Address for the TV"
         }
       }
     },

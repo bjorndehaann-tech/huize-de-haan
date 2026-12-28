@@ -174,7 +174,7 @@ svg.gi{width:calc(2.6*var(--u));height:calc(2.6*var(--u));fill:none;stroke:curre
 @media (min-width:701px){:host([vol]) .g-pan{top:calc(max(2*var(--u),var(--rb) + .6*var(--u)));bottom:calc(max(2*var(--u),var(--ro) + .8*var(--u)))}:host([vol]) .g-klok{margin-top:var(--rb)}:host([vol]) .g-kant{margin-bottom:var(--ro)}}
 .g-ls{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(8*var(--u)),1fr));gap:calc(.9*var(--u))}.g-ls button{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;min-width:0;padding:calc(.65*var(--u)) calc(.9*var(--u));border-radius:calc(1.8*var(--u));background:#ffffff2b;color:#fff;font-size:calc(1.4*var(--u));font-weight:600;line-height:1.2}.g-ls span{overflow-wrap:anywhere}.g-ls button[aria-pressed=true]{background:#ffe6a3;color:#3a2c05;text-shadow:none}.g-ls button:disabled{opacity:.45}
 #rust{position:fixed;inset:0;z-index:20;background:#0b0d12;overflow:hidden;cursor:pointer}#rust[hidden]{display:none}
-#rust img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.6s}#rust img.aan{opacity:1}#rust .ra1{object-fit:cover;filter:blur(26px) brightness(.5);transform:scale(1.1)}#rust .rb{object-fit:contain}#rust .rb.dek{object-fit:cover}
+#rf{position:absolute;inset:0}
 .rk1{position:absolute;left:4vw;bottom:calc(4vh + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));color:#fff;text-shadow:0 2px 14px #000c}.rk1 b{display:block;font-weight:600;font-size:15vh;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.rk1 p{margin:1vh 0 0;font-size:3.4vh;font-weight:500}
 @media (min-width:701px){:host([vol]) .g-dok{gap:calc(.3*var(--u))}}
 `;
@@ -211,7 +211,7 @@ class OnsHuisScherm extends HTMLElement{
  get hierN(){return this.hasAttribute('nest')?'Nest':'Tablet'}
  get C(){return this._p?.config?.instellingen}
  connectedCallback(){if(!this.hasAttribute('nest')&&/Android/.test(navigator.userAgent)&&Math.min(screen.width,screen.height)>=600){this.setAttribute('tablet','');this.setAttribute('vol','');this._rustL??=e=>this._wakker(e);window.addEventListener('pointerdown',this._rustL,true);this.laatst=Date.now();clearInterval(this.t3);this.t3=setInterval(()=>this._rustKijk(),10000)}this._start()}
- disconnectedCallback(){clearInterval(this.t3);clearInterval(this.t4);if(this._rustL)window.removeEventListener('pointerdown',this._rustL,true);this.rustAan=false;if(this.S.radio!=null)this.radioDoe('stop');clearInterval(this.t1);clearInterval(this.t2);clearTimeout(this.tk);this.uit?.forEach(u=>Promise.resolve(u).then(f=>f&&f()).catch(()=>{}));this.uit=[];
+ disconnectedCallback(){clearInterval(this.t3);this.fo?.stop();if(this._rustL)window.removeEventListener('pointerdown',this._rustL,true);this.rustAan=false;if(this.S.radio!=null)this.radioDoe('stop');clearInterval(this.t1);clearInterval(this.t2);clearTimeout(this.tk);this.uit?.forEach(u=>Promise.resolve(u).then(f=>f&&f()).catch(()=>{}));this.uit=[];
   for(const [k,w] of this.wacht){clearTimeout(w.t);w.doe()}this.wacht.clear();this.urls.forEach(u=>URL.revokeObjectURL(u));this.urls=[];this.op=false;this.cache={}}
  $(i){return this.shadowRoot.getElementById(i)}
  st(id){const s=id&&this._h.states[id];return !s||s.state==='unavailable'||s.state==='unknown'?null:s}
@@ -227,7 +227,7 @@ class OnsHuisScherm extends HTMLElement{
 <div class="kant" id="kant"><button data-k="voor">Voor</button><button data-k="achter">Achter</button></div></div><div class="k lijst" id="lijst"></div></div><div class="pan" id="pan"></div></div>
 <div class="gls${this.hier?' nep':''}" id="gls" hidden><img class="g-waas" id="g-waas" alt=""><div class="g-foto" id="g-foto"><img id="g-avond" alt="Ons huis"><img id="g-dag" alt="">${C.lampen.map((l,i)=>`<img class="l" id="g-l${i}" alt="">`).join('')}</div><div id="g-pt"></div>
 <div class="g-klok"><b>${v('klok')}</b><p>${v('dag')}, buiten ${v('buiten')}</p></div><div class="g-wk" id="g-wk" role="status"></div><button class="gl g-menu" id="g-menu" data-a="menu" aria-label="Menu">${gic('menu')}</button><button class="gl g-app" data-a="app">Scherm aan houden</button>
-<div class="gl g-kant" id="g-kant"><button data-k="voor">Voor</button><button data-k="achter">Achter</button></div><div class="gl g-dok" id="g-dok" role="navigation" aria-label="Schermen"></div><div class="g-pan" id="g-pan"></div></div></div></main><div id="rust" hidden><img class="ra1" alt=""><img class="rb" alt=""><img class="ra1" alt=""><img class="rb" alt=""><div class="rk1"><b>${v('klok')}</b><p>${v('dag')}, buiten ${v('buiten')}</p></div></div>`;
+<div class="gl g-kant" id="g-kant"><button data-k="voor">Voor</button><button data-k="achter">Achter</button></div><div class="gl g-dok" id="g-dok" role="navigation" aria-label="Schermen"></div><div class="g-pan" id="g-pan"></div></div></div></main><div id="rust" hidden><div id="rf"></div><div class="rk1"><b>${v('klok')}</b><p>${v('dag')}, buiten ${v('buiten')}</p></div></div>`;
   this._luister();this._beelden();this._haal('recepten.json').then(r=>r.json()).then(j=>{this.rec=j}).catch(()=>{this.rec=[]}).finally(()=>this._straks());
   const c=this._h.connection;
   for(const k of ['klusjes','boodschappen'])if(C[k])this.uit.push(c.subscribeMessage(m=>{this.lijst[k]=m.items||[];this._straks()},{type:'todo/item/subscribe',entity_id:C[k]}).catch(()=>{}));
@@ -376,21 +376,17 @@ ${nest&&M?`<div class="gl g-uit"><button data-uit="nest" aria-pressed="${u==='ne
 
  // ---- rust: familiefoto's op de keukentablet ----
  _wakker(e){this.laatst=Date.now();if(!this.rustAan)return;e.preventDefault();e.stopPropagation();const stil=x=>{x.preventDefault();x.stopPropagation()};window.addEventListener('click',stil,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',stil,true),600);
-  this.rustAan=false;clearInterval(this.t4);const r=this.$('rust');if(r)r.hidden=true}
+  this.rustAan=false;this.fo?.stop();const r=this.$('rust');if(r)r.hidden=true}
  _rustKijk(){const S=this.S,min=this.C?.rust??5;if(!this.op||!this.C||!min||this.rustAan)return;if(this.wekkers().length||(S.tab==='recept'&&S.rec))this.laatst=Date.now()-Math.max(0,min-2)*6e4;if(Date.now()-this.laatst>=min*6e4)this._rust()}
- async _rust(){this.rustAan=true;this.setAttribute('vol','');const S=this.S,r=this.$('rust');S.tab='huis';S.rec=S.groep=null;S.prijs=false;r.hidden=false;this._teken();this.rn=0;
-  if(!this.fotos||Date.now()-this.fotosT>36e5){this.fotosT=Date.now();this.fotos=await this._fotos().catch(()=>[])}if(!this.rustAan)return;await this._foto();clearInterval(this.t4);this.t4=setInterval(()=>this._foto(),20000)}
+ async _rust(){this.rustAan=true;this.setAttribute('vol','');const S=this.S,r=this.$('rust');S.tab='huis';S.rec=S.groep=null;S.prijs=false;r.hidden=false;this._teken();
+  if(!window.HuizeFotos)await new Promise(k=>{const s=document.createElement('script');s.src='/huize_de_haan_static/fotos.js?v='+(this._p?.config?.versie||'');s.onload=s.onerror=k;document.head.append(s)});if(!this.rustAan||!window.HuizeFotos)return;
+  this.fo??=new window.HuizeFotos(this.$('rf'),{lijst:()=>this._fotos().catch(()=>[]),haal:async u=>{const r=await this._h.fetchWithAuth(u);if(!r.ok)throw Error(r.status);return r.blob()},leeg:()=>this.$(`i-${this.S.kant}-${this.avond?'avond':'dag'}`)?.src});this.fo.start()}
  // Het Immich-album met 'keuken' in de naam, en anders de favorieten.
  async _fotos(){const b=i=>this._h.callWS({type:'media_source/browse_media',media_content_id:'media-source://immich'+(i?'/'+i:'')}),id=c=>c.media_content_id.replace('media-source://immich/',''),uit=[];
   for(const e of (await b('')).children||[]){const u=id(e);let L=[];try{const al=((await b(u+'|albums')).children||[]).filter(a=>/keuken/i.test(a.title));for(const a of al)L.push(...((await b(id(a))).children||[]))}catch(x){}
    if(!L.length)try{L=(await b(u+'|favorites|favorites')).children||[]}catch(x){}
    for(const c of L){const d=id(c).split('|');if((d[5]||'').startsWith('image/'))uit.push(`/immich/${u}/${d[3]}/preview/image/jpeg`)}}
   for(let i=uit.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[uit[i],uit[j]]=[uit[j],uit[i]]}return uit}
- async _foto(){const F=this.fotos||[],im=[...this.$('rust').querySelectorAll('img')];let u,eigen=false;
-  if(F.length)for(let p=0;p<3&&!u;p++)try{const r=await this._h.fetchWithAuth(F[this.rn++%F.length]);if(!r.ok)throw 0;u=URL.createObjectURL(await r.blob());eigen=true}catch(e){}
-  u??=this.$(`i-${this.S.kant}-${this.avond?'avond':'dag'}`)?.src;if(!u||!this.rustAan)return;const a=this.ri=this.ri?0:2;
-  const oud=im[a+1].dataset.eigen?im[a+1].src:'';for(const e of [im[a],im[a+1]])e.src=u;im[a+1].dataset.eigen=eigen?'1':'';try{await im[a+1].decode()}catch(e){}if(oud)URL.revokeObjectURL(oud);
-  const B=im[a+1];B.classList.toggle('dek',B.naturalWidth/B.naturalHeight>1.25);im.forEach((e,i)=>e.classList.toggle('aan',i===a||i===a+1))}
 
  // ---- radio, op de Nest of tablet zelf ----
  radioRij(){if(!this.hier)return '';const S=this.S;const p=this.mu();if(p.waar==='bar'&&p.aan)return `<button class="ra speelt" data-mu="media_pause" aria-label="Pauze">${ic('radio')}${esc(p.naam.length>18?p.naam.slice(0,17)+'…':p.naam)}${ic('stop')}</button>`;if(S.radio!=null)return `<button class="ra speelt" data-ra="stop" aria-label="${ZENDERS[S.radio][0]} stoppen">${ic('radio')}${S.radioFout?'Verbinden…':ZENDERS[S.radio][0]}${ic('stop')}</button>`;
