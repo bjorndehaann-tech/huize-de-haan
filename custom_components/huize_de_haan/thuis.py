@@ -239,15 +239,29 @@ class Thuis:
         nummer, _, naar = actie.removeprefix(ANTWOORD).partition("_")
         if not nummer.isdigit() or int(nummer) >= len(ANTWOORDEN):
             return
-        van = self._naam(event.context.user_id) or "Antwoord"
+        await self._antwoord(naar, int(nummer), self._naam(event.context.user_id) or "Antwoord")
+
+    async def _antwoord(self, naar: str, nummer: int, van: str) -> bool:
+        gelukt = False
         for telefoon, user_id in self._telefoons().items():
             if user_id == naar:
-                await self._stuur(
+                gelukt |= await self._stuur(
                     telefoon,
                     van,
-                    ANTWOORDEN[int(nummer)],
+                    ANTWOORDEN[nummer],
                     {"tag": f"{DOMAIN}_antwoord", "push": {"interruption-level": "time-sensitive"}},
                 )
+        return gelukt
+
+    async def async_antwoord(
+        self, user_id: str | None, naar: str, nummer: int, tablet: bool
+    ) -> None:
+        """Een antwoord vanaf het dashboard. Bij een tablet is niet bekend wie er tikt."""
+        if naar not in self.onderweg or nummer >= len(ANTWOORDEN):
+            raise HomeAssistantError("Diegene is niet meer onderweg.")
+        van = "Van thuis" if tablet else self._naam(user_id) or "Antwoord"
+        if not await self._antwoord(naar, nummer, van):
+            raise HomeAssistantError("Het antwoord kwam niet aan.")
 
     # ---- lampen uit ----
 

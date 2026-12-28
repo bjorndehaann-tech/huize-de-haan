@@ -176,6 +176,7 @@ svg.gi{width:calc(2.6*var(--u));height:calc(2.6*var(--u));fill:none;stroke:curre
 #rust{position:fixed;inset:0;z-index:20;background:#0b0d12;overflow:hidden;cursor:pointer}#rust[hidden]{display:none}
 #rf{position:absolute;inset:0}
 .g-wk .auto,.r-auto .auto{display:flex;align-items:center;gap:.5em;height:calc(4.6*var(--u));padding:0 calc(1.4*var(--u));border-radius:9em;background:#eaf2fb;color:#0b2947;font-weight:600;text-shadow:none;font-size:calc(1.6*var(--u))}.r-auto{display:flex;gap:calc(.8*var(--u));margin-right:calc(1*var(--u))}#wk .auto{display:flex;align-items:center;gap:.5em;height:calc(4.4*var(--u));padding:0 calc(1.1*var(--u));white-space:nowrap;background:#E8D3B0;color:#3B1420;font-weight:600;border:0}
+.a-weg{position:fixed;inset:0;z-index:30;background:#0009;width:100%}.a-blad{position:fixed;z-index:31;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));display:grid;gap:12px;padding:24px;border-radius:28px;background:#1b2836;color:#fff;text-align:center;box-shadow:0 20px 60px #000a}.a-blad h2{margin:0 0 6px;font-size:22px;line-height:1.3;font-weight:600}.a-blad button{min-height:60px;border-radius:9em;background:#eaf2fb;color:#0b2947;font-size:19px;font-weight:600}.a-blad .a-x{background:none;color:#fffc;min-height:44px;font-size:16px;font-weight:500}:host([paars]) .a-blad{border-radius:0;background:#4A1A28;color:#F3E4CF}:host([paars]) .a-blad button{border-radius:0;background:#E8D3B0;color:#3B1420}:host([paars]) .a-blad .a-x{background:none;color:#E8D3B0}
 .g-kom{display:flex;gap:8px;align-items:center;flex:none;padding:8px}.g-kom button{flex:1;display:flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;border-radius:9em;background:#ffffff24;font-weight:600;white-space:nowrap}.g-kom button[aria-label]{flex:0 0 44px}.g-kom span{flex:1.4;display:flex;align-items:center;gap:.5em;padding-left:10px;font-weight:600}.g-kom.fout span{padding:8px 10px}.paars .g-kom button{border-radius:0;background:#5A2433}
 .g-twee{display:flex;gap:calc(1.2*var(--u));flex:none}.g-twee .g-kn.g-kn.g-kn{flex:1;width:auto}.g-opp[aria-pressed=true]{background:#ffd873!important;color:#2b2208;text-shadow:none}
 #g-sein{position:absolute;z-index:3;left:calc(12.5*var(--u));top:calc(24.5*var(--u));width:calc(36*var(--u))}.gls.breed #g-sein{display:none}
@@ -254,7 +255,7 @@ class OnsHuisScherm extends HTMLElement{
 <div class="kant" id="kant"><button data-k="voor">Voor</button><button data-k="achter">Achter</button></div></div><div class="k lijst" id="lijst"></div></div><div class="pan" id="pan"></div></div>
 <div class="gls${this.hier?' nep':''}" id="gls" hidden><img class="g-waas" id="g-waas" alt=""><div class="g-foto" id="g-foto"><img id="g-avond" alt="Ons huis"><img id="g-dag" alt="">${C.lampen.map((l,i)=>`<img class="l" id="g-l${i}" alt="">`).join('')}</div><div id="g-pt"></div>
 <div class="g-klok"><b>${v('klok')}</b><p>${v('dag')}, buiten ${v('buiten')}</p></div><div class="g-wk" id="g-wk" role="status"></div><div id="g-sein" role="status"></div><button class="gl g-menu" id="g-menu" data-a="menu" aria-label="Menu">${gic('menu')}</button><button class="gl g-app" data-a="app">Scherm aan houden</button>
-<div class="gl g-kant" id="g-kant"><button data-k="voor">Voor</button><button data-k="achter">Achter</button></div><div class="gl g-dok" id="g-dok" role="navigation" aria-label="Schermen"></div><div class="g-pan" id="g-pan"></div></div></div></main><div id="rust" hidden><div id="rf"></div><div id="r-sein"></div><div class="rk1"><b>${v('klok')}</b><p>${v('dag')}, buiten ${v('buiten')}</p></div></div>`;
+<div class="gl g-kant" id="g-kant"><button data-k="voor">Voor</button><button data-k="achter">Achter</button></div><div class="gl g-dok" id="g-dok" role="navigation" aria-label="Schermen"></div><div class="g-pan" id="g-pan"></div></div></div></main><div id="antw"></div><div id="rust" hidden><div id="rf"></div><div id="r-sein"></div><div class="rk1"><b>${v('klok')}</b><p>${v('dag')}, buiten ${v('buiten')}</p></div></div>`;
   this._luister();this._beelden();this._haal('recepten.json').then(r=>r.json()).then(j=>{this.rec=j}).catch(()=>{this.rec=[]}).finally(()=>this._straks());
   const c=this._h.connection;
   for(const k of ['klusjes','boodschappen'])if(C[k])this.uit.push(c.subscribeMessage(m=>{this.lijst[k]=m.items||[];this._straks()},{type:'todo/item/subscribe',entity_id:C[k]}).catch(()=>{}));
@@ -290,7 +291,10 @@ class OnsHuisScherm extends HTMLElement{
  // Bericht over stroom. Aantikken haalt het weg tot er iets nieuws is.
  // Wie er onderweg is. Op je eigen telefoon kies je hier hoe laat je er bent.
  onderweg(){return this._h?.states[WEG]?.attributes.onderweg||[]}
- autoRij(){return this.onderweg().filter(o=>this.hier||o.wie!==this._h?.user?.id).map(o=>`<span class="auto">${gic('auto')}${esc(o.naam)} ${uur(new Date(o.aankomst))}</span>`).join('')}
+ autoRij(){return this.onderweg().filter(o=>this.hier||o.wie!==this._h?.user?.id).map(o=>`<button class="auto" data-au="${esc(o.wie)}" aria-label="${esc(o.naam)} komt rond ${uur(new Date(o.aankomst))}. Tik om te antwoorden">${gic('auto')}${esc(o.naam)} ${uur(new Date(o.aankomst))}</button>`).join('')}
+ antwBlad(){const S=this.S,o=this.onderweg().find(o=>o.wie===S.antw),A=this._h?.states[WEG]?.attributes.antwoorden||[];if(!o&&!S.antwT)return '';
+  return `<button class="a-weg" data-a="antx" aria-label="Sluiten"></button><div class="a-blad" role="dialog" aria-label="Antwoorden">${S.antwT?`<h2>${esc(S.antwT)}</h2>`:`<h2>${esc(o.naam)} komt rond ${uur(new Date(o.aankomst))}</h2>${A.map((a,i)=>`<button data-an="${i}">${esc(a)}</button>`).join('')}<button class="a-x" data-a="antx">Sluiten</button>`}</div>`}
+ antwDicht(ms=0){clearTimeout(this.at);this.at=setTimeout(()=>{this.S.antw=null;this.S.antwT='';this._straks()},ms)}
  komThuis(){const S=this.S;if(this.hier||!this._h?.states[WEG])return '';const ik=this.onderweg().find(o=>o.wie===this._h.user?.id);
   return S.komFout?`<div class="gl g-kom fout"><span>${esc(S.komFout)}</span></div>`:S.kom?`<div class="gl g-kom">${[15,30,45].map(m=>`<button data-kom="${m}">${m} min</button>`).join('')}<button data-a="kom" aria-label="Sluiten">×</button></div>`:ik?`<div class="gl g-kom"><span>${gic('auto')}Thuis rond ${uur(new Date(ik.aankomst))}</span><button data-kom="0">Toch later</button></div>`:`<div class="gl g-kom"><button data-a="kom">${gic('auto')}Ik kom thuis</button></div>`}
  oppas(){const s=this._h?.states[OPPAS];return s?`<button class="gl g-kn g-opp" data-a="oppas" aria-pressed="${s.state==='on'}">${s.state==='on'?'Oppas is er':'Oppas'}</button>`:''}
@@ -327,7 +331,7 @@ ${this.komThuis()}<div class="p-lamp">${this.lampen().slice(0,8).map(l=>`<button
  wissel(k=''){return `<button class="ws" data-a="wissel" aria-label="Naar het huisscherm">${ic('wissel')}${k}</button>`}
 
  zet(id,h){if(this.cache[id]===h)return false;const e=this.$(id);if(!e)return false;e.innerHTML=h;this.cache[id]=h;return true}
- _teken(){const S=this.S,pa=S.scherm==='paars',st=pa&&S.tab==='huis',R=this.shadowRoot,cl=this.$('sch').classList;this.toggleAttribute('paars',pa);const gl=S.scherm==='glas';this.toggleAttribute('glas',gl);this.$('gls').hidden=!gl;this.$('sch').style.display=gl?'none':'';
+ _teken(){this.zet('antw',this.antwBlad());const S=this.S,pa=S.scherm==='paars',st=pa&&S.tab==='huis',R=this.shadowRoot,cl=this.$('sch').classList;this.toggleAttribute('paars',pa);const gl=S.scherm==='glas';this.toggleAttribute('glas',gl);this.$('gls').hidden=!gl;this.$('sch').style.display=gl?'none':'';
   if(gl){const w=this.$('wk')||this.wkEl;if(w)R.querySelector('.tl').append(w);this.zet('pan','');this.zet('p-dok','');this._glas();return}this.zet('g-pan','');this.zet('p-dok',this.dok(this._muz(),'Naar het huisscherm'));
   for(const [c,x] of [['vol',pa||S.tab==='recept'],['paars',pa],['start',st]])cl.toggle(c,x);this.$('pan').classList.toggle('thuisp',!pa&&S.tab==='thuis');
   this.$('menu').style.display=this._n||this._h.dockedSidebar==='always_hidden'?'':'none';
@@ -475,6 +479,9 @@ ${nest&&M?`<div class="gl g-uit"><button data-uit="nest" aria-pressed="${u==='ne
    if(x.a==='ha'){const uit=this.hasAttribute('vol');this.toggleAttribute('vol');this._straks();
     if(uit&&(this._n||this._h?.dockedSidebar==='always_hidden'))setTimeout(()=>this.dispatchEvent(new CustomEvent('hass-toggle-menu',{bubbles:true,composed:true,detail:{open:true}})),60);return}
    if(x.a==='app'){this.setAttribute('vol','');this._straks();this._h?.auth?.external?.fireMessage({type:'config_screen/show'});return}
+   if(x.au){S.antw=x.au;S.antwT='';this.antwDicht(30000);this._straks();return}
+   if(x.a==='antx'){this.antwDicht();return}
+   if(x.an!=null){const wie=S.antw;S.antwT='Versturen…';this._straks();this.doe('huize_de_haan','antwoord',{wie,nummer:+x.an,tablet:this.hier}).then(()=>{S.antwT='Verstuurd';this.antwDicht(1800)},e=>{S.antwT=e?.message||'Het antwoord kwam niet aan';this.antwDicht(5000)}).then(()=>this._straks());return}
    if(x.kom!=null){S.kom=false;clearTimeout(this.kt);this.doe('huize_de_haan','ik_kom_thuis',{minuten:+x.kom})?.catch?.(e=>{S.komFout=e?.message||'Het bericht kwam niet aan';this.kt=setTimeout(()=>{S.komFout='';this._straks()},8000);this._straks()});this._straks();return}
    if(x.a==='kom'){S.kom=!S.kom;clearTimeout(this.kt);if(S.kom)this.kt=setTimeout(()=>{S.kom=false;this._straks()},15000);this._straks();return}
    if(x.a==='oppas'){this.doe('switch','toggle',{},OPPAS)?.catch?.(()=>{});return}

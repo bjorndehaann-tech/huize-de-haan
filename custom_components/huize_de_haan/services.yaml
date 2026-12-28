@@ -38,3 +38,19 @@ ik_kom_thuis:
           max: 240
           unit_of_measurement: min
           mode: box
+antwoord:
+  fields:
+    wie:
+      required: true
+      selector:
+        text:
+    nummer:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 9
+          mode: box
+    tablet:
+      selector:
+        boolean:

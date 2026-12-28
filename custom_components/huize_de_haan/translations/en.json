@@ -180,6 +180,24 @@
           "description": "In how many minutes you arrive."
         }
       }
+    },
+    "antwoord": {
+      "name": "Reply",
+      "description": "Sends a short reply to whoever is on the way home.",
+      "fields": {
+        "wie": {
+          "name": "Who",
+          "description": "The account of the person on the way."
+        },
+        "nummer": {
+          "name": "Number",
+          "description": "Which reply, starting at zero."
+        },
+        "tablet": {
+          "name": "Tablet",
+          "description": "Sent from a tablet."
+        }
+      }
     }
   }
 }

@@ -23,7 +23,7 @@ from .coordinator import HaanConfigEntry
 from .prijzen import PrijsCoordinator, Prijzen, alles_in
 from .scherm import SIGNAL_WEKKERS, Wekkers
 from .seintjes import SIGNAL_SEINTJE, Seintjes
-from .thuis import SIGNAL_THUIS, Thuis
+from .thuis import ANTWOORDEN, SIGNAL_THUIS, Thuis
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -171,7 +171,8 @@ class Onderweg(SensorEntity):
             "onderweg": [
                 {"wie": u, "naam": o["naam"], "aankomst": o["aankomst"].isoformat()}
                 for u, o in self._thuis.onderweg.items()
-            ]
+            ],
+            "antwoorden": list(ANTWOORDEN),
         }
 
 

@@ -180,6 +180,24 @@
           "description": "Over hoeveel minuten je er bent."
         }
       }
+    },
+    "antwoord": {
+      "name": "Antwoord",
+      "description": "Stuurt een kort antwoord naar wie er onderweg is.",
+      "fields": {
+        "wie": {
+          "name": "Wie",
+          "description": "Het account van wie er onderweg is."
+        },
+        "nummer": {
+          "name": "Nummer",
+          "description": "Het hoeveelste antwoord, vanaf nul."
+        },
+        "tablet": {
+          "name": "Tablet",
+          "description": "Verstuurd vanaf een tablet."
+        }
+      }
     }
   }
 }

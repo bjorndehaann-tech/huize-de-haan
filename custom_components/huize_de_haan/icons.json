@@ -63,6 +63,9 @@
     },
     "ik_kom_thuis": {
       "service": "mdi:car-clock"
+    },
+    "antwoord": {
+      "service": "mdi:reply"
     }
   }
 }
