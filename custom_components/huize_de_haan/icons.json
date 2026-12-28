@@ -66,6 +66,9 @@
     },
     "antwoord": {
       "service": "mdi:reply"
+    },
+    "klusje": {
+      "service": "mdi:broom"
     }
   }
 }

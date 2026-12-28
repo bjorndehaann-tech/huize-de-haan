@@ -84,7 +84,7 @@ class Thuis:
     def _personen(self) -> list[State]:
         return self.hass.states.async_all("person")
 
-    def _naam(self, user_id: str | None) -> str | None:
+    def naam(self, user_id: str | None) -> str | None:
         return next(
             (p.name for p in self._personen() if user_id and p.attributes.get("user_id") == user_id),
             None,
@@ -153,11 +153,23 @@ class Thuis:
             return False
         return True
 
+    async def async_klusje(self, titel: str, naam: str | None, niet: str | None) -> None:
+        """Vertel over een nieuw klusje, aan een naam of aan iedereen behalve wie het maakte."""
+        for telefoon, user_id in self._telefoons().items():
+            van = (self.naam(user_id) or "").strip().lower()
+            if user_id and (van == naam.strip().lower() if naam else user_id != niet):
+                await self._stuur(
+                    telefoon,
+                    titel,
+                    "Het staat op de lijst met klusjes.",
+                    {"url": "/ons-huis", "group": "klusjes"},
+                )
+
     # ---- ik kom thuis ----
 
     async def async_kom_thuis(self, user_id: str | None, minuten: int) -> None:
         """Vertel de ander hoe laat je er bent. Nul minuten haalt het weer weg."""
-        naam = self._naam(user_id)
+        naam = self.naam(user_id)
         if user_id is None or naam is None:
             raise HomeAssistantError(
                 "Ik weet niet wie dit is. Koppel je account aan een persoon in Home Assistant."
@@ -239,7 +251,7 @@ class Thuis:
         nummer, _, naar = actie.removeprefix(ANTWOORD).partition("_")
         if not nummer.isdigit() or int(nummer) >= len(ANTWOORDEN):
             return
-        await self._antwoord(naar, int(nummer), self._naam(event.context.user_id) or "Antwoord")
+        await self._antwoord(naar, int(nummer), self.naam(event.context.user_id) or "Antwoord")
 
     async def _antwoord(self, naar: str, nummer: int, van: str) -> bool:
         gelukt = False
@@ -259,7 +271,7 @@ class Thuis:
         """Een antwoord vanaf het dashboard. Bij een tablet is niet bekend wie er tikt."""
         if naar not in self.onderweg or nummer >= len(ANTWOORDEN):
             raise HomeAssistantError("Diegene is niet meer onderweg.")
-        van = "Van thuis" if tablet else self._naam(user_id) or "Antwoord"
+        van = "Van thuis" if tablet else self.naam(user_id) or "Antwoord"
         if not await self._antwoord(naar, nummer, van):
             raise HomeAssistantError("Het antwoord kwam niet aan.")
 

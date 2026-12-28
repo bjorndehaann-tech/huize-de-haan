@@ -347,6 +347,27 @@ async def async_start(hass: HomeAssistant) -> Wekkers:
         ),
     )
 
+    async def klusje(call: ServiceCall) -> None:
+        entry = next(iter(hass.config_entries.async_loaded_entries(DOMAIN)), None)
+        if entry is None:
+            raise HomeAssistantError("Huize de Haan is nog niet gestart.")
+        await entry.runtime_data.async_klusje(
+            call.data["titel"], call.data["voor"], call.context.user_id, call.data["tablet"]
+        )
+
+    hass.services.async_register(
+        DOMAIN,
+        "klusje",
+        klusje,
+        vol.Schema(
+            {
+                vol.Required("titel"): vol.All(cv.string, vol.Strip, vol.Length(min=1, max=120)),
+                vol.Optional("voor", default=""): cv.string,
+                vol.Optional("tablet", default=False): cv.boolean,
+            }
+        ),
+    )
+
     async def muziek(call: ServiceCall) -> ServiceResponse:
         return await async_muziek(hass)
 
@@ -380,3 +401,4 @@ def async_stop(hass: HomeAssistant, wekkers: Wekkers) -> None:
     hass.services.async_remove(DOMAIN, "tablet_speler")
     hass.services.async_remove(DOMAIN, "ik_kom_thuis")
     hass.services.async_remove(DOMAIN, "antwoord")
+    hass.services.async_remove(DOMAIN, "klusje")

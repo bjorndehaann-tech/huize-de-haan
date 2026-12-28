@@ -160,6 +160,15 @@ class HaanApi:
         rows = await self._query({"from": [{"collectionId": "members"}], "limit": 10})
         return {row["id"]: row.get("name") or "" for row in rows}
 
+    async def als_lid(self, actie: Any, fields: dict[str, Any], veld: str) -> None:
+        """Schrijf op naam van een gezinslid, of op eigen naam als dat niet mag."""
+        try:
+            await actie(fields)
+        except HaanAuthError:
+            if fields[veld] == self.uid:
+                raise
+            await actie(fields | {veld: self.uid})
+
     async def add(self, collection: str, fields: dict[str, Any]) -> None:
         """Voeg een document toe."""
         await self._docs(

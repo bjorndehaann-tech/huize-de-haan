@@ -198,6 +198,24 @@
           "description": "Verstuurd vanaf een tablet."
         }
       }
+    },
+    "klusje": {
+      "name": "Klusje toevoegen",
+      "description": "Zet een klusje op de lijst en vertelt het de ander.",
+      "fields": {
+        "titel": {
+          "name": "Klusje",
+          "description": "Wat er moet gebeuren."
+        },
+        "voor": {
+          "name": "Voor",
+          "description": "Het gezinslid, leeg is voor iedereen."
+        },
+        "tablet": {
+          "name": "Tablet",
+          "description": "Toegevoegd vanaf een tablet."
+        }
+      }
     }
   }
 }

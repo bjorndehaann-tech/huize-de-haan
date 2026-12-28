@@ -54,3 +54,15 @@ antwoord:
     tablet:
       selector:
         boolean:
+klusje:
+  fields:
+    titel:
+      required: true
+      selector:
+        text:
+    voor:
+      selector:
+        text:
+    tablet:
+      selector:
+        boolean:

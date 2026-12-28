@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable
-import time
 
 from homeassistant.components.todo import (
     TodoItem,
@@ -19,13 +18,9 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import HaanError
 from .const import DOMAIN
-from .coordinator import HaanConfigEntry, HaanCoordinator
+from .coordinator import HaanConfigEntry, HaanCoordinator, _now
 
 PARALLEL_UPDATES = 1
-
-
-def _now() -> int:
-    return int(time.time() * 1000)
 
 
 async def async_setup_entry(
@@ -98,7 +93,13 @@ class Klusjes(HaanList):
                 t["id"]: names.get(t.get("claimedBy") or "") or "Iemand"
                 for t in self.coordinator.data.tasks
                 if t.get("status") == "claimed"
-            }
+            },
+            "voor": {
+                t["id"]: names[t["forWho"]]
+                for t in self.coordinator.data.tasks
+                if t.get("forWho") in names
+            },
+            "leden": names,
         }
 
     async def async_create_todo_item(self, item: TodoItem) -> None:
@@ -124,7 +125,12 @@ class Klusjes(HaanList):
         api = self.coordinator.api
         fields = {"title": item.summary, "note": item.description or ""}
         if item.status == TodoItemStatus.COMPLETED:
-            fields |= {"status": "done", "doneBy": api.uid, "doneAt": _now()}
+            wie = self.coordinator.lid(self._context.user_id if self._context else None)
+            fields |= {"status": "done", "doneBy": wie or api.uid, "doneAt": _now()}
+            await self._do(
+                api.als_lid(lambda f: api.patch("tasks", item.uid, f), fields, "doneBy")
+            )
+            return
         await self._do(api.patch("tasks", item.uid, fields))
 
 

@@ -198,6 +198,24 @@
           "description": "Sent from a tablet."
         }
       }
+    },
+    "klusje": {
+      "name": "Add chore",
+      "description": "Adds a chore and tells the other person.",
+      "fields": {
+        "titel": {
+          "name": "Chore",
+          "description": "What needs to be done."
+        },
+        "voor": {
+          "name": "For",
+          "description": "The family member, empty means everyone."
+        },
+        "tablet": {
+          "name": "Tablet",
+          "description": "Added from a tablet."
+        }
+      }
     }
   }
 }
