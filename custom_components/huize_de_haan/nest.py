@@ -96,6 +96,7 @@ class NestScherm:
         self.stand = "Uit"
         self.browser: str | None = None
         self.fout: str | None = None
+        self.keuze = ""
         self._cast: Any = None
         self._codes: dict[str, float] = {}
         self._gezien = 0.0
@@ -301,6 +302,7 @@ class PaginaView(HomeAssistantView):
             "sleutel": await nest.async_sleutel(),
             "versie": nest.pagina_versie,
             "config": {"instellingen": instellingen, "stempel": nest.pagina_versie},
+            "scherm": nest.keuze,
             "script": f"{STATIC_URL}/ons-huis.js?v={nest.versie}",
         }
         tekst = json.dumps(gegevens).replace("<", "\\u003c")
@@ -337,6 +339,8 @@ class TekenView(HomeAssistantView):
         except (ValueError, AttributeError) as err:
             raise web.HTTPBadRequest from err
         nest.teken(*velden)
+        if (keuze := str(data.get("scherm") or "")) in ("huis", "glas", "paars"):
+            nest.keuze = keuze
         return self.json({"sleutel": await nest.async_sleutel()})
 
 
