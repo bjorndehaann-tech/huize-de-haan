@@ -49,8 +49,8 @@ STANDAARD_BERICHTEN: dict[str, Any] = {
 SIGNAL_MEER = f"{DOMAIN}_meer"
 GEVONDEN = "HDH_GEVONDEN"
 WAS_BINNEN = "HDH_WAS_BINNEN"
-# Zit in de iPhone-app zelf. Het standaardgeluid bleef in de praktijk stil.
-ZOEKGELUID = "US-EN-Morgan-Freeman-Searching-For-Car-Keys.wav"
+# Eén keer in de iPhone-app gezet bij Geluiden. Het standaardgeluid bleef in de praktijk stil.
+ZOEKGELUID = "haan.wav"
 REGEN_URL = "https://gps.buienradar.nl/getrr.php"
 NAT = {"rainy", "pouring", "snowy", "snowy-rainy", "hail", "lightning-rainy", "fog"}
 SNEEUW = {"snowy", "snowy-rainy", "hail"}
