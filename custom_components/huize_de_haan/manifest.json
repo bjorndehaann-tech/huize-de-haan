@@ -28,5 +28,5 @@
   "requirements": [
     "PyChromecast>=14.0.0"
   ],
-  "version": "1.12.0"
+  "version": "1.13.0"
 }

@@ -40,6 +40,9 @@
     },
     "muziek": {
       "service": "mdi:playlist-music"
+    },
+    "tablet_speler": {
+      "service": "mdi:tablet"
     }
   }
 }

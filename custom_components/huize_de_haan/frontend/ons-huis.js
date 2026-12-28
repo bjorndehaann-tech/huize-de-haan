@@ -224,7 +224,7 @@ class OnsHuisScherm extends HTMLElement{
  set panel(p){this._p=p;this._start()} get panel(){return this._p}
  set narrow(n){this._n=n;if(this.op)this._straks()}
  set hass(h){const oud=this._h;this._h=h;if(!this.op){this._start();return}
-  if(!oud||oud.entities!==h.entities||this.ids.some(i=>oud.states[i]!==h.states[i])||this.nieuweLampen().some(l=>oud.states[l.id]!==h.states[l.id]))this._straks()}
+  if(!oud||oud.entities!==h.entities||(window.haanSpeler?.id&&oud.states[haanSpeler.id]!==h.states[haanSpeler.id])||this.ids.some(i=>oud.states[i]!==h.states[i])||this.nieuweLampen().some(l=>oud.states[l.id]!==h.states[l.id]))this._straks()}
  // Hue-lampen die niet in de instellingen staan komen er vanzelf bij. Groepen en verborgen lampen niet.
  nieuweLampen(){const h=this._h,E=h?.entities,n=E?Object.keys(h.states).length:0;if(!E||!this.C)return[];if(this._nlE===E&&this._nlN===n)return this._nl;this._nlE=E;this._nlN=n;const ken=new Set(this.C.lampen.map(l=>l.id));
   return this._nl=Object.values(E).filter(e=>e.entity_id.startsWith('light.')&&e.platform==='hue'&&!e.hidden&&!ken.has(e.entity_id)&&h.states[e.entity_id]&&!h.states[e.entity_id].attributes.is_hue_group).map(e=>({id:e.entity_id,naam:h.states[e.entity_id].attributes.friendly_name||e.entity_id})).sort((a,b)=>a.naam.localeCompare(b.naam,'nl'))}
@@ -347,25 +347,42 @@ class OnsHuisScherm extends HTMLElement{
  gsl(k,x,n,i,o=''){return `<div class="g-sl" role="slider" tabindex="0" data-s="${k}"${o?' data-o="1" aria-orientation="vertical"':''} aria-label="${esc(n)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${x}" style="--p:${x}%"><i></i>${gic(i)}</div>`}
  get bar(){const M=this.C.muziek;return M?this.st(M.speler):null}
  get kies(){const nest=this.hier,M=this.C.muziek;return !M?'nest':!nest?'bar':this.S.uit||'nest'}
- // Wat er nu speelt: de radio op de Nest zelf, of de soundbar via Music Assistant.
+ // De tablet zelf als speler van Music Assistant. window.haanSpeler blijft bestaan als het dashboard opnieuw wordt opgebouwd.
+ get tab(){const T=window.haanSpeler;return this.hasAttribute('tablet')&&T?.id?this.st(T.id):null}
+ get opTab(){return this.kies==='nest'&&this.hasAttribute('tablet')&&!!this.C.muziek}
+ async tabKoppel(){const T=window.haanSpeler??={};
+  if(!window.HuizeSpeler){if(!T.laad)T.laad=new Promise(k=>{const s=document.createElement('script');s.src='/huize_de_haan_static/speler.js?v='+(this._p?.config?.versie||'');s.onload=s.onerror=()=>{T.laad=null;k()};document.head.append(s)});await T.laad;if(!window.HuizeSpeler)throw Error('De speler laadt niet')}
+  if(!T.p){const p=T.p=new HuizeSpeler({url:`ws://${location.hostname}:8927/sendspin`,clientName:'Tablet',productName:'Ons huis',manufacturer:'Huize de Haan',softwareVersion:this._p?.config?.versie||'1',correctionMode:'quality-local',unpairedAccess:true});p.setVolume(this.S.vol??100)}
+  const u=T.p.unlock();u?.catch?.(()=>{});if(T.id&&T.p.isConnected&&this.tab&&this.tab.state!=='unavailable')return T.id;
+  return T.bezig??=(async()=>{try{await Promise.race([u,new Promise(k=>setTimeout(k,1500))]);if(!T.p.isConnected){try{await Promise.race([T.p.connect(),new Promise((_,f)=>setTimeout(()=>f(Error()),8000))])}catch(e){const p=T.p;T.p=null;try{p.disconnect()}catch(x){}throw Error('De tablet bereikt Music Assistant niet')}}
+   const a=(await this._h.callWS({type:'call_service',domain:'huize_de_haan',service:'tablet_speler',service_data:{client_id:HuizeSpelerId()},return_response:true})).response;if(!a?.speler)throw Error({niet_goedgekeurd:'Keur de speler Tablet eerst goed in Music Assistant',niet_in_home_assistant:'Music Assistant geeft de speler Tablet niet door',geen_music_assistant:'Music Assistant is niet gestart'}[a?.reden]||'De tablet is nog geen speler');
+   return T.id=a.speler}finally{T.bezig=null}})()}
+ // Tikken op de andere speler neemt de muziek mee.
+ kiesUit(u){const S=this.S,van=this.kies,M=this.C.muziek;S.uit=u;try{localStorage.setItem('ons-huis-uit',u)}catch(e){}if(van===u||!this.hasAttribute('tablet'))return;const speelt=e=>['playing','buffering'].includes(e?.state);
+  if(u==='nest'){if(!speelt(this.bar))return;if(S.barz!=null){this.zender(S.barz);return}this.neemMee(M.speler,()=>this.tabKoppel())}
+  else if(S.radio!=null)this.zender(S.radio);else if(speelt(this.tab))this.neemMee(haanSpeler.id,async()=>M.speler)}
+ neemMee(van,naar){const S=this.S,n=this.st(van)?.attributes.media_title||'Muziek';this.bezig(n,async()=>{const e=await naar();await this._h.callService('music_assistant','transfer_queue',{source_player:van,auto_play:true},{entity_id:e})},()=>'Overzetten lukte niet')}
+ bezig(naam,doe,fout){const S=this.S;S.mfout='';S.mbezig=naam;clearTimeout(this.mt);const klaar=f=>{if(S.mbezig!==naam)return;S.mbezig='';S.mfout=f||'';clearTimeout(this.mt);if(f)this.mt=setTimeout(()=>{S.mfout='';this._rt()},9000);this._rt()};this.mt=setTimeout(()=>klaar(),25000);doe().then(()=>setTimeout(()=>klaar(),4000),e=>klaar(e instanceof Error&&e.message||fout()));this._rt()}
+ // Wat er nu speelt: de radio op de tablet zelf, of Music Assistant op de tablet of de soundbar.
  mu(){const S=this.S,M=this.C.muziek;if(S.radio!=null)return{waar:'nest',aan:true,naam:ZENDERS[S.radio][0],sub:S.radioFout?'Verbinden…':'Speelt op de '+this.hierN};
-  const b=this.bar,a=b?.attributes||{},spl=['playing','buffering'].includes(b?.state),ps=b?.state==='paused';
-  if(S.mfout)return{waar:'bar',aan:spl,naam:'Dat lukte niet',sub:S.mfout,rust:!spl};
-  if(S.mbezig&&!spl)return{waar:'bar',aan:false,naam:S.mbezig,sub:'Wordt gestart…',rust:true};
-  if(b&&(spl||ps)&&(a.media_title||a.media_artist))return{waar:'bar',aan:spl,naam:a.media_title||a.media_artist,sub:[a.media_title?a.media_artist||a.media_album_name:'',spl?'':'Gepauzeerd'].filter(Boolean).join(' · ')||M.naam,beeld:a.entity_picture,lijst:true};
+  const tb=this.opTab,w=tb?'tab':'bar',b=tb?this.tab:this.bar,a=b?.attributes||{},spl=['playing','buffering'].includes(b?.state),ps=b?.state==='paused';
+  if(S.mfout)return{waar:w,aan:spl,naam:'Dat lukte niet',sub:S.mfout,rust:!spl};
+  if(S.mbezig&&!spl)return{waar:w,aan:false,naam:S.mbezig,sub:'Wordt gestart…',rust:true};
+  if(b&&(spl||ps)&&(a.media_title||a.media_artist))return{waar:w,aan:spl,naam:a.media_title||a.media_artist,sub:[a.media_title?a.media_artist||a.media_album_name:'',spl?'':'Gepauzeerd'].filter(Boolean).join(' · ')||(tb?'Tablet':M.naam),beeld:a.entity_picture,lijst:true};
   if(this.kies==='bar')return{waar:'bar',aan:spl,naam:M.naam,sub:b?spl?'Speelt':'Staat uit':'Niet bereikbaar',rust:true};
   return{waar:'nest',aan:false,naam:ZENDERS[S.zender||0][0],sub:'Radio staat uit',rust:true}}
- speelKnop(p){const S=this.S;return `<button class="g-speel" ${p.waar==='nest'?`data-ra="${p.aan?'stop':S.zender||0}"`:p.lijst||p.aan?`data-mu="${p.aan?'media_pause':'media_play'}"`:`data-mz="${S.zender||0}"`} aria-label="${p.aan?'Pauze':'Afspelen'}">${gic(p.aan?'pauze':'speel')}</button>`}
+ get doel(){return this.opTab?window.haanSpeler?.id:this.C.muziek.speler}
+ speelKnop(p){const S=this.S;return `<button class="g-speel" ${p.waar==='nest'||p.waar==='tab'&&!p.lijst&&!p.aan?`data-ra="${p.aan?'stop':S.zender||0}"`:p.lijst||p.aan?`data-mu="${p.aan?'media_pause':'media_play'}"`:`data-mz="${S.zender||0}"`} aria-label="${p.aan?'Pauze':'Afspelen'}">${gic(p.aan?'pauze':'speel')}</button>`}
  speler(){const p=this.mu();return `<div class="g-r"><div><h2>${esc(p.naam)}</h2><small>${esc(p.sub)}</small></div>${this.speelKnop(p)}</div>`}
- muziekP(){const S=this.S,nest=this.hier,M=this.C.muziek,p=this.mu(),u=this.kies,B=S.bieb,bar=this.bar,vol=u==='bar'?Math.round((bar?.attributes.volume_level??0)*100):S.vol??100;
+ muziekP(){const S=this.S,nest=this.hier,M=this.C.muziek,p=this.mu(),u=this.kies,B=S.bieb,bar=this.bar,vol=u==='bar'?Math.round((bar?.attributes.volume_level??0)*100):window.haanSpeler?.p?.volume??S.vol??100;
   const rij=(t,i)=>`<button class="g-pl" data-mp="${i}" data-ms="${t}"><i>${B[t][i].beeld?`<img src="${esc(B[t][i].beeld)}" alt="" loading="lazy">`:gic('muziek')}</i><span>${esc(B[t][i].naam)}${B[t][i].wie?`<small> · ${esc(B[t][i].wie)}</small>`:''}</span></button>`;
   const lijst=!M?'':!B?'<small>Afspeellijsten laden…</small>':(B.playlist.length||B.album.length)?(B.playlist.length?'<small>Afspeellijsten</small>'+B.playlist.map((_,i)=>rij('playlist',i)).join(''):'')+(B.album.length?'<small>Albums</small>'+B.album.map((_,i)=>rij('album',i)).join(''):''):'<small>Nog geen afspeellijsten. Geef ze in Spotify of Music Assistant een hartje.</small>';
   return `<div class="gl g-c g-nu"><div class="g-hoes">${p.beeld?`<img src="${esc(p.beeld)}" alt="">`:gic('muziek')}</div><div><h2>${esc(p.naam)}</h2><small>${esc(p.sub)}</small></div><div class="g-knop">${p.lijst?`<button data-mu="media_previous_track" aria-label="Vorige">${gic('vorig')}</button>`:''}${this.speelKnop(p)}${p.lijst?`<button data-mu="media_next_track" aria-label="Volgende">${gic('volg')}</button>`:''}</div></div>
 ${nest&&M?`<div class="gl g-uit"><button data-uit="nest" aria-pressed="${u==='nest'}">${this.hierN}</button><button data-uit="bar" aria-pressed="${u==='bar'}">${esc(M.naam)}</button></div>`:''}<div class="gl g-c g-vul" style="justify-content:start"><div class="g-zen">${ZENDERS.map((z,i)=>`<button data-mz="${i}" aria-pressed="${p.aan&&(p.waar==='nest'?S.radio===i:S.barz===i)}">${z[0]}</button>`).join('')}</div>${M?`<div class="g-pls">${lijst}</div>`:''}</div>
 <div class="gl g-vol" style="flex:none;padding:calc(.9*var(--u)) calc(1.8*var(--u))">${this.gsl('vol',vol,'Volume','vol')}</div>`}
  async haalMuziek(){const S=this.S;if(!this.C.muziek||S.biebT>Date.now()-6e5)return;S.biebT=Date.now();try{const r=await this._h.callWS({type:'call_service',domain:'huize_de_haan',service:'muziek',service_data:{},return_response:true});S.bieb=r.response}catch(e){S.biebT=0;S.bieb??={playlist:[],album:[],radio:[]}}this._straks()}
- speelBar(naam,uri,soort,z=null){const S=this.S;if(S.radio!=null)this.radioDoe('stop');S.barz=z;S.mfout='';S.mbezig=naam;clearTimeout(this.mt);const klaar=f=>{if(S.mbezig!==naam)return;S.mbezig='';S.mfout=f||'';clearTimeout(this.mt);if(f)this.mt=setTimeout(()=>{S.mfout='';this._rt()},9000);this._rt()};
-  this.mt=setTimeout(()=>klaar(),20000);this._h.callService('music_assistant','play_media',{media_id:uri,media_type:soort,enqueue:'replace'},{entity_id:this.C.muziek.speler}).then(()=>setTimeout(()=>klaar(),4000),e=>{S.barz=null;klaar(soort==='radio'?'Zender is niet bereikbaar':'Spotify gaf dit niet door')});this._rt()}
+ speelBar(naam,uri,soort,z=null){const S=this.S,tb=this.opTab&&z==null;if(S.radio!=null)this.radioDoe('stop');S.barz=tb?null:z;
+  this.bezig(naam,async()=>{const e=tb?await this.tabKoppel():this.C.muziek.speler;await this._h.callService('music_assistant','play_media',{media_id:uri,media_type:soort,enqueue:'replace'},{entity_id:e})},()=>{S.barz=null;return soort==='radio'?'Zender is niet bereikbaar':'Spotify gaf dit niet door'})}
  zender(i){const S=this.S;if(this.kies==='nest'){if(['playing','buffering'].includes(this.bar?.state)&&S.barz!=null)this.doe('media_player','media_stop',{},this.C.muziek.speler);S.barz=null;S.mfout='';this.radioDoe(String(i));return}
   S.zender=i;const n=ZENDERS[i][0],f=S.bieb?.radio?.find(r=>r.naam.toLowerCase().replace(/[^a-z]/g,'')===n.toLowerCase());this.speelBar(n,f?.uri||ZENDERS[i][1],'radio',i)}
  gpan(){const S=this.S,L=this.lampen(),aan=L.filter(l=>l.on),gem=aan.length?Math.round(aan.reduce((a,l)=>a+l.b,0)/aan.length):0,K=this.lijst.klusjes,B=this.lijst.boodschappen,nest=this.hier,rij=(i,n,x)=>`<div class="g-r">${gic(i)}${n}<small>${x}</small></div>`;
@@ -379,7 +396,7 @@ ${nest&&M?`<div class="gl g-uit"><button data-uit="nest" aria-pressed="${u==='ne
   return `<div class="g-drie"><div class="gl">${gic('zon')}<span>Zon<b>${v('zon')}</b></span></div><div class="gl">${gic('stroom')}<span>Huis<b>${v('huis')}</b></span></div><div class="gl">${gic('buiten')}<span>Buiten<b>${v('buiten')}</b></span></div></div>
 <div class="gl g-c g-vul"><div class="g-kop"><h2>Licht</h2><small id="glt">${this.lichtT()}</small></div>${this.hasAttribute('tablet')?`<div class="g-ls${L.length>3?' veel':''}">${L.map(l=>`<button data-l="${l.i}" aria-pressed="${l.on}"${l.er?'':' disabled'}>${gic('licht')}<span>${esc(l.naam)}</span></button>`).join('')}</div>`:''}${aan.length||!this.hasAttribute('tablet')?this.gsl('alle',gem,'Helderheid van de lampen die aan zijn','licht'):''}</div>${nest||this.C.muziek?`<div class="gl g-c">${this.speler()}</div>`:''}
 <div class="gl g-c">${rij('bak','Container',this.afvalT())}${rij('vaat','Vaatwasser',v('vaat'))}<button class="g-r" data-t="thuis">${gic('thuis')}Klusjes<small>${K?K.length?K.length+' open':'Alles gedaan':'…'}</small></button></div>`}
- _muz(){const S=this.S,mus=this.hier||!!this.C.muziek,bs=this.bar?.state==='playing';if(bs&&!this.barS&&S.radio==null)S.uit='bar';this.barS=bs;if(S.tab==='muziek'){if(!mus)S.tab='huis';else this.haalMuziek()}return mus}
+ _muz(){const S=this.S,mus=this.hier||!!this.C.muziek,bs=this.bar?.state==='playing';if(bs&&!this.barS&&S.radio==null&&!S.mbezig&&!['playing','buffering'].includes(this.tab?.state))S.uit='bar';this.barS=bs;if(S.tab==='muziek'){if(!mus)S.tab='huis';else this.haalMuziek()}return mus}
  dok(mus,wissel){return [['huis','Overzicht'],['licht','Lampen'],['stroom','Energie'],['thuis','Huishouden'],['recept','Recepten'],...(mus?[['muziek','Muziek']]:[])].map(([k,n])=>`<button data-t="${k}" aria-label="${n}" aria-pressed="${this.S.tab===k}">${gic(k)}</button>`).join('')+`<button data-a="wissel" aria-label="${wissel}">${gic('wissel')}</button>`+(this.hasAttribute('tablet')?`<button data-a="ha" aria-label="Menu van Home Assistant">${gic('ha')}</button>`:'')}
  _glas(){const S=this.S,R=this.shadowRoot,nest=this.hier,g=this.$('gls'),av=this.avond,L=this.lampen();const mus=this._muz();g.classList.toggle('breed',S.tab==='recept');this.$('g-menu').classList.toggle('aan',!!this._n&&!this.hasAttribute('tablet'));this.toggleAttribute('app',!!this._h?.auth?.external?.config?.hasSettingsScreen);
   this.zet('g-dok',this.dok(mus,'Naar het keukenscherm'));
@@ -398,7 +415,7 @@ ${nest&&M?`<div class="gl g-uit"><button data-uit="nest" aria-pressed="${u==='ne
    else{this.gk=k;const c=document.createElement('canvas'),W=c.width=192,H=c.height=Math.round(192*h/w),x=c.getContext('2d'),s=W/w;x.filter='blur(1.4px) saturate(1.6)';for(const [e,o] of imgs){x.globalAlpha=o;x.globalCompositeOperation=o===1&&e===imgs[0][0]?'source-over':'screen';x.drawImage(e,dx*s,dy*s,1120*z*s,700*z*s)}
     g.style.setProperty('--waas',`url(${c.toDataURL('image/jpeg',.9)})`);g.style.setProperty('--W',w+'px');g.style.setProperty('--H',h+'px')}}
   const r=g.getBoundingClientRect();for(const e of g.querySelectorAll('.gl')){const q=e.getBoundingClientRect();e.style.setProperty('--x',r.left-q.left+'px');e.style.setProperty('--y',r.top-q.top+'px')}}
- gzet(e,x,vast){x=Math.max(0,Math.min(100,Math.round(x)));const k=e.dataset.s;e.style.setProperty('--p',x+'%');e.setAttribute('aria-valuenow',x);if(k==='vol'){if(this.kies==='bar'){if(vast)this.doe('media_player','volume_set',{volume_level:x/100},this.C.muziek.speler);return}this.S.vol=x;if(this.ra)this.ra.volume=x/100;return}
+ gzet(e,x,vast){x=Math.max(0,Math.min(100,Math.round(x)));const k=e.dataset.s;e.style.setProperty('--p',x+'%');e.setAttribute('aria-valuenow',x);if(k==='vol'){if(this.kies==='bar'){if(vast)this.doe('media_player','volume_set',{volume_level:x/100},this.C.muziek.speler);return}this.S.vol=x;if(this.ra)this.ra.volume=x/100;window.haanSpeler?.p?.setVolume(x);return}
   const t=this.$('gt-'+k);if(t)t.textContent=x?'Aan · '+x+'%':'Uit';if(!vast)return;const L=this.lampen();if(k==='alle'){const a=L.filter(l=>l.on);for(const l of a.length?a:L.slice(0,1))this.lampZet(l,x)}else this.lampZet(L[+k],x);this.cache['g-pan']=this.cache.pan=null;this._straks()}
  _gluister(){const R=this.shadowRoot;let s=null,x=0,b0=null;const plek=e=>{const r=s.getBoundingClientRect();x=s.dataset.o?(r.bottom-e.clientY)/r.height*100:(e.clientX-r.left)/r.width*100;this.gzet(s,x)};
   R.addEventListener('pointerdown',e=>{s=e.target.closest('.g-sl');if(!s)return;this.sleep=true;try{s.setPointerCapture(e.pointerId)}catch(err){}
@@ -423,11 +440,11 @@ ${nest&&M?`<div class="gl g-uit"><button data-uit="nest" aria-pressed="${u==='ne
   for(let i=uit.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[uit[i],uit[j]]=[uit[j],uit[i]]}return uit}
 
  // ---- radio, op de Nest of tablet zelf ----
- radioRij(){if(!this.hier)return '';const S=this.S;const p=this.mu();if(p.waar==='bar'&&p.aan)return `<button class="ra speelt" data-mu="media_pause" aria-label="Pauze">${ic('radio')}${esc(p.naam.length>18?p.naam.slice(0,17)+'…':p.naam)}${ic('stop')}</button>`;if(S.radio!=null)return `<button class="ra speelt" data-ra="stop" aria-label="${ZENDERS[S.radio][0]} stoppen">${ic('radio')}${S.radioFout?'Verbinden…':ZENDERS[S.radio][0]}${ic('stop')}</button>`;
+ radioRij(){if(!this.hier)return '';const S=this.S;const p=this.mu();if(p.waar!=='nest'&&p.aan)return `<button class="ra speelt" data-mu="media_pause" aria-label="Pauze">${ic('radio')}${esc(p.naam.length>18?p.naam.slice(0,17)+'…':p.naam)}${ic('stop')}</button>`;if(S.radio!=null)return `<button class="ra speelt" data-ra="stop" aria-label="${ZENDERS[S.radio][0]} stoppen">${ic('radio')}${S.radioFout?'Verbinden…':ZENDERS[S.radio][0]}${ic('stop')}</button>`;
   return S.radioKies?ZENDERS.map((z,i)=>`<button class="ra" data-mz="${i}">${z[0]}</button>`).join('')+`<button class="ra" data-ra="dicht" aria-label="Sluiten">×</button>`:`<button class="ra" data-ra="kies">${ic('radio')}Radio</button>`}
  _rt(){this._tik();this._straks()}
  radioDoe(x){const S=this.S;clearTimeout(this.rk);S.radioKies=x==='kies';if(S.radioKies){this.rk=setTimeout(()=>{S.radioKies=false;this._rt()},15000);return}if(x==='dicht')return;
-  this.ra?.pause();this.ra?.removeAttribute('src');this.ra=null;clearTimeout(this.rt);S.radioFout=false;S.radio=x==='stop'?null:+x;if(S.radio!=null)S.zender=S.radio;if(S.radio!=null)this.radioStart()}
+  this.ra?.pause();this.ra?.removeAttribute('src');this.ra=null;clearTimeout(this.rt);S.radioFout=false;S.radio=x==='stop'?null:+x;if(S.radio!=null){S.zender=S.radio;S.mbezig='';S.mfout='';if(['playing','buffering'].includes(this.tab?.state))this.doe('media_player','media_stop',{},haanSpeler.id)?.catch?.(()=>{});this.radioStart()}}
  radioStart(){const S=this.S,a=new Audio();a.volume=(S.vol??100)/100;this.ra=a;S.radioFout=true;const weer=()=>{if(this.ra!==a)return;this.ra=null;a.removeAttribute('src');S.radioFout=true;this.rt=setTimeout(()=>{if(S.radio!=null)this.radioStart()},5000);this._rt()};
   a.onplaying=()=>{if(this.ra===a){S.radioFout=false;this._rt()}};a.onerror=weer;a.onended=weer;let t=-1;const kijk=setInterval(()=>{if(this.ra!==a){clearInterval(kijk);return}if(a.currentTime===t){clearInterval(kijk);weer()}t=a.currentTime},20000);
   a.src=ZENDERS[S.radio][1]+'?t='+Date.now();a.play().catch(()=>{})}
@@ -441,17 +458,17 @@ ${nest&&M?`<div class="gl g-uit"><button data-uit="nest" aria-pressed="${u==='ne
   R.addEventListener('pointerdown',e=>{if(e.target.closest('button,input[type=range]'))this.sleep=true});for(const n of['pointerup','pointercancel'])window.addEventListener(n,()=>setTimeout(()=>{this.sleep=false},0));
   R.addEventListener('submit',e=>{e.preventDefault();const i=this.$('nieuw'),d=i.value.split(',').map(x=>x.trim()).filter(Boolean);if(!d.length)return;i.value='';(async()=>{for(const x of d)await this.doe('todo','add_item',{item:x},this.C.boodschappen)})().catch(()=>{if(!i.value)i.value=d.join(', ')})});
   R.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
-   if(x.mu){this.S.mfout='';this.S.mbezig='';this.doe('media_player',x.mu,{},this.C.muziek.speler)?.catch?.(()=>{});return}
+   if(x.mu){this.S.mfout='';this.S.mbezig='';this.doe('media_player',x.mu,{},this.doel)?.catch?.(()=>{});return}
    if(x.mz){S.radioKies=false;this.zender(+x.mz);this._rt();return}
-   if(x.uit){S.uit=x.uit;try{localStorage.setItem('ons-huis-uit',x.uit)}catch(err){}this._rt();return}
-   if(x.mp){const i=S.bieb[x.ms][+x.mp];S.uit='bar';this.speelBar(i.naam,i.uri,x.ms);return}
+   if(x.uit){this.kiesUit(x.uit);this._rt();return}
+   if(x.mp){const i=S.bieb[x.ms][+x.mp];if(!this.hasAttribute('tablet'))S.uit='bar';this.speelBar(i.naam,i.uri,x.ms);return}
    if(x.ra){this.radioDoe(x.ra);this._rt();return}
    if(x.a==='ha'){const uit=this.hasAttribute('vol');this.toggleAttribute('vol');this._straks();
     if(uit&&(this._n||this._h?.dockedSidebar==='always_hidden'))setTimeout(()=>this.dispatchEvent(new CustomEvent('hass-toggle-menu',{bubbles:true,composed:true,detail:{open:true}})),60);return}
    if(x.a==='app'){this.setAttribute('vol','');this._straks();this._h?.auth?.external?.fireMessage({type:'config_screen/show'});return}
    if(x.sein){this.seinWeg=x.sein;this._straks();return}
    if(x.a==='menu'){this.dispatchEvent(new Event('hass-toggle-menu',{bubbles:true,composed:true}));return}
-   if(x.t){if(x.t==='recept'&&S.tab==='recept'){S.rec=S.groep=null;S.zoek=''}S.tab=x.t}
+   if(x.t){if(x.t==='recept'&&S.tab==='recept'){S.rec=S.groep=null;S.zoek=''}S.tab=x.t;if(x.t==='muziek'&&this.hasAttribute('tablet')&&this.C.muziek)this.tabKoppel().then(()=>this._rt(),()=>{})}
    else if(x.a==='wissel'){S.scherm=SCHERMEN[(SCHERMEN.indexOf(S.scherm)+1)%2];try{localStorage.setItem('ons-huis-scherm',S.scherm)}catch(err){}}
    else if(x.a==='prijs')S.prijs=!S.prijs;
    else if(x.a==='energie'){history.pushState(null,'','/energy');window.dispatchEvent(new CustomEvent('location-changed',{detail:{replace:false}}));return}

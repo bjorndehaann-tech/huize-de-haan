@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable
 from datetime import datetime, timedelta
 import json
@@ -27,7 +28,7 @@ from homeassistant.core import (
     callback,
 )
 from homeassistant.exceptions import HomeAssistantError, ServiceNotFound
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 from homeassistant.loader import async_get_integration
@@ -196,6 +197,68 @@ async def async_muziek(hass: HomeAssistant) -> dict[str, list[dict[str, Any]]]:
     return uit
 
 
+async def async_tablet_speler(hass: HomeAssistant, client_id: str) -> dict[str, Any]:
+    """Zoek de speler die bij een tablet hoort en keur hem goed als dat nodig is."""
+    entry = next(
+        (
+            e
+            for e in hass.config_entries.async_entries("music_assistant")
+            if e.state is ConfigEntryState.LOADED
+        ),
+        None,
+    )
+    if entry is None:
+        return {"speler": None, "reden": "geen_music_assistant"}
+    mass = entry.runtime_data.mass
+    register = er.async_get(hass)
+    reden = "niet_gevonden"
+    goedgekeurd = False
+    for _ in range(20):
+        try:
+            spelers = await mass.send_command("players/all", return_unavailable=True)
+            speler = next(
+                (
+                    s
+                    for s in spelers
+                    if client_id == s.get("player_id")
+                    or client_id in ((s.get("device_info") or {}).get("identifiers") or {}).values()
+                    or any(p.get("protocol_id") == client_id for p in s.get("protocols") or [])
+                ),
+                None,
+            )
+            if speler is not None:
+                if speler.get("needs_setup"):
+                    reden = "niet_goedgekeurd"
+                    if not goedgekeurd:
+                        goedgekeurd = True
+                        stap = await mass.send_command(
+                            "config/players/setup", player_id=speler["player_id"]
+                        )
+                        if stap.get("step_id") == "approve_device":
+                            await mass.send_command(
+                                "config/flows/submit",
+                                flow_id=stap["flow_id"],
+                                values={"connect_method": "unpaired"},
+                            )
+                        else:
+                            await mass.send_command(
+                                "config/flows/abort", flow_id=stap["flow_id"]
+                            )
+                else:
+                    reden = "niet_in_home_assistant"
+                    entity_id = register.async_get_entity_id(
+                        "media_player", "music_assistant", speler["player_id"]
+                    )
+                    staat = hass.states.get(entity_id) if entity_id else None
+                    if staat is not None and staat.state != "unavailable":
+                        return {"speler": entity_id, "reden": None}
+        except Exception as err:  # noqa: BLE001 - de bibliotheek kent veel eigen fouten
+            _LOGGER.warning("Tablet als speler koppelen lukt niet: %s", err)
+            return {"speler": None, "reden": "fout"}
+        await asyncio.sleep(0.5)
+    return {"speler": None, "reden": reden}
+
+
 async def async_start(hass: HomeAssistant) -> Wekkers:
     """Zet het scherm in het menu en maak de acties aan."""
     versie = (await async_get_integration(hass, DOMAIN)).version
@@ -252,6 +315,19 @@ async def async_start(hass: HomeAssistant) -> Wekkers:
     hass.services.async_register(
         DOMAIN, "muziek", muziek, vol.Schema({}), supports_response=SupportsResponse.ONLY
     )
+
+    async def tablet_speler(call: ServiceCall) -> ServiceResponse:
+        return await async_tablet_speler(hass, call.data["client_id"])
+
+    hass.services.async_register(
+        DOMAIN,
+        "tablet_speler",
+        tablet_speler,
+        vol.Schema(
+            {vol.Required("client_id"): vol.All(cv.string, vol.Length(min=8, max=128))}
+        ),
+        supports_response=SupportsResponse.ONLY,
+    )
     return wekkers
 
 
@@ -263,3 +339,4 @@ def async_stop(hass: HomeAssistant, wekkers: Wekkers) -> None:
     hass.services.async_remove(DOMAIN, "kookwekker_starten")
     hass.services.async_remove(DOMAIN, "kookwekker_stoppen")
     hass.services.async_remove(DOMAIN, "muziek")
+    hass.services.async_remove(DOMAIN, "tablet_speler")

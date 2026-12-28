@@ -133,6 +133,16 @@
     "muziek": {
       "name": "Muziek ophalen",
       "description": "Geeft de afspeellijsten, albums en zenders uit Music Assistant."
+    },
+    "tablet_speler": {
+      "name": "Tablet als speler",
+      "description": "Koppelt een tablet met het dashboard als speler aan Music Assistant.",
+      "fields": {
+        "client_id": {
+          "name": "Id",
+          "description": "Het id van de speler op de tablet."
+        }
+      }
     }
   }
 }

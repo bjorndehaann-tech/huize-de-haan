@@ -21,3 +21,9 @@ kookwekker_stoppen:
       selector:
         text:
 muziek:
+tablet_speler:
+  fields:
+    client_id:
+      required: true
+      selector:
+        text:

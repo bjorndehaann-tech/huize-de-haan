@@ -133,6 +133,16 @@
     "muziek": {
       "name": "Get music",
       "description": "Returns playlists, albums and stations from Music Assistant."
+    },
+    "tablet_speler": {
+      "name": "Tablet as player",
+      "description": "Links a tablet showing the dashboard to Music Assistant as a player.",
+      "fields": {
+        "client_id": {
+          "name": "Id",
+          "description": "The id of the player on the tablet."
+        }
+      }
     }
   }
 }
