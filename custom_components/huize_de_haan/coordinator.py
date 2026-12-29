@@ -18,6 +18,7 @@ from .huis import Huis
 from .meer import Meer
 from .nest import NestScherm
 from .prijzen import PrijsCoordinator
+from .reis import Reis
 from .scherm import Wekkers
 from .seintjes import Seintjes
 from .thuis import Thuis
@@ -50,6 +51,7 @@ class HaanCoordinator(DataUpdateCoordinator[HaanData]):
     thuis: Thuis
     meer: Meer
     huis: Huis
+    reis: Reis
 
     def __init__(self, hass: HomeAssistant, entry: HaanConfigEntry, api: HaanApi) -> None:
         """Stel het ritme in."""

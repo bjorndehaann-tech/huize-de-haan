@@ -57,6 +57,9 @@
       },
       "ik_kom_thuis_45": {
         "default": "mdi:car-clock"
+      },
+      "ik_ben_onderweg": {
+        "default": "mdi:car"
       }
     }
   },

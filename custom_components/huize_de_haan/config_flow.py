@@ -43,6 +43,7 @@ from .fotos import async_fotos, async_link
 from .huis import STANDAARD_HUIS, netjes
 from .meer import SIGNAL_MEER, STANDAARD_BERICHTEN, zones
 from .nest import async_zoek
+from .reis import STANDAARD_REIS
 from .scherm import bestanden_map, pak_uit
 from .seintjes import STANDAARD
 from .thuis import STANDAARD_WEG
@@ -119,7 +120,7 @@ class HaanOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Kies wat je wilt instellen."""
-        return self.async_show_menu(step_id="init", menu_options=["berichten", "huis", "server", "wifi", "weg", "seintjes", "fotos", "scherm", "bestanden"])
+        return self.async_show_menu(step_id="init", menu_options=["berichten", "reis", "huis", "server", "wifi", "weg", "seintjes", "fotos", "scherm", "bestanden"])
 
     async def async_step_scherm(
         self, user_input: dict[str, Any] | None = None
@@ -324,6 +325,38 @@ class HaanOptionsFlow(OptionsFlow):
                 "backup": meer.backup_stand(),
                 "fiets": meer.fiets_stand(),
             },
+            errors=errors,
+        )
+
+    async def async_step_reis(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """De echte reistijd en een bericht bij drukte."""
+        errors: dict[str, str] = {}
+        reis = self.config_entry.runtime_data.reis
+        opties = dict(self.config_entry.options)
+        nu = STANDAARD_REIS | opties.get("reis", {}) | (user_input or {})
+        if user_input is not None:
+            proef = user_input.pop("proef", False)
+            opties["reis"] = {**user_input, "sleutel": user_input.get("sleutel", "").strip()}
+            reis.kies(opties["reis"])
+            fout = await reis.async_proef() if proef else None
+            if fout is None:
+                return self.async_create_entry(data=opties)
+            errors["base"] = fout
+        return self.async_show_form(
+            step_id="reis",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(
+                        "sleutel", description={"suggested_value": nu["sleutel"]}
+                    ): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+                    vol.Required("file_aan", default=nu["file_aan"]): bool,
+                    vol.Required("klaar_om", default=nu["klaar_om"]): TimeSelector(),
+                    vol.Required("proef", default=True): bool,
+                }
+            ),
+            description_placeholders={"link": "https://my.tomtom.com"},
             errors=errors,
         )
 

@@ -17,7 +17,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Voor elke tijd een knop."""
-    async_add_entities(IkKomThuis(entry, m) for m in (15, 30, 45))
+    async_add_entities([IkBenOnderweg(entry), *(IkKomThuis(entry, m) for m in (15, 30, 45))])
 
 
 class IkKomThuis(ButtonEntity):
@@ -38,3 +38,20 @@ class IkKomThuis(ButtonEntity):
         await self._thuis.async_kom_thuis(
             self._context.user_id if self._context else None, self._minuten
         )
+
+
+class IkBenOnderweg(ButtonEntity):
+    """Wie drukt, rijdt nu naar huis. De reistijd wordt opgezocht."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "ik_ben_onderweg"
+
+    def __init__(self, entry: HaanConfigEntry) -> None:
+        """Koppel aan het apparaat Huize de Haan."""
+        self._thuis = entry.runtime_data.thuis
+        self._attr_unique_id = f"{entry.unique_id}_ik_ben_onderweg"
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
+
+    async def async_press(self) -> None:
+        """Stuur het bericht namens wie er drukt."""
+        await self._thuis.reis.async_vertrek(self._context.user_id if self._context else None)

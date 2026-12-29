@@ -683,9 +683,7 @@ class Meer:
             return
         await self.klaar("onderweg", nu)
         try:
-            await self.thuis.async_kom_thuis(
-                persoon.attributes.get("user_id"), int(o["onderweg_minuten"]), vanzelf=True
-            )
+            await self.thuis.reis.async_vertrek(persoon.attributes.get("user_id"), vanzelf=True)
         except HomeAssistantError as err:
             _LOGGER.warning("Onderweg melden lukt niet: %s", err)
 

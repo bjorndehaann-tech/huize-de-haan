@@ -78,6 +78,9 @@
       },
       "ik_kom_thuis_45": {
         "name": "Ik kom thuis over 45 minuten"
+      },
+      "ik_ben_onderweg": {
+        "name": "Ik ben onderweg"
       }
     }
   },
@@ -101,7 +104,8 @@
           "berichten": "Regular messages and commute",
           "wifi": "Guest wifi",
           "huis": "House and weather messages",
-          "server": "Server temperature"
+          "server": "Server temperature",
+          "reis": "Travel time and traffic"
         }
       },
       "scherm": {
@@ -189,13 +193,26 @@
       "server": {
         "title": "Server temperature",
         "description": "{stand}\n\nCopy this whole block, open the **Shell** of your node in Proxmox, paste it and press Enter.\n\n{opdracht}"
+      },
+      "reis": {
+        "title": "Travel time and traffic",
+        "description": "With a free key from [TomTom]({link}) the arrival time takes traffic into account. Your location is then sent to TomTom during the drive.\n\nChoose who drives and where work is under Fixed messages.",
+        "data": {
+          "sleutel": "TomTom key",
+          "file_aan": "Message when it is busier than usual, 10 minutes before you finish",
+          "klaar_om": "Finished with work at",
+          "proef": "Try now"
+        }
       }
     },
     "error": {
       "invalid_file": "This is not the right zip file.",
       "scherm_niet_gevonden": "Display not found. Is it on and on the same Wi-Fi?",
       "bericht_mislukt": "The test message was not delivered. Is the phone linked?",
-      "grenzen": "The cheap limit must be lower than the expensive one."
+      "grenzen": "The cheap limit must be lower than the expensive one.",
+      "sleutel_fout": "TomTom does not know this key.",
+      "geen_werk": "First choose who drives and where work is.",
+      "geen_route": "Could not get the travel time. Enter a key or try again later."
     }
   },
   "services": {

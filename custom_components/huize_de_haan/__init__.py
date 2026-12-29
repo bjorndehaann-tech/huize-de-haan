@@ -15,6 +15,7 @@ from .meer import Meer
 from .nest import SIGNAL_NEST, async_gebruiker, async_start_nest
 from .prijzen import PrijsCoordinator
 from .scherm import async_start, async_stop
+from .reis import Reis
 from .seintjes import Seintjes
 from .thuis import Thuis
 
@@ -36,7 +37,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: HaanConfigEntry) -> bool
     coordinator.thuis = Thuis(hass, entry.options.get("weg", {}))
     await coordinator.thuis.async_start()
     coordinator.meer = Meer(hass, coordinator.thuis, dict(entry.options))
+    coordinator.thuis.reis = Reis(
+        hass, coordinator.thuis, coordinator.meer, entry.options.get("reis", {})
+    )
+    coordinator.reis = coordinator.thuis.reis
     await coordinator.meer.async_start()
+    coordinator.reis.start()
     coordinator.huis = Huis(hass, coordinator, entry.options.get("huis", {}))
     await coordinator.huis.async_start()
     entry.runtime_data = coordinator
@@ -52,6 +58,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: HaanConfigEntry) -> boo
         entry.runtime_data.seintjes.stop()
         entry.runtime_data.thuis.stop()
         entry.runtime_data.meer.stop()
+        entry.runtime_data.reis.stop()
         await entry.runtime_data.huis.async_einde()
         if (nest := entry.runtime_data.nest) is not None:
             hass.data.pop(SIGNAL_NEST, None)

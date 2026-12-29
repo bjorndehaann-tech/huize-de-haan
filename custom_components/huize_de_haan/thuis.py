@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import datetime, timedelta
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import STATE_HOME, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, HomeAssistant, State, callback
@@ -19,6 +19,9 @@ from homeassistant.util import dt as dt_util, slugify
 from .const import DOMAIN
 from .scherm import bestanden_map, lees_instellingen
 
+if TYPE_CHECKING:
+    from .reis import Reis
+
 _LOGGER = logging.getLogger(__name__)
 
 STANDAARD_WEG: dict[str, Any] = {"aan": True, "minuten": 30}
@@ -27,6 +30,7 @@ ANTWOORDEN = ("Tot zo!", "Rij voorzichtig ❤️", "Jo Jo Jo")
 ANTWOORD = "HDH_ANTWOORD_"
 WEER_AAN = "HDH_LAMPEN_AAN"
 NA_AANKOMST = timedelta(minutes=30)
+ANDERS = timedelta(minutes=10)
 ONBEKEND = (STATE_UNKNOWN, STATE_UNAVAILABLE)
 
 
@@ -37,6 +41,8 @@ def opsomming(namen: list[str]) -> str:
 
 class Thuis:
     """Weet wie er weg is en wie er onderweg is."""
+
+    reis: Reis
 
     def __init__(self, hass: HomeAssistant, opties: dict[str, Any]) -> None:
         """Onthoud de keuzes."""
@@ -200,34 +206,65 @@ class Thuis:
                 "Er is geen telefoon van iemand anders gevonden. "
                 "Heeft iedereen een eigen account in de app?"
             )
-        nu = dt_util.utcnow()
-        aankomst = nu + timedelta(minutes=minuten)
-        tijd = f"{dt_util.as_local(aankomst):%H:%M}"
-        persoon = next(p for p in self._personen() if p.attributes.get("user_id") == user_id)
-        gelukt = False
-        for telefoon in anderen:
-            gelukt |= await self.stuur(
-                telefoon,
-                f"{naam} is onderweg naar huis" if vanzelf else f"{naam} komt thuis",
-                f"Over ongeveer {minuten} minuten, rond {tijd}.",
-                {
-                    "url": "/ons-huis",
-                    "tag": tag,
-                    "push": {"interruption-level": "time-sensitive"},
-                    "actions": [
-                        {"action": f"{ANTWOORD}{i}_{user_id}", "title": a}
-                        for i, a in enumerate(ANTWOORDEN)
-                    ],
-                },
-            )
+        aankomst = dt_util.utcnow() + timedelta(minutes=minuten)
+        persoon = self.persoon(user_id)
+        gelukt = await self._meld(
+            user_id,
+            f"{naam} is onderweg naar huis" if vanzelf else f"{naam} komt thuis",
+            f"Over ongeveer {minuten} minuten, rond {dt_util.as_local(aankomst):%H:%M}.",
+        )
         if not gelukt:
             raise HomeAssistantError("Het bericht kwam niet aan.")
         self.onderweg[user_id] = {
             "naam": naam,
             "aankomst": aankomst,
+            "gemeld": aankomst,
             "tot": aankomst if persoon.state == STATE_HOME else aankomst + NA_AANKOMST,
         }
         self._bijgewerkt()
+
+    async def _meld(self, user_id: str, titel: str, tekst: str) -> bool:
+        """Naar iedereen behalve wie onderweg is. Een nieuw bericht vervangt het vorige."""
+        gelukt = False
+        for telefoon, van in self.telefoons().items():
+            if van and van != user_id:
+                gelukt |= await self.stuur(
+                    telefoon,
+                    titel,
+                    tekst,
+                    {
+                        "url": "/ons-huis",
+                        "tag": f"{DOMAIN}_onderweg_{user_id[:8]}",
+                        "push": {"interruption-level": "time-sensitive"},
+                        "actions": [
+                            {"action": f"{ANTWOORD}{i}_{user_id}", "title": a}
+                            for i, a in enumerate(ANTWOORDEN)
+                        ],
+                    },
+                )
+        return gelukt
+
+    async def async_bijstellen(self, user_id: str, aankomst: datetime) -> None:
+        """Een nieuwe aankomsttijd. Alleen een bericht als het flink scheelt."""
+        if (o := self.onderweg.get(user_id)) is None:
+            return
+        o["aankomst"], o["tot"] = aankomst, aankomst + NA_AANKOMST
+        self._bijgewerkt()
+        if abs(aankomst - o["gemeld"]) >= ANDERS:
+            later = aankomst > o["gemeld"]
+            o["gemeld"] = aankomst
+            await self._meld(
+                user_id,
+                f"{o['naam']} is {'later' if later else 'eerder'} thuis",
+                f"Nu rond {dt_util.as_local(aankomst):%H:%M}.",
+            )
+
+    def persoon(self, user_id: str | None) -> State | None:
+        """De persoon die bij een account hoort."""
+        return next(
+            (p for p in self._personen() if user_id and p.attributes.get("user_id") == user_id),
+            None,
+        )
 
     @callback
     def _bijgewerkt(self) -> None:

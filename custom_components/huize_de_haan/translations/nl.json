@@ -78,6 +78,9 @@
       },
       "ik_kom_thuis_45": {
         "name": "Ik kom thuis over 45 minuten"
+      },
+      "ik_ben_onderweg": {
+        "name": "Ik ben onderweg"
       }
     }
   },
@@ -101,7 +104,8 @@
           "berichten": "Vaste berichten en onderweg",
           "wifi": "Wifi voor gasten",
           "huis": "Berichten over huis en weer",
-          "server": "Temperatuur van de server"
+          "server": "Temperatuur van de server",
+          "reis": "Reistijd en file"
         }
       },
       "scherm": {
@@ -153,7 +157,7 @@
           "onderweg_wie": "Vanzelf melden: wie",
           "onderweg_zone": "Die vertrekt van",
           "onderweg_vanaf": "Niet eerder dan",
-          "onderweg_minuten": "Reistijd naar huis",
+          "onderweg_minuten": "Reistijd als de echte niet bekend is",
           "proef": "Nu een proefbericht sturen",
           "auto_aan": "Woonkamer aan als je in het donker met de auto in een leeg huis komt"
         }
@@ -189,13 +193,26 @@
       "server": {
         "title": "Temperatuur van de server",
         "description": "{stand}\n\nKopieer dit hele blok, open in Proxmox bij **pve** de **Shell**, plak het en druk op Enter. Er hoort dan Gelukt te staan.\n\n{opdracht}"
+      },
+      "reis": {
+        "title": "Reistijd en file",
+        "description": "Met een gratis sleutel van [TomTom]({link}) klopt de aankomsttijd bij het autootje, ook als het druk is. Je locatie gaat dan tijdens de rit naar TomTom.\n\nWie er rijdt en waar het werk is, kies je bij Vaste berichten en onderweg.",
+        "data": {
+          "sleutel": "Sleutel van TomTom",
+          "file_aan": "Bericht als het drukker is dan normaal, 10 minuten voor je klaar bent",
+          "klaar_om": "Klaar met werken om",
+          "proef": "Nu proberen"
+        }
       }
     },
     "error": {
       "invalid_file": "Dit is niet het juiste zipbestand.",
       "scherm_niet_gevonden": "Dit scherm is niet gevonden. Staat het aan en zit het op dezelfde wifi?",
       "bericht_mislukt": "Het proefbericht kwam niet aan. Is de telefoon gekoppeld?",
-      "grenzen": "De grens voor goedkoop moet lager zijn dan die voor duur."
+      "grenzen": "De grens voor goedkoop moet lager zijn dan die voor duur.",
+      "sleutel_fout": "TomTom kent deze sleutel niet. Is hij helemaal gekopieerd?",
+      "geen_werk": "Kies eerst wie er rijdt en waar het werk is, bij Vaste berichten en onderweg.",
+      "geen_route": "De reistijd ophalen lukt niet. Vul een sleutel in of probeer het straks nog eens."
     }
   },
   "services": {
