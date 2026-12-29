@@ -99,6 +99,15 @@
     },
     "energie": {
       "service": "mdi:chart-bar"
+    },
+    "vaatwasser": {
+      "service": "mdi:dishwasher"
+    },
+    "vaatwasser_starten": {
+      "service": "mdi:dishwasher"
+    },
+    "vaatwasser_stoppen": {
+      "service": "mdi:dishwasher-off"
     }
   }
 }

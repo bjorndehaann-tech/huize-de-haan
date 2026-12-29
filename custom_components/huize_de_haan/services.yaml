@@ -95,3 +95,14 @@ energie:
       example: "2027-01"
       selector:
         text:
+vaatwasser:
+vaatwasser_starten:
+  fields:
+    programma:
+      required: true
+      selector:
+        text:
+    begin:
+      selector:
+        datetime:
+vaatwasser_stoppen:

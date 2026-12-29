@@ -347,6 +347,28 @@
           "description": "Like 2027-01, empty is this month."
         }
       }
+    },
+    "vaatwasser": {
+      "name": "Dishwasher info",
+      "description": "Returns the programs and the cheapest moment."
+    },
+    "vaatwasser_starten": {
+      "name": "Start dishwasher",
+      "description": "Starts a program, now or later.",
+      "fields": {
+        "programma": {
+          "name": "Program",
+          "description": "Program name at Home Connect."
+        },
+        "begin": {
+          "name": "Start",
+          "description": "Empty is now."
+        }
+      }
+    },
+    "vaatwasser_stoppen": {
+      "name": "Stop dishwasher",
+      "description": "Stops the program or cancels the delayed start."
     }
   }
 }

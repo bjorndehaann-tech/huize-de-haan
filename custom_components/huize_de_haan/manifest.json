@@ -4,6 +4,7 @@
   "after_dependencies": [
     "cast",
     "energyzero",
+    "home_connect",
     "immich",
     "media_source",
     "music_assistant",
@@ -31,5 +32,5 @@
     "PyChromecast>=14.0.0",
     "segno==1.6.6"
   ],
-  "version": "1.21.1"
+  "version": "1.22.0"
 }

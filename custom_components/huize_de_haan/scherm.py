@@ -36,6 +36,7 @@ from homeassistant.util import dt as dt_util
 
 from .energie import cijfers, maand
 from .const import DOMAIN
+from .vaat import Vaatwasser
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -398,6 +399,32 @@ async def async_start(hass: HomeAssistant) -> Wekkers:
         ),
     )
 
+    def vaatwasser() -> Vaatwasser:
+        data = koppeling().runtime_data
+        status = (data.meer.instellingen.get("vaatwasser") or {}).get("status")
+        return Vaatwasser(hass, data.prijzen, status)
+
+    async def vaat_info(_: ServiceCall) -> ServiceResponse:
+        return await vaatwasser().info()
+
+    async def vaat_start(call: ServiceCall) -> None:
+        begin = call.data.get("begin")
+        await vaatwasser().start(call.data["programma"], begin and dt_util.as_utc(begin))
+
+    async def vaat_stop(_: ServiceCall) -> None:
+        await vaatwasser().stop()
+
+    hass.services.async_register(
+        DOMAIN, "vaatwasser", vaat_info, vol.Schema({}), supports_response=SupportsResponse.ONLY
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "vaatwasser_starten",
+        vaat_start,
+        vol.Schema({vol.Required("programma"): cv.string, vol.Optional("begin"): cv.datetime}),
+    )
+    hass.services.async_register(DOMAIN, "vaatwasser_stoppen", vaat_stop, vol.Schema({}))
+
     async def klusje(call: ServiceCall) -> None:
         entry = koppeling()
         await entry.runtime_data.async_klusje(
@@ -456,3 +483,6 @@ def async_stop(hass: HomeAssistant, wekkers: Wekkers) -> None:
     hass.services.async_remove(DOMAIN, "aftellen_erbij")
     hass.services.async_remove(DOMAIN, "aftellen_weg")
     hass.services.async_remove(DOMAIN, "energie")
+    hass.services.async_remove(DOMAIN, "vaatwasser")
+    hass.services.async_remove(DOMAIN, "vaatwasser_starten")
+    hass.services.async_remove(DOMAIN, "vaatwasser_stoppen")

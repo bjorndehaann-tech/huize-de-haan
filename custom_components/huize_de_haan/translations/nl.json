@@ -347,6 +347,28 @@
           "description": "Zoals 2027-01, leeg is deze maand."
         }
       }
+    },
+    "vaatwasser": {
+      "name": "Vaatwasser bekijken",
+      "description": "Geeft de programma's en het goedkoopste moment."
+    },
+    "vaatwasser_starten": {
+      "name": "Vaatwasser starten",
+      "description": "Start een programma, nu of later.",
+      "fields": {
+        "programma": {
+          "name": "Programma",
+          "description": "Naam van het programma bij Home Connect."
+        },
+        "begin": {
+          "name": "Begin",
+          "description": "Leeg is meteen."
+        }
+      }
+    },
+    "vaatwasser_stoppen": {
+      "name": "Vaatwasser stoppen",
+      "description": "Stopt het programma of haalt de uitgestelde start weg."
     }
   }
 }
