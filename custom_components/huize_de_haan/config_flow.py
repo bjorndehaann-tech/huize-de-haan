@@ -119,7 +119,7 @@ class HaanOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Kies wat je wilt instellen."""
-        return self.async_show_menu(step_id="init", menu_options=["berichten", "huis", "wifi", "weg", "seintjes", "fotos", "scherm", "bestanden"])
+        return self.async_show_menu(step_id="init", menu_options=["berichten", "huis", "server", "wifi", "weg", "seintjes", "fotos", "scherm", "bestanden"])
 
     async def async_step_scherm(
         self, user_input: dict[str, Any] | None = None
@@ -299,6 +299,7 @@ class HaanOptionsFlow(OptionsFlow):
                     vol.Required("glad_vast", default=nu["glad_vast"]): bool,
                     vol.Required("week_aan", default=nu["week_aan"]): bool,
                     vol.Required("week_tijd", default=nu["week_tijd"]): TimeSelector(),
+                    vol.Required("auto_aan", default=nu["auto_aan"]): bool,
                     vol.Required("backup_aan", default=nu["backup_aan"]): bool,
                     vol.Required("onderweg_wie", default=nu["onderweg_wie"]): keuze(personen),
                     vol.Required("onderweg_zone", default=nu["onderweg_zone"]): keuze(plekken),
@@ -347,8 +348,22 @@ class HaanOptionsFlow(OptionsFlow):
                 return self.async_create_entry(data=opties)
             errors["base"] = "bericht_mislukt"
         velden: dict[Any, Any] = {
-            vol.Required(sleutel, default=nu[sleutel]): bool for sleutel in STANDAARD_HUIS
+            vol.Required(sleutel, default=nu[sleutel]): bool
+            for sleutel, waarde in STANDAARD_HUIS.items()
+            if isinstance(waarde, bool)
         }
+        leden = {"iedereen": "Iedereen"} | self.config_entry.runtime_data.members
+        velden[
+            vol.Required(
+                "container_voor",
+                default=nu["container_voor"] if nu["container_voor"] in leden else "iedereen",
+            )
+        ] = SelectSelector(
+            SelectSelectorConfig(
+                options=[SelectOptionDict(value=k, label=v) for k, v in leden.items()],
+                mode=SelectSelectorMode.DROPDOWN,
+            )
+        )
         for sleutel in ("ketel", "apk"):
             velden[
                 vol.Optional(sleutel, description={"suggested_value": nu.get(sleutel)})
@@ -364,6 +379,24 @@ class HaanOptionsFlow(OptionsFlow):
             )
         )
         return self.async_show_form(step_id="huis", data_schema=vol.Schema(velden), errors=errors)
+
+    async def async_step_server(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """De temperatuur van de server doorgeven."""
+        if user_input is not None:
+            return self.async_create_entry(data=dict(self.config_entry.options))
+        huis = self.config_entry.runtime_data.huis
+        return self.async_show_form(
+            step_id="server",
+            data_schema=vol.Schema({}),
+            description_placeholders={
+                "opdracht": f"```\n{huis.opdracht()}\n```",
+                "stand": f"De server is nu {huis.warmte} °C."
+                if huis.warmte
+                else "Er is nog geen temperatuur binnengekomen.",
+            },
+        )
 
     async def async_step_wifi(
         self, user_input: dict[str, Any] | None = None

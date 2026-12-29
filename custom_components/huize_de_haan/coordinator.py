@@ -65,7 +65,7 @@ class HaanCoordinator(DataUpdateCoordinator[HaanData]):
         return next((u for u, n in self.members.items() if naam and n.strip().lower() == naam), None)
 
     async def async_klusje(
-        self, titel: str, voor: str, user_id: str | None, tablet: bool
+        self, titel: str, voor: str, user_id: str | None, tablet: bool, stil: bool = False
     ) -> None:
         """Nieuw klusje vanaf het dashboard, met een bericht zoals in de app."""
         voor = voor if voor in self.members else ""
@@ -89,6 +89,8 @@ class HaanCoordinator(DataUpdateCoordinator[HaanData]):
             raise HomeAssistantError(f"Huize de Haan: {err}") from err
         finally:
             await self.async_refresh()
+        if stil:
+            return
         if voor and voor != wie:
             await self.thuis.async_klusje(f"Klusje voor jou: {titel}", self.members[voor], None)
         elif not voor and wie:

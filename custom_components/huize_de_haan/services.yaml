@@ -89,3 +89,9 @@ aftellen_weg:
       required: true
       selector:
         text:
+energie:
+  fields:
+    maand:
+      example: "2027-01"
+      selector:
+        text:

@@ -50,6 +50,9 @@
       },
       "aftellen": {
         "name": "Aftellen"
+      },
+      "server": {
+        "name": "Server temperatuur"
       }
     },
     "switch": {
@@ -97,7 +100,8 @@
           "weg": "Lights off when everyone is away",
           "berichten": "Regular messages and commute",
           "wifi": "Guest wifi",
-          "huis": "House and weather messages"
+          "huis": "House and weather messages",
+          "server": "Server temperature"
         }
       },
       "scherm": {
@@ -150,7 +154,8 @@
           "onderweg_zone": "Leaving from",
           "onderweg_vanaf": "Not before",
           "onderweg_minuten": "Travel time home",
-          "proef": "Send a test message now"
+          "proef": "Send a test message now",
+          "auto_aan": "Living room light on when you come home by car to an empty house in the dark"
         }
       },
       "wifi": {
@@ -173,8 +178,17 @@
           "onderhoud_aan": "Maintenance as a chore",
           "ketel": "Next boiler service",
           "apk": "Car inspection expires on",
-          "proef": "Send a test message now"
+          "proef": "Send a test message now",
+          "container_aan": "Chore for the bin, the afternoon before",
+          "container_voor": "Bin chore is for",
+          "uitruimen_aan": "Chore to empty the dishwasher",
+          "verbruik_aan": "Unusually high electricity or gas use",
+          "warm_aan": "Server too hot"
         }
+      },
+      "server": {
+        "title": "Server temperature",
+        "description": "{stand}\n\nCopy this whole block, open the **Shell** of your node in Proxmox, paste it and press Enter.\n\n{opdracht}"
       }
     },
     "error": {
@@ -304,6 +318,16 @@
         "id": {
           "name": "Id",
           "description": "The id of the item."
+        }
+      }
+    },
+    "energie": {
+      "name": "Energy for a month",
+      "description": "Returns the figures of a month for the dashboard.",
+      "fields": {
+        "maand": {
+          "name": "Month",
+          "description": "Like 2027-01, empty is this month."
         }
       }
     }

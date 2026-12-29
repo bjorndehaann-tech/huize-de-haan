@@ -158,7 +158,7 @@ svg.gi{width:calc(2.6*var(--u));height:calc(2.6*var(--u));fill:none;stroke:curre
 .g-pr{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) minmax(0,1fr);gap:calc(1*var(--u))}.gls .g-pr .t,.gls .g-pr .g{grid-column:1/-1}.g-pr .t span{display:flex;flex:1;justify-content:space-between;gap:1em}.g-pr .t span,.g-pr .t small{white-space:nowrap}.gls .g-pr .t{font-size:.92em;padding-block:calc(1*var(--u))}.gls .g-pr .st{min-height:0}.gls .g-pr .st i.p{background:#ffffff8c}.gls .g-pr .as{font-size:1em}
 .gls.breed .g-pan{left:calc(11*var(--u));width:auto}.gls.breed .g-klok{left:calc(2*var(--u));top:calc(2.4*var(--u));width:calc(7.2*var(--u));text-align:center;z-index:4}.gls.breed .g-klok b{font-size:calc(2.5*var(--u));letter-spacing:0}.gls.breed .g-klok p,.gls.breed .g-kant,.gls.breed #g-pt{display:none}.gls.breed .g-wk{left:auto;right:calc(4*var(--u));top:auto;bottom:calc(3.4*var(--u))}
 .g-rec{flex:1;min-height:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);gap:calc(1.2*var(--u));padding:calc(1.6*var(--u)) calc(2*var(--u))}.g-rec .rk small,.g-rec .rs small{color:#fffd}.g-rec .rk h2{font-size:calc(2.5*var(--u))}.g-rec .k{background:#ffffff1f}.g-rec .stp li>b{color:#fff}
-@media(max-width:700px){.gls{--u:9.4px;aspect-ratio:auto;min-height:100vh;border-radius:0;font-size:16px;padding:0 14px 110px}
+@media(max-width:700px){.gls{overflow:clip;--u:9.4px;aspect-ratio:auto;min-height:100vh;border-radius:0;font-size:16px;padding:0 14px 110px}
 .g-waas{display:block;position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(28px) brightness(.7);z-index:-2}
 .g-foto{position:relative;margin:0 -14px;height:340px;-webkit-mask:linear-gradient(#000 82%,#0000);mask:linear-gradient(#000 82%,#0000)}.g-foto img{object-position:44% 100%}
 #g-pt{position:absolute;left:0;top:0;width:100%;height:340px}
@@ -167,7 +167,7 @@ svg.gi{width:calc(2.6*var(--u));height:calc(2.6*var(--u));fill:none;stroke:curre
 .gls .g-kant{left:14px;top:278px;bottom:auto}.g-kant button{height:38px;padding:0 14px}.g-wk{left:14px;top:226px}.g-wk button{height:44px}
 .g-pan,.gls.breed .g-pan{position:static;width:auto;min-height:440px}.gls.breed .g-foto{height:120px}.gls.breed .g-klok{left:18px;width:auto;top:calc(18px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))}.gls.breed .g-klok b{font-size:44px}.gls.breed .g-wk{position:fixed;left:14px;right:14px;top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
 .gls .g-dok{position:fixed;left:50%;top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:3px;padding:6px;background:linear-gradient(145deg,#ffffff30,#ffffff0d 45%,#ffffff1f),#1218248c}.g-dok button{width:50px;height:50px}
-.g-pan h2{font-size:17px}.g-drie b{font-size:19px}.g-r{min-height:44px}.g-lampen{min-height:330px}.gls .g-kn{min-height:50px}.g-st{min-height:110px}.gls .kaart{flex:none;padding:12px 16px}.g-pr{grid-template-rows:none}.g-pr .g{min-height:170px}.g-rec{display:block;padding:16px}.g-zen button{min-height:50px;font-size:17px}.g-hoes{width:100px;height:100px}.g-nu{order:-2}.g-vol{order:-1}.g-knop button{width:50px;height:50px}.g-knop .g-speel{width:56px;height:56px}.g-uit button{min-height:44px}.g-pls{flex:none;overflow:visible}.g-pl{min-height:52px}.g-pl i{width:46px;height:46px}}
+.g-pan h2{font-size:17px}.g-drie b{font-size:19px}.g-r{min-height:44px}.g-lampen{min-height:330px}.gls .g-kn{min-height:50px}.g-st{flex:none;height:120px}.gls .kaart{flex:none;padding:12px 16px}.g-pr{grid-template-rows:none}.g-pr .g{min-height:170px}.g-rec{display:block;padding:16px}.g-zen button{min-height:50px;font-size:17px}.g-hoes{width:100px;height:100px}.g-nu{order:-2}.g-vol{order:-1}.g-knop button{width:50px;height:50px}.g-knop .g-speel{width:56px;height:56px}.g-uit button{min-height:44px}.g-pls{flex:none;overflow:visible}.g-pl{min-height:52px}.g-pl i{width:46px;height:46px}}
 @media (prefers-reduced-transparency:reduce){.gls .gl{-webkit-backdrop-filter:none;backdrop-filter:none;background:#2a303bf2}}
 :host([vol]){position:fixed;inset:0;z-index:99;overflow:hidden;height:100vh;height:100dvh}
 :host([vol]) .maat{width:100%}:host([vol]) .gls,:host([vol]) .sch{aspect-ratio:auto;height:100vh;height:100dvh;border-radius:0;--rb:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--ro:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));--u:min(1cqw,calc(1.7*(1vh - (var(--rb) + var(--ro))/100)))}
@@ -186,6 +186,10 @@ svg.gi{width:calc(2.6*var(--u));height:calc(2.6*var(--u));fill:none;stroke:curre
 .paars .p-meer{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,min-content) minmax(0,1fr)}.paars .p-meer .kaart{grid-column:2;grid-row:1/6}.paars .p-meer .g-tg{background:#4A1A28}.paars .p-meer .g-tg.g-tg[aria-pressed=true]{background:#E8D3B0!important;color:#3B1420!important}.p-meer .g-zen,.g-pan .g-kop+.g-zen{margin-top:calc(.8*var(--u))}
 @media(max-width:700px){.g-dok button.g-dok button,.g-dok button{width:43px}.g-tg{min-height:60px;padding:10px 16px;gap:12px}.g-af{min-height:52px}.paars .p-meer{grid-template:none/1fr}.paars .p-meer .kaart{grid-column:1;grid-row:auto}}
 .g-kom{display:flex;gap:8px;align-items:center;flex:none;padding:8px}.g-kom button{flex:1;display:flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;border-radius:9em;background:#ffffff24;font-weight:600;white-space:nowrap}.g-kom button[aria-label]{flex:0 0 44px}.g-kom span{flex:1.4;display:flex;align-items:center;gap:.5em;padding-left:10px;font-weight:600}.g-kom.fout span{padding:8px 10px}.paars .g-kom button{border-radius:0;background:#5A2433}
+.g-drie button.gl{text-align:left}.kl .kl-w{display:block;text-align:left;min-height:44px}.g-eig{height:calc(.9*var(--u));min-height:7px;border-radius:9em;background:#ffffff3d;overflow:hidden;flex:none}.g-eig i{display:block;height:100%;background:#ffd873}.g-md i.z{position:relative;overflow:hidden;border-radius:calc(.5*var(--u))}.g-md b{position:absolute;inset:auto 0 0;background:#ffd873}
+.g-kop h2{white-space:nowrap}.g-mk{display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:center}.g-mk button{min-width:48px;min-height:44px;font-size:28px;line-height:1}.g-mk button:disabled{opacity:.3}
+.g-uw{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:auto 1fr auto auto;gap:calc(.6*var(--u)) calc(1.6*var(--u));align-content:space-between;align-items:baseline;font-variant-numeric:tabular-nums}.g-uw b{text-align:right}
+.paars .g-eig{background:#E8D3B033;border-radius:0}.paars .g-eig i,.paars .g-md b{background:#E8D3B0}.paars .g-md i.z{border-radius:0}
 .g-twee{display:flex;gap:calc(1.2*var(--u));flex:none}.g-twee .g-kn.g-kn.g-kn{flex:1;width:auto}.g-opp[aria-pressed=true]{background:#ffd873!important;color:#2b2208;text-shadow:none}
 #g-sein{position:absolute;z-index:3;left:calc(12.5*var(--u));top:calc(24.5*var(--u));width:calc(36*var(--u))}.gls.breed #g-sein{display:none}
 .sein{display:flex;align-items:flex-start;gap:calc(1.2*var(--u));text-align:left;padding:calc(1.3*var(--u)) calc(1.6*var(--u));border-radius:calc(2*var(--u));background:#ffd873;color:#2b2208;text-shadow:none;font-size:calc(1.6*var(--u));line-height:1.35;font-weight:500;box-shadow:0 6px 24px #0005}.sein b{display:block;font-weight:700;font-size:1.12em}.sein .gi{flex:none;margin-top:.1em}.sein.goedkoop{background:#9df5cd;color:#06291c}.sein.duur{background:#ffb199;color:#3a0f04}
@@ -223,6 +227,7 @@ const WEER={'clear-night':'Helder',cloudy:'Bewolkt',exceptional:'Extreem weer',f
 const VAAT={inactive:'Uit',ready:'Uit',delayedstart:'Start later',run:'Bezig',pause:'Gepauzeerd',actionrequired:'Vraagt aandacht',finished:'Klaar',error:'Storing',aborting:'Stopt'};
 const v=(k,x='')=>`<span data-v="${k}" style="font-weight:inherit;color:inherit">${x}</span>`;
 const dagnaam=d=>{const n=new Date();n.setHours(0,0,0,0);const t=new Date(d);t.setHours(0,0,0,0);const w=Math.round((t-n)/864e5);return w===0?'Vandaag':w===1?'Morgen':hoofd(d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'}))};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const uur=d=>d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
 
 class OnsHuisScherm extends HTMLElement{
@@ -245,7 +250,7 @@ class OnsHuisScherm extends HTMLElement{
  get C(){return this._p?.config?.instellingen}
  // Een link als /ons-huis?tab=licht opent meteen dat tabblad, bijvoorbeeld vanaf de actieknop van een iPhone.
  _link(){if(!location.pathname.startsWith('/ons-huis'))return;const q=new URLSearchParams(location.search),t=q.get('tab');if(!t)return;
-  if(['huis','licht','stroom','thuis','recept','muziek','meer'].includes(t)){Object.assign(this.S,{tab:t,rec:null,groep:null,prijs:false,zoek:''});if(this.op)this._straks()}
+  if(['huis','licht','stroom','thuis','recept','muziek','meer'].includes(t)){Object.assign(this.S,{tab:t,rec:null,groep:null,prijs:false,weer:false,maand:null,zoek:''});if(this.op)this._straks()}
   setTimeout(()=>{if(location.pathname.startsWith('/ons-huis')&&location.search)history.replaceState(history.state,'',location.pathname)},0)}
  connectedCallback(){this._linkL??=()=>this._link();window.addEventListener('location-changed',this._linkL);window.addEventListener('popstate',this._linkL);this._link();if(!this.hasAttribute('nest')&&/Android/.test(navigator.userAgent)&&Math.min(screen.width,screen.height)>=600){this.setAttribute('tablet','');this.setAttribute('vol','');this._rustL??=e=>this._wakker(e);window.addEventListener('pointerdown',this._rustL,true);this.laatst=Date.now();clearInterval(this.t3);this.t3=setInterval(()=>this._rustKijk(),10000)}this._start()}
  // Start Home Assistant opnieuw, dan verdwijnt het dashboard even. Een tablet waar niemand aan zit gaat vanzelf terug.
@@ -271,7 +276,7 @@ class OnsHuisScherm extends HTMLElement{
   this._luister();this._beelden();this._haal('recepten.json').then(r=>r.json()).then(j=>{this.rec=j}).catch(()=>{this.rec=[]}).finally(()=>this._straks());
   const c=this._h.connection;
   for(const k of ['klusjes','boodschappen'])if(C[k])this.uit.push(c.subscribeMessage(m=>{this.lijst[k]=m.items||[];this._straks()},{type:'todo/item/subscribe',entity_id:C[k]}).catch(()=>{}));
-  if(C.weer)this.uit.push(c.subscribeMessage(m=>{this.verw=m.forecast;this._straks()},{type:'weather/subscribe_forecast',entity_id:C.weer,forecast_type:'daily'}).catch(()=>{}));
+  if(C.weer)for(const [k,t] of [['verw','daily'],['uurw','hourly']])this.uit.push(c.subscribeMessage(m=>{this[k]=m.forecast;this._straks()},{type:'weather/subscribe_forecast',entity_id:C.weer,forecast_type:t}).catch(()=>{}));
   this._traag();this.t2=setInterval(()=>this._traag(),3e5);this.t1=setInterval(()=>this._tik(),500);this._teken()}
  _haal(n){const u=`/api/huize_de_haan/bestand/${n}?s=${this._p.config.stempel}`;return this._h.fetchWithAuth(u).then(r=>{if(!r.ok)throw Error(r.status);return r})}
  async _beelden(){const per={};for(const e of this.shadowRoot.querySelectorAll('img[data-src]')){const n=e.dataset.src;try{per[n]??=this._haal(n).then(r=>r.blob()).then(b=>{const u=URL.createObjectURL(b);this.urls.push(u);return u});e.src=await per[n]}catch(x){e.remove()}}this.gelijk={};this._straks()}
@@ -284,6 +289,19 @@ class OnsHuisScherm extends HTMLElement{
  _straks(){if(this.tk)return;this.tk=setTimeout(()=>{this.tk=0;if(!this.op||!this.C)return;if(this.sleep){this._straks();return}this._teken()},120)}
 
  // ---- gegevens ----
+ // Welk deel van de zon van vandaag in huis is gebruikt. Pas vanaf een halve kWh, anders zegt het niets.
+ eigen(){const C=this.C,s=this.stat?.som||{},z=s[C.zon.totaal],t=s[C.net.terug];return z>.5&&t!=null?Math.min(1,Math.max(0,(z-t)/z)):null}
+ eigenBalk(e){return e==null?'':`<div class="g-eig" role="img" aria-label="${Math.round(e*100)} procent zelf gebruikt"><i style="width:${e*100}%"></i></div>`}
+ async maandHaal(m){const S=this.S;S.maand=m;this.md=null;this._straks();let d;try{d=(await this._h.callWS({type:'call_service',domain:'huize_de_haan',service:'energie',service_data:{maand:m},return_response:true})).response}catch(e){d={fout:true}}if(S.maand===m){this.md=d;this._straks()}}
+ maandNaast(n){const [j,m]=this.S.maand.split('-').map(Number);return ymd(new Date(j,m-1+n,1)).slice(0,7)}
+ maandP(){const S=this.S,[j,m]=S.maand.split('-').map(Number),c=this.md?.cijfers,naam=hoofd(new Date(j,m-1,1).toLocaleDateString('nl-NL',{month:'long',year:'numeric'})),rij=(i,n,x)=>`<div class="g-r">${gic(i)}${n}<small>${x}</small></div>`,nu=ymd(new Date()).slice(0,7),kop=`<div class="gl g-c g-mk"><button data-mn="-1" aria-label="Vorige maand">‹</button><h2>${naam}</h2><button data-mn="1" aria-label="Volgende maand"${S.maand>=nu?' disabled':''}>›</button></div>`,weg='<button class="gl g-kn" data-a="maand">Terug naar vandaag</button>';
+  if(!c)return `${kop}<div class="gl g-c g-vul"><p>${!this.md?'Even tellen…':this.md.fout?'De cijfers ophalen lukt nu niet.':'Van deze maand zijn er geen cijfers.'}</p></div>${weg}`;
+  const per=Object.fromEntries(c.dagen.map(d=>[+d.dag.slice(8),d])),mx=Math.max(1,...c.dagen.map(d=>d.verbruik)),dg=new Date(j,m,0).getDate();
+  return `${kop}<div class="gl g-c g-vul"><div class="g-kop"><h2>Verbruik per dag</h2><small>${S.scherm==='glas'?'Geel':'Licht'} is eigen zon</small></div><div class="g-st g-md">${Array.from({length:dg},(_,i)=>per[i+1]).map(d=>{const v=d?.verbruik||0,z=v?Math.min(1,Math.max(0,d.zon-d.te)/v):0;return `<i class="z" style="height:${Math.max(2,v/mx*100)}%"><b style="height:${z*100}%"></b></i>`}).join('')}</div><div class="g-kop"><small>1</small><small>${Math.ceil(dg/2)}</small><small>${dg}</small></div></div>
+<div class="gl g-c">${rij('stroom','Stroom',nl(c.verbruik,1)+' kWh')}${rij('zon','Zon',nl(c.zon,1)+' kWh'+(c.eigen==null?'':`, ${Math.round(c.eigen*100)}% zelf`))}${this.eigenBalk(c.eigen)}${c.met_gas?rij('buiten','Gas',nl(c.gas,1)+' m³'):''}${c.kosten==null?'':rij('stroom',c.volledig?'Kosten':'Kosten tot nu bekend','€ '+nl(c.kosten,2))}</div>${weg}`}
+ weerP(){const nu=Date.now(),U=(this.uurw||[]).filter(u=>new Date(u.datetime)>nu-36e5).slice(0,10),D=(this.verw||[]).slice(1,4);
+  return `<div class="gl g-c g-vul"><div class="g-kop"><h2>Komende uren</h2><small>${v('buiten')} buiten</small></div>${U.length?`<div class="g-uw">${U.map((u,i)=>`<span>${i?uur(new Date(u.datetime)):'Nu'}</span><span>${WEER[u.condition]||''}</span><small>${u.precipitation>0?nl(u.precipitation,1)+' mm':''}</small><b>${Math.round(u.temperature)}°</b>`).join('')}</div>`:'<p>Geen verwachting per uur.</p>'}</div>
+${D.length?`<div class="gl g-c">${D.map(d=>`<div class="g-r">${dagnaam(new Date(d.datetime))}<small>${WEER[d.condition]||''}, ${d.templow!=null?Math.round(d.templow)+' tot ':''}${Math.round(d.temperature)}°</small></div>`).join('')}</div>`:''}<button class="gl g-kn" data-a="weer">Terug</button>`}
  get avond(){return this._h.states['sun.sun']?.state==='below_horizon'}
  // De laatste helderheid per lamp, zodat hij na uit en aan hetzelfde brandt.
  get helder(){if(!this._helder){try{this._helder=JSON.parse(localStorage.getItem('ons-huis-helder'))||{}}catch(e){this._helder={}}}return this._helder}
@@ -350,7 +368,7 @@ ${tg('was',W,'was','De was hangt buiten',W?.state==='on'?x.regen?`Regen rond ${e
   if(q){e.innerHTML=kaartjes(this.rec.filter(r=>(r.name+' '+r.ing.map(i=>i[2]).join(' ')).toLowerCase().includes(q)));return}
   const m=new Map();for(const r of this.rec)m.set(r.groep,(m.get(r.groep)||0)+1);e.innerHTML=[...m].map(([g,n])=>`<button class="k" data-rg="${esc(g)}"><b>${esc(g)}</b><small>${n} ${n===1?'recept':'recepten'}</small></button>`).join('')||'<p>Geen recepten gevonden.</p>'}
  keuken(){const d=this.cijfers(),a=this.afval(),B=this.lijst.boodschappen,snel=a&&['Vandaag','Morgen'].includes(dagnaam(a.d));
-  return `<div class="par"><div class="kl"><div><time>${v('klok')}</time><p>${v('dag')} · ${v('buiten')}</p></div><div class="mk" id="mk">${d.zon>400?`<span>${ic('zonnig')}Veel zon</span>`:''}${snel?`<span>${ic('bak')}${this.afvalT()}</span>`:''}</div></div>
+  return `<div class="par"><div class="kl"><div><time>${v('klok')}</time><button class="kl-w" data-a="weer" aria-label="Weer van de komende uren">${v('dag')} · ${v('buiten')}</button></div><div class="mk" id="mk">${d.zon>400?`<span>${ic('zonnig')}Veel zon</span>`:''}${snel?`<span>${ic('bak')}${this.afvalT()}</span>`:''}</div></div>
 <div class="twee-k"><div><h3>Agenda</h3>${this.dagen(4)}</div><div><h3>Klusjes</h3><div class="rol">${this.klusRij()}</div></div></div>
 <div><h3>Boodschappen</h3>${B?.length?B.map(b=>esc(b.summary)).join(' · '):'Niets op de lijst'}</div>
 ${this.komThuis()}<div class="p-lamp">${this.lampen().slice(0,8).map(l=>`<button data-l="${l.i}" aria-pressed="${l.on}"${l.er?'':' disabled'}>${gic('licht')}<span>${esc(l.naam)}</span></button>`).join('')}</div><div class="p-cijf"><span>Zon <b>${v('zon')}</b></span><span>Huis <b>${v('huis')}</b></span><span>Vaatwasser <b>${v('vaat')}</b></span></div><button class="naarrec" data-t="recept">Recepten${ic('terug')}</button></div>
@@ -358,14 +376,14 @@ ${this.komThuis()}<div class="p-lamp">${this.lampen().slice(0,8).map(l=>`<button
  wissel(k=''){return `<button class="ws" data-a="wissel" aria-label="Naar het huisscherm">${ic('wissel')}${k}</button>`}
 
  zet(id,h){if(this.cache[id]===h)return false;const e=this.$(id);if(!e)return false;e.innerHTML=h;this.cache[id]=h;return true}
- _teken(){this.zet('antw',this.antwBlad()+this.wifiBlad());const S=this.S,pa=S.scherm==='paars',st=pa&&S.tab==='huis',R=this.shadowRoot,cl=this.$('sch').classList;this.toggleAttribute('paars',pa);const gl=S.scherm==='glas';this.toggleAttribute('glas',gl);this.$('gls').hidden=!gl;this.$('sch').style.display=gl?'none':'';
+ _teken(){this.zet('antw',this.antwBlad()+this.wifiBlad());const S=this.S,pa=S.scherm==='paars',st=pa&&S.tab==='huis'&&!S.weer,R=this.shadowRoot,cl=this.$('sch').classList;this.toggleAttribute('paars',pa);const gl=S.scherm==='glas';this.toggleAttribute('glas',gl);this.$('gls').hidden=!gl;this.$('sch').style.display=gl?'none':'';
   if(gl){const w=this.$('wk')||this.wkEl;if(w)R.querySelector('.tl').append(w);this.zet('pan','');this.zet('p-dok','');this._glas();return}this.zet('g-pan','');this.zet('p-dok',this.dok(this._muz(),'Naar het huisscherm'));
   for(const [c,x] of [['vol',pa||S.tab==='recept'],['paars',pa],['start',st]])cl.toggle(c,x);this.$('pan').classList.toggle('thuisp',!pa&&S.tab==='thuis');
   this.$('menu').style.display=this._n||this._h.dockedSidebar==='always_hidden'?'':'none';
   const va=this.vaat(),a=this.afval(),K=this.lijst.klusjes;
   this.zet('lijst',[['vaat','Vaatwasser',v('vaat'),va.ok],['bak','Container',this.afvalT(),a&&dagnaam(a.d)==='Vandaag'],['klus','Klusjes',K?K.length?K.length+' open':'Alles gedaan':'…',K&&!K.length]].map(([i,n,x,o])=>`<div class="rij${o?' ok':''}">${ic(i)}<span>${n}</span><span>${x}</span></div>`).join(''));
   const f=R.activeElement?.id,inv=['nieuw','nklus','anaam','adag'].map(i=>this.$(i)?.value),rol=[...R.querySelectorAll('.rol,.stp,.ing,.g-pls,.g-lampen')].map(e=>e.scrollTop),wk=this.$('wk');
-  const h=st?this.keuken():S.tab==='recept'?this.recept():`<div class="g-pan p-pan p-${S.tab}${S.prijs?' p-prijs':''}">${this.gpan()}</div>`;
+  const h=st?this.keuken():S.tab==='recept'?this.recept():`<div class="g-pan p-pan p-${S.tab}${S.prijs?' p-prijs':S.maand?' p-prijs p-maand':''}">${this.gpan()}</div>`;
   if(this.cache.pan!==h){wk?.remove();this.wkEl=wk||this.wkEl;this.zet('pan',h);
    const z=this.$('zoek');if(z){z.value=S.zoek;this.vulZoek()}['nieuw','nklus','anaam','adag'].forEach((i,n)=>{if(inv[n]&&this.$(i))this.$(i).value=inv[n]});if(['zoek','nieuw','nklus','anaam','adag'].includes(f))this.$(f)?.focus();
    if(this.houd===S.tab+S.rec)[...R.querySelectorAll('.rol,.stp,.ing,.g-pls,.g-lampen')].forEach((e,i)=>e.scrollTop=rol[i]||0);this.houd=S.tab+S.rec}
@@ -428,13 +446,15 @@ ${nest&&M?`<div class="gl g-uit"><button data-uit="nest" aria-pressed="${u==='ne
  gpan(){const S=this.S,L=this.lampen(),aan=L.filter(l=>l.on),gem=aan.length?Math.round(aan.reduce((a,l)=>a+l.b,0)/aan.length):0,K=this.lijst.klusjes,B=this.lijst.boodschappen,nest=this.hier,rij=(i,n,x)=>`<div class="g-r">${gic(i)}${n}<small>${x}</small></div>`;
   if(S.tab==='licht')return `<div class="g-lampen n${L.length>6?7:L.length}">${L.map(l=>`<div class="gl g-lp${l.er?'':' weg'}"><h2>${esc(l.naam)}</h2>${this.gsl(l.i,l.b,l.naam,'licht','v')}<button class="g-au" data-l="${l.i}" aria-pressed="${l.on}"${l.er?'':' disabled'} id="gt-${l.i}">${l.er?l.on?'Aan · '+l.b+'%':'Uit':'Weg'}</button></div>`).join('')}</div><div class="g-twee"><button class="gl g-kn" data-a="uit">Alles uit</button>${this.oppas()}</div>`;
   if(S.tab==='stroom'&&S.prijs)return `<div class="g-pr">${this.prijzen().replace(/class="k /g,'class="gl k ')}</div><button class="gl g-kn" data-a="prijs">Verberg prijzen</button>`;
-  if(S.tab==='stroom'){const u=this.stat?.u||[],mx=Math.max(.3,...u),nu=new Date().getHours();return `<div class="gl g-c"><small>${v('netN')}</small><p class="g-groot">${v('netW')}</p></div><div class="gl g-c g-vul"><div class="g-kop"><h2>Zon vandaag</h2><small>${v('zonD')}</small></div><div class="g-st">${Array.from({length:15},(_,i)=>i+7).map(h=>`<i class="${h>nu||!u[h]?'z':''}" style="height:${Math.max(4,(u[h]||0)/mx*100)}%"></i>`).join('')}</div><div class="g-kop"><small>07:00</small><small>14:00</small><small>21:00</small></div></div>
-<div class="gl g-c">${rij('stroom','Afgenomen',v('af'))}${rij('zon','Teruggeleverd',v('te'))}${rij('buiten','Gas',v('gas'))}</div><button class="gl g-kn" data-a="prijs">Wanneer is stroom goedkoop?</button>`}
+  if(S.tab==='stroom'&&S.maand)return this.maandP();
+  if(S.tab==='stroom'){const eg=this.eigen(),u=this.stat?.u||[],mx=Math.max(.3,...u),nu=new Date().getHours();return `<div class="gl g-c"><small>${v('netN')}</small><p class="g-groot">${v('netW')}</p></div><div class="gl g-c g-vul"><div class="g-kop"><h2>Zon vandaag</h2><small>${v('zonD')}${eg==null?'':`, ${Math.round(eg*100)}% zelf`}</small></div>${this.eigenBalk(eg)}<div class="g-st">${Array.from({length:15},(_,i)=>i+7).map(h=>`<i class="${h>nu||!u[h]?'z':''}" style="height:${Math.max(4,(u[h]||0)/mx*100)}%"></i>`).join('')}</div><div class="g-kop"><small>07:00</small><small>14:00</small><small>21:00</small></div></div>
+<div class="gl g-c">${rij('stroom','Afgenomen',v('af'))}${rij('zon','Teruggeleverd',v('te'))}${rij('buiten','Gas',v('gas'))}</div><div class="g-twee"><button class="gl g-kn" data-a="prijs">Goedkope uren</button><button class="gl g-kn" data-a="maand">Per maand</button></div>`}
   if(S.tab==='thuis')return this.kaart('klus','Klusjes',`<div class="rol">${this.klusRij()}</div>${this.klusBij()}`,K?.length?K.length+' open':'','','gl')+this.kaart('kar','Boodschappen',`<div class="rol">${this.boodRij()}</div><form class="erbij" id="erbij"><input id="nieuw" placeholder="Melk, eieren…" aria-label="Boodschap toevoegen" autocomplete="off" enterkeyhint="done"><button aria-label="Toevoegen">+</button></form>`,B?.length?String(B.length):'','','gl')+this.kaart('klok','Agenda',`<div class="rol">${this.dagen(8)}</div>`,'','','gl');
   if(S.tab==='muziek')return this.muziekP();
   if(S.tab==='meer')return this.meer();
   if(S.tab==='recept')return `<div class="gl g-rec">${this.recept()}</div>`;
-  return `${this.komThuis()}<div class="g-drie"><div class="gl">${gic('zon')}<span>Zon<b>${v('zon')}</b></span></div><div class="gl">${gic('stroom')}<span>Huis<b>${v('huis')}</b></span></div><div class="gl">${gic('buiten')}<span>Buiten<b>${v('buiten')}</b></span></div></div>
+  if(S.weer)return this.weerP();
+  return `${this.komThuis()}<div class="g-drie"><div class="gl">${gic('zon')}<span>Zon<b>${v('zon')}</b></span></div><div class="gl">${gic('stroom')}<span>Huis<b>${v('huis')}</b></span></div><button class="gl" data-a="weer" aria-label="Weer van de komende uren">${gic('buiten')}<span>Buiten<b>${v('buiten')}</b></span></button></div>
 <div class="gl g-c g-vul"><div class="g-kop"><h2>Licht</h2><small id="glt">${this.lichtT()}</small></div>${this.hasAttribute('tablet')?`<div class="g-ls${L.length>3?' veel':''}">${L.map(l=>`<button data-l="${l.i}" aria-pressed="${l.on}"${l.er?'':' disabled'}>${gic('licht')}<span>${esc(l.naam)}</span></button>`).join('')}</div>`:''}${aan.length||!this.hasAttribute('tablet')?this.gsl('alle',gem,'Helderheid van de lampen die aan zijn','licht'):''}</div>${nest||this.C.muziek?`<div class="gl g-c">${this.speler()}</div>`:''}
 <div class="gl g-c">${rij('bak','Container',this.afvalT())}${rij('vaat','Vaatwasser',v('vaat'))}<button class="g-r" data-t="thuis">${gic('thuis')}Klusjes<small>${K?K.length?K.length+' open':'Alles gedaan':'…'}</small></button></div>`}
  _muz(){const S=this.S,mus=this.hier||!!this.C.muziek,bs=this.bar?.state==='playing';if(bs&&!this.barS&&S.radio==null&&!S.mbezig&&!['playing','buffering'].includes(this.tab?.state))S.uit='bar';this.barS=bs;if(S.tab==='muziek'){if(!mus)S.tab='huis';else this.haalMuziek()}return mus}
@@ -523,9 +543,12 @@ ${nest&&M?`<div class="gl g-uit"><button data-uit="nest" aria-pressed="${u==='ne
    if(x.a==='oppas'){this.doe('switch','toggle',{},OPPAS)?.catch?.(()=>{});return}
    if(x.sein){this.seinWeg=x.sein;this._straks();return}
    if(x.a==='menu'){this.dispatchEvent(new Event('hass-toggle-menu',{bubbles:true,composed:true}));return}
-   if(x.t){if(x.t==='recept'&&S.tab==='recept'){S.rec=S.groep=null;S.zoek=''}S.tab=x.t;if(x.t==='muziek'&&this.hasAttribute('tablet')&&this.C.muziek)this.tabKoppel().then(()=>this._rt(),()=>{})}
+   if(x.t){S.weer=false;S.maand=null;if(x.t==='recept'&&S.tab==='recept'){S.rec=S.groep=null;S.zoek=''}S.tab=x.t;if(x.t==='muziek'&&this.hasAttribute('tablet')&&this.C.muziek)this.tabKoppel().then(()=>this._rt(),()=>{})}
    else if(x.a==='wissel'){S.scherm=SCHERMEN[(SCHERMEN.indexOf(S.scherm)+1)%2];try{localStorage.setItem('ons-huis-scherm',S.scherm)}catch(err){}}
    else if(x.a==='prijs')S.prijs=!S.prijs;
+   else if(x.a==='weer')S.weer=!S.weer;
+   else if(x.a==='maand'){if(S.maand)S.maand=null;else this.maandHaal(ymd(new Date()).slice(0,7))}
+   else if(x.mn)this.maandHaal(this.maandNaast(+x.mn));
    else if(x.a==='energie'){history.pushState(null,'','/energy');window.dispatchEvent(new CustomEvent('location-changed',{detail:{replace:false}}));return}
    else if(x.vk)this.vink('klusjes',x.vk);else if(x.vb)this.vink('boodschappen',x.vb);
    else if(x.rg)S.groep=x.rg;else if(x.rr){S.rec=x.rr;S.pers=this.rec.find(r=>r.id===x.rr).base}

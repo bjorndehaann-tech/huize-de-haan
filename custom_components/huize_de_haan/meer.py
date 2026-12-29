@@ -14,8 +14,6 @@ from aiohttp import ClientError, ClientTimeout
 import segno
 import segno.helpers
 
-from homeassistant.components.recorder import get_instance
-from homeassistant.components.recorder.statistics import statistics_during_period
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_HOME, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, HomeAssistant, callback
@@ -29,6 +27,7 @@ from homeassistant.helpers.sun import get_astral_event_date
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
+from .energie import cijfers
 from .scherm import bestanden_map, lees_instellingen
 from .thuis import Thuis
 
@@ -38,6 +37,7 @@ STANDAARD_BERICHTEN: dict[str, Any] = {
     "glad_aan": True,
     "glad_tijd": "06:00:00",
     "glad_vast": True,
+    "auto_aan": True,
     "week_aan": True,
     "week_tijd": "20:00:00",
     "backup_aan": True,
@@ -157,6 +157,7 @@ class Meer:
         self._gewaarschuwd = False
         self._nat_op: datetime | None = None
         self._fiets: dict[str, datetime] = {}
+        self._auto: dict[str, datetime] = {}
         self._plan: dict[str, bool] = {}
         self._vakantie_bezig = False
         self.instellingen: dict[str, Any] = {}
@@ -513,53 +514,16 @@ class Meer:
         return gelukt
 
     async def _week(self, begin: datetime, nu: datetime) -> str | None:
-        bron = self.instellingen
-        meters = {
-            "zon": (bron.get("zon") or {}).get("totaal"),
-            "af": (bron.get("net") or {}).get("afname"),
-            "te": (bron.get("net") or {}).get("terug"),
-            "gas": bron.get("gas"),
-        }
-        prijzen = {
-            "af": f"sensor.{DOMAIN}_stroomprijs",
-            "te": f"sensor.{DOMAIN}_terugleverprijs",
-            "gas": f"sensor.{DOMAIN}_gasprijs",
-        }
-        reeks = await get_instance(self.hass).async_add_executor_job(
-            statistics_during_period,
-            self.hass,
-            dt_util.as_utc(begin),
-            dt_util.as_utc(nu),
-            {i for i in (*meters.values(), *prijzen.values()) if i},
-            "hour",
-            {"energy": "kWh", "volume": "m³"},
-            {"change", "mean"},
-        )
-        uren = {
-            k: {r["start"]: r["change"] for r in reeks.get(i, []) if r.get("change") is not None}
-            for k, i in meters.items()
-        }
-        som = {k: sum(v.values()) for k, v in uren.items()}
-        if not uren["af"]:
+        c = await cijfers(self.hass, self.instellingen, begin, nu)
+        if c is None:
             return None
-        kosten, met, zonder = 0.0, 0.0, 0.0
-        for k, i in prijzen.items():
-            prijs = {r["start"]: r["mean"] for r in reeks.get(i, []) if r.get("mean") is not None}
-            for uur, aantal in uren[k].items():
-                if uur in prijs:
-                    kosten += aantal * prijs[uur] * (-1 if k == "te" else 1)
-                    met += abs(aantal)
-                else:
-                    zonder += abs(aantal)
-        verbruik = max(0.0, som["zon"] + som["af"] - som["te"])
-        zinnen = [f"Zon: {nl(som['zon'], 1)} kWh. Verbruik: {nl(verbruik, 1)} kWh stroom"]
-        zinnen[0] += f" en {nl(som['gas'], 1)} m³ gas." if uren["gas"] else "."
-        if som["zon"] > 1:
-            eigen = min(1.0, max(0.0, (som["zon"] - som["te"]) / som["zon"]))
-            zinnen.append(f"Van de zon gebruikten jullie {round(eigen * 100)}% zelf.")
-        if met:
-            zinnen.append(f"Kosten ongeveer €\u00a0{nl(kosten, 2)}, zonder vaste kosten.")
-            if zonder > met * 0.05:
+        zinnen = [f"Zon: {nl(c['zon'], 1)} kWh. Verbruik: {nl(c['verbruik'], 1)} kWh stroom"]
+        zinnen[0] += f" en {nl(c['gas'], 1)} m³ gas." if c["met_gas"] else "."
+        if c["eigen"] is not None:
+            zinnen.append(f"Van de zon gebruikten jullie {round(c['eigen'] * 100)}% zelf.")
+        if c["kosten"] is not None:
+            zinnen.append(f"Kosten ongeveer €\u00a0{nl(c['kosten'], 2)}, zonder vaste kosten.")
+            if not c["volledig"]:
                 zinnen.append("Niet van alle uren was de prijs al bekend.")
         return " ".join(zinnen)
 
@@ -608,6 +572,8 @@ class Meer:
         for user_id, staat in self._activiteiten().items():
             if staat.lower() in ("cycling", "on_bicycle", "fietsen"):
                 self._fiets[user_id] = dt_util.utcnow()
+            elif staat.lower() in ("automotive", "in_vehicle"):
+                self._auto[user_id] = dt_util.utcnow()
 
     def _activiteiten(self) -> dict[str, str]:
         van = {
@@ -654,6 +620,7 @@ class Meer:
                     "Welkom thuis", "De vakantiestand is weer uitgezet.", "vakantie"
                 )
             await self._tuin(nieuw.attributes.get("user_id"))
+            await self._voor(nieuw)
             return
         await self._van_werk(oud.state, nieuw)
 
@@ -683,6 +650,24 @@ class Meer:
             await self._lampen(aan, False)
 
         self._taak(weer_uit())
+
+    async def _voor(self, persoon: Any) -> None:
+        """In het donker met de auto in een leeg huis: licht in de woonkamer."""
+        zon = self.hass.states.get("sun.sun")
+        if zon is None or zon.state != "below_horizon" or not self.opties["auto_aan"]:
+            return
+        if self.thuis.anderen_thuis(persoon) is not False:
+            return
+        self._kijk_fiets()
+        gereden = self._auto.get(persoon.attributes.get("user_id") or "")
+        if gereden is None or dt_util.utcnow() - gereden > FIETS_GELDIG:
+            return
+        lampen = [
+            lamp["id"]
+            for lamp in self.instellingen.get("lampen") or []
+            if lamp.get("kant") != "achter" and self.hass.states.is_state(lamp["id"], "off")
+        ]
+        await self._lampen(lampen, True)
 
     async def _van_werk(self, was: str, persoon: Any) -> None:
         o = self.opties

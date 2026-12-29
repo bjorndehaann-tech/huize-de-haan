@@ -7,10 +7,12 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.components.sensor import (
+    SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
     SensorStateClass,
 )
+from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -20,6 +22,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import HaanConfigEntry
+from .huis import SIGNAL_SERVER, Huis
 from .meer import SIGNAL_MEER, Meer
 from .prijzen import PrijsCoordinator, Prijzen, alles_in
 from .scherm import SIGNAL_WEKKERS, Wekkers
@@ -66,6 +69,7 @@ async def async_setup_entry(
             Seintje(entry, data.seintjes),
             Onderweg(entry, data.thuis),
             Aftellen(entry, data.meer),
+            Server(entry, data.huis),
             *(Prijs(entry, data.prijzen, soort) for soort in PRIJZEN),
         ]
     )
@@ -213,6 +217,34 @@ class Aftellen(SensorEntity):
             "regen": self._meer.regen,
             "regen_bekend": self._meer.regen_bekend,
         }
+
+
+class Server(SensorEntity):
+    """Hoe warm de processor van de server is."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = "server"
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+
+    def __init__(self, entry: HaanConfigEntry, huis: Huis) -> None:
+        """Koppel aan het apparaat Huize de Haan."""
+        self._huis = huis
+        self._attr_unique_id = f"{entry.unique_id}_server"
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
+
+    async def async_added_to_hass(self) -> None:
+        """Luister naar metingen."""
+        self.async_on_remove(
+            async_dispatcher_connect(self.hass, SIGNAL_SERVER, self.async_write_ha_state)
+        )
+
+    @property
+    def native_value(self) -> int | None:
+        """De laatste meting."""
+        return self._huis.warmte
 
 
 class Prijs(CoordinatorEntity[PrijsCoordinator], SensorEntity):

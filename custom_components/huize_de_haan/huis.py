@@ -5,8 +5,13 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import date, datetime, timedelta
 import logging
+import re
+from secrets import token_hex
 from typing import TYPE_CHECKING, Any
 
+from aiohttp.web import Request, Response
+
+from homeassistant.components import webhook
 from homeassistant.const import (
     EVENT_HOMEASSISTANT_STOP,
     STATE_UNAVAILABLE,
@@ -15,6 +20,7 @@ from homeassistant.const import (
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
     async_track_state_change_event,
     async_track_time_interval,
@@ -23,6 +29,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
+from .energie import cijfers, opvallend
 from .meer import DRINGEND, nl
 from .thuis import opsomming
 
@@ -38,6 +45,11 @@ STANDAARD_HUIS: dict[str, Any] = {
     "stroom_aan": True,
     "storing_aan": True,
     "onderhoud_aan": True,
+    "container_aan": True,
+    "container_voor": "",
+    "uitruimen_aan": True,
+    "verbruik_aan": True,
+    "warm_aan": True,
 }
 ONBEKEND = (STATE_UNAVAILABLE, STATE_UNKNOWN)
 GEEN_WEER = "Het bericht werkt, maar de weersverwachting is nu niet te lezen."
@@ -46,6 +58,23 @@ STORM_KMH = 75
 HARTSLAG = timedelta(minutes=5)
 STORING_NA = timedelta(hours=1)
 MAANDELIJKS = ("Rookmelders testen", "Droger goed schoonmaken")
+CONTAINER = "Container buiten zetten"
+UITRUIMEN = "Vaatwasser uitruimen"
+WARM = 85
+SIGNAL_SERVER = f"{DOMAIN}_server"
+OPDRACHT = """cat > /usr/local/bin/haan-warmte <<'EOF'
+#!/bin/sh
+# Stuurt elke 5 minuten de temperatuur van de processor naar Home Assistant.
+t=0
+for f in /sys/class/hwmon/hwmon*; do
+  case "$(cat $f/name)" in coretemp|k10temp) ;; *) continue ;; esac
+  for i in $f/temp*_input; do v=$(cat $i); [ "$v" -gt "$t" ] && t=$v; done
+done
+[ "$t" -gt 0 ] && wget -q -T 10 -O /dev/null --post-data="$((t/1000))" ADRES
+EOF
+chmod 755 /usr/local/bin/haan-warmte
+echo '*/5 * * * * root /usr/local/bin/haan-warmte' > /etc/cron.d/haan-warmte
+/usr/local/bin/haan-warmte && echo Gelukt"""
 JAARLIJKS = {"ketel": "Ketelbeurt plannen", "apk": "APK van de auto plannen"}
 
 
@@ -75,6 +104,14 @@ def storm(uren: list[dict[str, Any]]) -> tuple[datetime, float] | None:
     return (moment, hardst) if hardst >= STORM_KMH else None
 
 
+def container(tekst: str, morgen: date) -> str | None:
+    """Welke container er morgen langs komt. De sensor zegt: Morgen, 30-12-2026: Gft."""
+    datum = re.search(r"(\d{2})-(\d{2})-(\d{4})", tekst or "")
+    if datum is None or f"{datum[3]}-{datum[2]}-{datum[1]}" != morgen.isoformat():
+        return None
+    return tekst.rpartition(":")[2].strip() or None
+
+
 def duur(tijd: timedelta) -> str:
     """Ongeveer hoe lang."""
     minuten = max(1, round(tijd.total_seconds() / 60))
@@ -99,6 +136,8 @@ class Huis:
         self._data: dict[str, Any] = {}
         self._weg: dict[str, datetime] = {}
         self._gemeld: set[str] = set()
+        self.warmte: int | None = None
+        self._warm = 0
         self._stop: list[Callable[[], None]] = []
 
     def kies(self, opties: dict[str, Any]) -> None:
@@ -111,8 +150,19 @@ class Huis:
         leefde = dt_util.parse_datetime(self._data.get("leeft") or "")
         if leefde is not None and not self._data.get("netjes", True):
             self._data["uitval"] = [leefde.isoformat(), dt_util.utcnow().isoformat()]
+        self._data.setdefault("webhook", token_hex(24))
         await self._hartslag()
+        webhook.async_register(
+            self.hass,
+            DOMAIN,
+            "Temperatuur van de server",
+            self._data["webhook"],
+            self._warmte,
+            local_only=True,
+            allowed_methods=["POST"],
+        )
         self._stop = [
+            lambda: webhook.async_unregister(self.hass, self._data["webhook"]),
             async_track_time_interval(self.hass, self._tik, timedelta(minutes=1)),
             async_track_time_interval(self.hass, self._hartslag, HARTSLAG),
             self.hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, self._einde),
@@ -172,6 +222,86 @@ class Huis:
         if o["onderhoud_aan"] and self.meer.moet("onderhoud", "10:00", nu, 10):
             await self.meer.klaar("onderhoud", nu)
             await self._onderhoud(nu.date())
+
+        if o["container_aan"] and self.meer.moet("container", "16:00", nu, 6):
+            # Zolang de sensor niets weet, komt er over een minuut een nieuwe poging.
+            if await self._container(nu.date() + timedelta(days=1)):
+                await self.meer.klaar("container", nu)
+        if o["verbruik_aan"] and self.meer.moet("verbruik", "08:15", nu, 4):
+            await self.meer.klaar("verbruik", nu)
+            await self._verbruik(nu.date() - timedelta(days=1))
+
+    # ---- klusjes ----
+
+    async def _klus(self, titel: str, voor: str = "") -> bool:
+        """Zet een klusje stil op de lijst, als het er nog niet op staat."""
+        if any(
+            str(t.get("title", "")).lower() == titel.lower() and t.get("status") != "done"
+            for t in self.coordinator.data.tasks
+        ):
+            return False
+        try:
+            await self.coordinator.async_klusje(titel, voor, None, True, stil=True)
+        except HomeAssistantError as err:
+            _LOGGER.warning("Klusje %s toevoegen lukt niet: %s", titel, err)
+            return False
+        return True
+
+    async def _container(self, morgen: date) -> bool:
+        sensor = (self.meer.instellingen.get("afval") or {}).get("eerst")
+        staat = self.hass.states.get(sensor) if sensor else None
+        if staat is None or staat.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            return False
+        if soort := container(staat.state, morgen):
+            await self._klus(f"{CONTAINER}: {soort}", self.opties["container_voor"])
+        return True
+
+    # ---- verbruik ----
+
+    async def _verbruik(self, gisteren: date) -> None:
+        begin = dt_util.start_of_local_day(gisteren - timedelta(days=15))
+        einde = dt_util.start_of_local_day(gisteren + timedelta(days=1))
+        c = await cijfers(self.hass, self.meer.instellingen, begin, einde)
+        if c is None or not (meer := opvallend(c["dagen"], gisteren)):
+            return
+        zinnen = []
+        if "verbruik" in meer:
+            was, gewoon = meer["verbruik"]
+            zinnen.append(f"Gisteren {nl(was, 1)} kWh stroom, normaal is dat {nl(gewoon, 1)} kWh.")
+        if "gas" in meer:
+            was, gewoon = meer["gas"]
+            zinnen.append(
+                f"Gisteren {nl(was, 1)} m³ gas, normaal is dat {nl(gewoon, 1)} m³. "
+                "Was het veel kouder, dan is dat logisch."
+            )
+        await self.meer.aan_eerste("Opvallend veel verbruikt", " ".join(zinnen), "verbruik")
+
+    # ---- server ----
+
+    def opdracht(self) -> str:
+        """Wat er in Proxmox geplakt moet worden."""
+        api = self.hass.config.api
+        adres = f"http://{api.local_ip}:{api.port}/api/webhook/{self._data['webhook']}"
+        return OPDRACHT.replace("ADRES", adres)
+
+    async def _warmte(self, _: HomeAssistant, __: str, request: Request) -> Response:
+        tekst = (await request.text()).strip()
+        if not tekst.isdigit() or not 0 < int(tekst) < 130:
+            return Response(status=400)
+        self.warmte = int(tekst)
+        async_dispatcher_send(self.hass, SIGNAL_SERVER)
+        # Twee metingen achter elkaar, want een piek van een paar seconden is gewoon.
+        if self.warmte < WARM - 10:
+            self._warm = 0
+        elif self.warmte >= WARM:
+            self._warm += 1
+            if self._warm == 2 and self.opties["warm_aan"]:
+                await self.meer.aan_eerste(
+                    "De server wordt te warm",
+                    f"De ThinkCentre is {self.warmte} °C. Geef hem meer lucht of zet hem op een koelere plek.",
+                    "warm",
+                )
+        return Response(text="ok")
 
     # ---- weer ----
 
@@ -238,6 +368,8 @@ class Huis:
         else:
             self._data["vaat_wacht"] = True
             await self._hartslag()
+        if self.opties["uitruimen_aan"]:
+            await self._klus(UITRUIMEN)
 
     async def _vaat_klaar(self) -> None:
         await self._iedereen("De vaatwasser is klaar", "Hij kan uitgeruimd worden.", "vaatwasser")
@@ -319,21 +451,7 @@ class Huis:
         if not klussen:
             return
         await self._hartslag()
-        open_ = {
-            str(t.get("title", "")).lower()
-            for t in self.coordinator.data.tasks
-            if t.get("status") != "done"
-        }
-        nieuw = []
-        for titel in klussen:
-            if titel.lower() in open_:
-                continue
-            try:
-                await self.coordinator.async_klusje(titel, "", None, True)
-            except HomeAssistantError as err:
-                _LOGGER.warning("Klusje %s toevoegen lukt niet: %s", titel, err)
-                continue
-            nieuw.append(titel)
+        nieuw = [titel for titel in klussen if await self._klus(titel)]
         if nieuw:
             await self._iedereen(
                 "Onderhoud in huis", f"Op de lijst gezet: {opsomming(nieuw)}.", "onderhoud"

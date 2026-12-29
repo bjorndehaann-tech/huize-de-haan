@@ -50,6 +50,9 @@
       },
       "aftellen": {
         "name": "Aftellen"
+      },
+      "server": {
+        "name": "Server temperatuur"
       }
     },
     "switch": {
@@ -97,7 +100,8 @@
           "weg": "Lampen uit als iedereen weg is",
           "berichten": "Vaste berichten en onderweg",
           "wifi": "Wifi voor gasten",
-          "huis": "Berichten over huis en weer"
+          "huis": "Berichten over huis en weer",
+          "server": "Temperatuur van de server"
         }
       },
       "scherm": {
@@ -150,7 +154,8 @@
           "onderweg_zone": "Die vertrekt van",
           "onderweg_vanaf": "Niet eerder dan",
           "onderweg_minuten": "Reistijd naar huis",
-          "proef": "Nu een proefbericht sturen"
+          "proef": "Nu een proefbericht sturen",
+          "auto_aan": "Woonkamer aan als je in het donker met de auto in een leeg huis komt"
         }
       },
       "wifi": {
@@ -173,8 +178,17 @@
           "onderhoud_aan": "Onderhoud als klusje",
           "ketel": "Volgende ketelbeurt",
           "apk": "APK van de auto verloopt op",
-          "proef": "Nu een proefbericht sturen"
+          "proef": "Nu een proefbericht sturen",
+          "container_aan": "Klusje voor de container, de middag ervoor",
+          "container_voor": "Container is voor",
+          "uitruimen_aan": "Klusje om de vaatwasser uit te ruimen",
+          "verbruik_aan": "Opvallend veel stroom of gas verbruikt",
+          "warm_aan": "Server te warm"
         }
+      },
+      "server": {
+        "title": "Temperatuur van de server",
+        "description": "{stand}\n\nKopieer dit hele blok, open in Proxmox bij **pve** de **Shell**, plak het en druk op Enter. Er hoort dan Gelukt te staan.\n\n{opdracht}"
       }
     },
     "error": {
@@ -304,6 +318,16 @@
         "id": {
           "name": "Id",
           "description": "Het id van de regel."
+        }
+      }
+    },
+    "energie": {
+      "name": "Energie van een maand",
+      "description": "Geeft de cijfers van een maand voor het dashboard.",
+      "fields": {
+        "maand": {
+          "name": "Maand",
+          "description": "Zoals 2027-01, leeg is deze maand."
         }
       }
     }

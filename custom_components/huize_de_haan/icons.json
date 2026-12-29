@@ -29,6 +29,9 @@
       },
       "aftellen": {
         "default": "mdi:calendar-star"
+      },
+      "server": {
+        "default": "mdi:server"
       }
     },
     "switch": {
@@ -90,6 +93,9 @@
     },
     "aftellen_weg": {
       "service": "mdi:calendar-minus"
+    },
+    "energie": {
+      "service": "mdi:chart-bar"
     }
   }
 }

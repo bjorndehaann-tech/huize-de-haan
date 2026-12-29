@@ -34,6 +34,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
+from .energie import cijfers, maand
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -350,6 +351,19 @@ async def async_start(hass: HomeAssistant) -> Wekkers:
         DOMAIN, "aftellen_weg", aftellen_weg, vol.Schema({vol.Required("id"): cv.string})
     )
 
+    async def energie(call: ServiceCall) -> ServiceResponse:
+        begin, einde = maand(call.data.get("maand"))
+        uit = await cijfers(hass, koppeling().runtime_data.meer.instellingen, begin, einde)
+        return {"maand": f"{begin:%Y-%m}", "cijfers": uit}
+
+    hass.services.async_register(
+        DOMAIN,
+        "energie",
+        energie,
+        vol.Schema({vol.Optional("maand"): cv.matches_regex(r"^20\d\d-(0[1-9]|1[0-2])$")}),
+        supports_response=SupportsResponse.ONLY,
+    )
+
     async def ik_kom_thuis(call: ServiceCall) -> None:
         entry = koppeling()
         await entry.runtime_data.thuis.async_kom_thuis(
@@ -441,3 +455,4 @@ def async_stop(hass: HomeAssistant, wekkers: Wekkers) -> None:
     hass.services.async_remove(DOMAIN, "wifi")
     hass.services.async_remove(DOMAIN, "aftellen_erbij")
     hass.services.async_remove(DOMAIN, "aftellen_weg")
+    hass.services.async_remove(DOMAIN, "energie")

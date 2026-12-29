@@ -119,6 +119,15 @@ class Thuis:
             return None
         return True
 
+    def anderen_thuis(self, persoon: State) -> bool | None:
+        """Of er behalve deze persoon iemand thuis is. Niets als het niet zeker is."""
+        anderen = [p for p in self._bewoners() if p.entity_id != persoon.entity_id]
+        if any(p.state == STATE_HOME for p in anderen):
+            return True
+        if not anderen or any(p.state in ONBEKEND for p in anderen):
+            return None
+        return False
+
     def overzicht(self) -> str:
         """Voor het instelscherm: of alles herkend is."""
         regels = []
