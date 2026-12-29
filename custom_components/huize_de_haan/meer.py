@@ -159,7 +159,7 @@ class Meer:
         self._fiets: dict[str, datetime] = {}
         self._plan: dict[str, bool] = {}
         self._vakantie_bezig = False
-        self._instellingen: dict[str, Any] = {}
+        self.instellingen: dict[str, Any] = {}
         self._stop: list[Callable[[], None]] = []
         self._taken: set[asyncio.Task[Any]] = set()
 
@@ -175,7 +175,7 @@ class Meer:
         self.vakantie = bool(oud.get("vakantie"))
         self.aftellen = list(oud.get("aftellen") or [])
         self._gedaan = dict(oud.get("gedaan") or {})
-        self._instellingen = (
+        self.instellingen = (
             await self.hass.async_add_executor_job(
                 lees_instellingen, bestanden_map(self.hass)
             )
@@ -312,8 +312,8 @@ class Meer:
 
     # ---- weer ----
 
-    async def _verwachting(self, uren: int) -> list[dict[str, Any]]:
-        weer = self._instellingen.get("weer")
+    async def verwachting(self, uren: int) -> list[dict[str, Any]]:
+        weer = self.instellingen.get("weer")
         try:
             antwoord = await self.hass.services.async_call(
                 "weather",
@@ -352,7 +352,7 @@ class Meer:
                 return True, regen_om(tekst, nu)
         except (ClientError, TimeoutError) as err:
             _LOGGER.debug("Buienradar lezen lukt niet: %r", err)
-        uren = await self._verwachting(1)
+        uren = await self.verwachting(1)
         for uur in uren:
             if (uur.get("precipitation") or 0) >= 0.1:
                 return True, max(dt_util.parse_datetime(uur["datetime"]), nu)
@@ -388,7 +388,7 @@ class Meer:
 
     # ---- vaste berichten ----
 
-    def _moet(self, soort: str, klok: str, nu: datetime, uren: int = 2) -> bool:
+    def moet(self, soort: str, klok: str, nu: datetime, uren: int = 2) -> bool:
         """Eén keer per dag, op tijd of hoogstens een paar uur later."""
         begin = datetime.combine(nu.date(), time.fromisoformat(klok), nu.tzinfo)
         return (
@@ -396,13 +396,13 @@ class Meer:
             and self._gedaan.get(soort) != nu.date().isoformat()
         )
 
-    async def _klaar(self, soort: str, nu: datetime) -> None:
+    async def klaar(self, soort: str, nu: datetime) -> None:
         self._gedaan[soort] = nu.date().isoformat()
         await self._bewaar()
 
     async def _tik(self, _: datetime) -> None:
         nu = dt_util.now()
-        weer = self.hass.states.get(self._instellingen.get("weer") or "")
+        weer = self.hass.states.get(self.instellingen.get("weer") or "")
         if weer is not None and weer.state in NAT:
             self._nat_op = dt_util.utcnow()
         self._kijk_fiets()
@@ -413,19 +413,19 @@ class Meer:
         if self.vakantie:
             await self._vakantie_tik(nu)
         o = self.opties
-        if o["glad_aan"] and self._moet("glad", o["glad_tijd"], nu):
-            await self._klaar("glad", nu)
+        if o["glad_aan"] and self.moet("glad", o["glad_tijd"], nu):
+            await self.klaar("glad", nu)
             await self.async_glad()
-        if o["week_aan"] and nu.weekday() == 6 and self._moet("week", o["week_tijd"], nu, 3):
-            await self._klaar("week", nu)
+        if o["week_aan"] and nu.weekday() == 6 and self.moet("week", o["week_tijd"], nu, 3):
+            await self.klaar("week", nu)
             await self.async_week()
-        if o["backup_aan"] and self._moet("backup", f"{BACKUP_UUR:02}:00", nu, 10):
+        if o["backup_aan"] and self.moet("backup", f"{BACKUP_UUR:02}:00", nu, 10):
             if (fout := self.backup_fout()) is not None:
-                await self._klaar("backup", nu)
+                await self.klaar("backup", nu)
                 if fout:
-                    await self._aan_eerste("De back-up is niet gelukt", fout, "backup")
+                    await self.aan_eerste("De back-up is niet gelukt", fout, "backup")
 
-    async def _aan_eerste(self, titel: str, tekst: str, tag: str) -> bool:
+    async def aan_eerste(self, titel: str, tekst: str, tag: str) -> bool:
         telefoon = next(iter(self.thuis.telefoons()), None)
         return telefoon is not None and await self.thuis.stuur(
             telefoon, titel, tekst, {"tag": f"{DOMAIN}_{tag}"}
@@ -434,9 +434,11 @@ class Meer:
     async def async_glad(self, proef: bool = False) -> bool:
         """Kans op gladheid. Als vast blokje blijft het op het vergrendelscherm staan."""
         was_nat = self._nat_op is not None and dt_util.utcnow() - self._nat_op < timedelta(hours=8)
-        reden = glad(await self._verwachting(4), was_nat)
+        reden = glad(await self.verwachting(4), was_nat)
         if reden is None and not proef:
             return False
+        if not proef:
+            self._gedaan["glad_gemeld"] = dt_util.now().date().isoformat()
         titel = "Pas op, het kan glad zijn"
         if proef:
             titel = "Proef: gladheid"
@@ -453,6 +455,10 @@ class Meer:
         for telefoon in self.thuis.telefoons():
             gelukt |= await self.thuis.stuur(telefoon, titel, reden, data)
         return gelukt
+
+    def vandaag_glad(self, nu: datetime) -> bool:
+        """Of er vandaag al voor gladheid is gewaarschuwd."""
+        return self._gedaan.get("glad_gemeld") == nu.date().isoformat()
 
     def backup_fout(self) -> str | None:
         """Leeg als het goed is, een tekst als het fout ging, niets als het onbekend is."""
@@ -507,7 +513,7 @@ class Meer:
         return gelukt
 
     async def _week(self, begin: datetime, nu: datetime) -> str | None:
-        bron = self._instellingen
+        bron = self.instellingen
         meters = {
             "zon": (bron.get("zon") or {}).get("totaal"),
             "af": (bron.get("net") or {}).get("afname"),
@@ -567,7 +573,7 @@ class Meer:
 
     def _binnen(self) -> list[str]:
         """Lampen binnen: niet aan de achterkant van het huis, en de rest van de Hue Bridge."""
-        eigen = {lamp["id"]: lamp.get("kant") for lamp in self._instellingen.get("lampen") or []}
+        eigen = {lamp["id"]: lamp.get("kant") for lamp in self.instellingen.get("lampen") or []}
         uit = [i for i, kant in eigen.items() if kant != "achter" and self.hass.states.get(i)]
         for regel in er.async_get(self.hass).entities.values():
             staat = self.hass.states.get(regel.entity_id)
@@ -644,7 +650,7 @@ class Meer:
         if nieuw.state == STATE_HOME:
             if self.vakantie and self._vakantie_bezig:
                 await self.zet_vakantie(False)
-                await self._aan_eerste(
+                await self.aan_eerste(
                     "Welkom thuis", "De vakantiestand is weer uitgezet.", "vakantie"
                 )
             await self._tuin(nieuw.attributes.get("user_id"))
@@ -662,7 +668,7 @@ class Meer:
             return
         lampen = [
             lamp["id"]
-            for lamp in self._instellingen.get("lampen") or []
+            for lamp in self.instellingen.get("lampen") or []
             if lamp.get("kant") == "achter"
             and (staat := self.hass.states.get(lamp["id"])) is not None
             and staat.state == "off"
@@ -690,7 +696,7 @@ class Meer:
             or self._gedaan.get("onderweg") == nu.date().isoformat()
         ):
             return
-        await self._klaar("onderweg", nu)
+        await self.klaar("onderweg", nu)
         try:
             await self.thuis.async_kom_thuis(
                 persoon.attributes.get("user_id"), int(o["onderweg_minuten"]), vanzelf=True

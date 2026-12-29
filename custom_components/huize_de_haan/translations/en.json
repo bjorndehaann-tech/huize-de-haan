@@ -96,7 +96,8 @@
           "seintjes": "Electricity alerts",
           "weg": "Lights off when everyone is away",
           "berichten": "Regular messages and commute",
-          "wifi": "Guest wifi"
+          "wifi": "Guest wifi",
+          "huis": "House and weather messages"
         }
       },
       "scherm": {
@@ -158,6 +159,21 @@
         "data": {
           "naam": "Wifi name",
           "wachtwoord": "Password"
+        }
+      },
+      "huis": {
+        "title": "House and weather messages",
+        "description": "Turn off the old automations for frost and the dishwasher, or you get those messages twice.",
+        "data": {
+          "vorst_aan": "Scrape the windows: in the evening and morning",
+          "storm_aan": "Storm coming",
+          "vaatwasser_aan": "Dishwasher done, after 22:00 only the next morning",
+          "stroom_aan": "After a power cut",
+          "storing_aan": "Solar panels, P1 meter or lamp offline for an hour",
+          "onderhoud_aan": "Maintenance as a chore",
+          "ketel": "Next boiler service",
+          "apk": "Car inspection expires on",
+          "proef": "Send a test message now"
         }
       }
     },

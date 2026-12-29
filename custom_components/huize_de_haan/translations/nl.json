@@ -96,7 +96,8 @@
           "seintjes": "Seintjes over stroom",
           "weg": "Lampen uit als iedereen weg is",
           "berichten": "Vaste berichten en onderweg",
-          "wifi": "Wifi voor gasten"
+          "wifi": "Wifi voor gasten",
+          "huis": "Berichten over huis en weer"
         }
       },
       "scherm": {
@@ -158,6 +159,21 @@
         "data": {
           "naam": "Naam van de wifi",
           "wachtwoord": "Wachtwoord"
+        }
+      },
+      "huis": {
+        "title": "Berichten over huis en weer",
+        "description": "Zet de oude automatiseringen voor vorst en de vaatwasser uit, anders krijg je die berichten dubbel. Bij onderhoud komt er op de eerste zaterdag van de maand vanzelf een klusje bij. Vul je een datum in, dan krijg je een maand van tevoren een klusje.",
+        "data": {
+          "vorst_aan": "Ruiten krabben: 's avonds om 20:00 en 's ochtends",
+          "storm_aan": "Storm op komst",
+          "vaatwasser_aan": "Vaatwasser klaar, na 22:00 pas de volgende ochtend",
+          "stroom_aan": "Na een stroomstoring",
+          "storing_aan": "Zonnepanelen, P1-meter of lamp een uur zonder verbinding",
+          "onderhoud_aan": "Onderhoud als klusje",
+          "ketel": "Volgende ketelbeurt",
+          "apk": "APK van de auto verloopt op",
+          "proef": "Nu een proefbericht sturen"
         }
       }
     },

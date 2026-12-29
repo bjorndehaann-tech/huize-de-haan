@@ -21,6 +21,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.selector import (
+    DateSelector,
     FileSelector,
     FileSelectorConfig,
     NumberSelector,
@@ -39,6 +40,7 @@ from homeassistant.helpers.selector import (
 from .api import HaanApi, HaanAuthError, HaanError
 from .const import CONF_REFRESH_TOKEN, DOMAIN
 from .fotos import async_fotos, async_link
+from .huis import STANDAARD_HUIS, netjes
 from .meer import SIGNAL_MEER, STANDAARD_BERICHTEN, zones
 from .nest import async_zoek
 from .scherm import bestanden_map, pak_uit
@@ -117,7 +119,7 @@ class HaanOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Kies wat je wilt instellen."""
-        return self.async_show_menu(step_id="init", menu_options=["berichten", "wifi", "weg", "seintjes", "fotos", "scherm", "bestanden"])
+        return self.async_show_menu(step_id="init", menu_options=["berichten", "huis", "wifi", "weg", "seintjes", "fotos", "scherm", "bestanden"])
 
     async def async_step_scherm(
         self, user_input: dict[str, Any] | None = None
@@ -323,6 +325,45 @@ class HaanOptionsFlow(OptionsFlow):
             },
             errors=errors,
         )
+
+    async def async_step_huis(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Vorst, storm, vaatwasser, stroom, storingen en onderhoud."""
+        errors: dict[str, str] = {}
+        huis = self.config_entry.runtime_data.huis
+        opties = dict(self.config_entry.options)
+        nu = STANDAARD_HUIS | (user_input or opties.get("huis", {}))
+        if user_input is not None:
+            proef = user_input.pop("proef", "geen")
+            opties["huis"] = netjes(user_input)
+            huis.kies(opties["huis"])
+            gelukt = True
+            if proef == "vorst":
+                gelukt = await huis.async_vorst(morgen=True, proef=True)
+            elif proef == "storm":
+                gelukt = await huis.async_storm(26, proef=True)
+            if gelukt:
+                return self.async_create_entry(data=opties)
+            errors["base"] = "bericht_mislukt"
+        velden: dict[Any, Any] = {
+            vol.Required(sleutel, default=nu[sleutel]): bool for sleutel in STANDAARD_HUIS
+        }
+        for sleutel in ("ketel", "apk"):
+            velden[
+                vol.Optional(sleutel, description={"suggested_value": nu.get(sleutel)})
+            ] = DateSelector()
+        velden[vol.Required("proef", default="geen")] = SelectSelector(
+            SelectSelectorConfig(
+                options=[
+                    SelectOptionDict(value="geen", label="Niets"),
+                    SelectOptionDict(value="vorst", label="Vorst"),
+                    SelectOptionDict(value="storm", label="Storm"),
+                ],
+                mode=SelectSelectorMode.DROPDOWN,
+            )
+        )
+        return self.async_show_form(step_id="huis", data_schema=vol.Schema(velden), errors=errors)
 
     async def async_step_wifi(
         self, user_input: dict[str, Any] | None = None
