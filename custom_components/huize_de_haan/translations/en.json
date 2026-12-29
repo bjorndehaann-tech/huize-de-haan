@@ -84,6 +84,9 @@
       },
       "auto_staat_hier": {
         "name": "Auto staat hier"
+      },
+      "knipper_test": {
+        "name": "Test lampen knipperen"
       }
     }
   },
@@ -175,7 +178,7 @@
       },
       "huis": {
         "title": "House and weather messages",
-        "description": "Turn off the old automations for frost and the dishwasher, or you get those messages twice.",
+        "description": "{opslag}\n\nTurn off the old automations for frost and the dishwasher, or you get those messages twice.",
         "data": {
           "vorst_aan": "Scrape the windows: in the evening and morning",
           "storm_aan": "Storm coming",
@@ -191,7 +194,9 @@
           "uitruimen_aan": "Chore to empty the dishwasher",
           "verbruik_aan": "Unusually high electricity or gas use",
           "warm_aan": "Server too hot",
-          "panelen_aan": "Solar panels deliver less than the sun allows"
+          "panelen_aan": "Solar panels deliver less than the sun allows",
+          "oudnieuw_aan": "New Year: countdown and blinking lights",
+          "opslag_aan": "Photo server is filling up"
         }
       },
       "server": {
@@ -377,6 +382,10 @@
     "auto_weg": {
       "name": "Forget car",
       "description": "Forgets where the car is parked."
+    },
+    "lampen_knipperen": {
+      "name": "Blink lights",
+      "description": "Blinks the lights briefly, as a test for New Year."
     }
   }
 }

@@ -15,6 +15,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .api import HaanApi, HaanAuthError, HaanError
 from .const import DOMAIN, SCAN_INTERVAL
 from .huis import Huis
+from .jaarwisseling import Jaarwisseling
 from .meer import Meer
 from .nest import NestScherm
 from .parkeren import Parkeren
@@ -54,6 +55,7 @@ class HaanCoordinator(DataUpdateCoordinator[HaanData]):
     huis: Huis
     reis: Reis
     parkeren: Parkeren
+    jaarwisseling: Jaarwisseling
 
     def __init__(self, hass: HomeAssistant, entry: HaanConfigEntry, api: HaanApi) -> None:
         """Stel het ritme in."""

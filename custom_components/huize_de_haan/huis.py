@@ -51,6 +51,8 @@ STANDAARD_HUIS: dict[str, Any] = {
     "uitruimen_aan": True,
     "verbruik_aan": True,
     "panelen_aan": True,
+    "oudnieuw_aan": True,
+    "opslag_aan": True,
     "warm_aan": True,
 }
 ONBEKEND = (STATE_UNAVAILABLE, STATE_UNKNOWN)

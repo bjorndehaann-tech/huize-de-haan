@@ -63,6 +63,9 @@
       },
       "auto_staat_hier": {
         "default": "mdi:parking"
+      },
+      "knipper_test": {
+        "default": "mdi:lightbulb-on-outline"
       }
     }
   },
@@ -114,6 +117,9 @@
     },
     "auto_weg": {
       "service": "mdi:car-off"
+    },
+    "lampen_knipperen": {
+      "service": "mdi:lightbulb-on-outline"
     }
   }
 }

@@ -216,6 +216,7 @@ class Aftellen(SensorEntity):
             "wifi": bool(self._meer.wifi.get("naam")),
             "regen": self._meer.regen,
             "regen_bekend": self._meer.regen_bekend,
+            "oudnieuw": bool(self._meer.jaarwisseling and self._meer.jaarwisseling.aan),
             "auto": self._meer.parkeren.plek if self._meer.parkeren else None,
         }
 

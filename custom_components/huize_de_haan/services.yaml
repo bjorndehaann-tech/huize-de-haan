@@ -107,3 +107,4 @@ vaatwasser_starten:
         datetime:
 vaatwasser_stoppen:
 auto_weg:
+lampen_knipperen:

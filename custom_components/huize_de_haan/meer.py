@@ -32,6 +32,7 @@ from .scherm import bestanden_map, lees_instellingen
 from .thuis import Thuis
 
 if TYPE_CHECKING:
+    from .jaarwisseling import Jaarwisseling
     from .parkeren import Parkeren
 
 _LOGGER = logging.getLogger(__name__)
@@ -143,6 +144,7 @@ class Meer:
     """Houdt de extra's bij en stuurt de vaste berichten."""
 
     parkeren: Parkeren | None = None
+    jaarwisseling: Jaarwisseling | None = None
 
     def __init__(self, hass: HomeAssistant, thuis: Thuis, opties: dict[str, Any]) -> None:
         """Onthoud de keuzes."""

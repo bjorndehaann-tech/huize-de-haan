@@ -377,6 +377,8 @@ class HaanOptionsFlow(OptionsFlow):
                 gelukt = await huis.async_vorst(morgen=True, proef=True)
             elif proef == "storm":
                 gelukt = await huis.async_storm(26, proef=True)
+            elif proef == "meterstanden":
+                gelukt = await self.config_entry.runtime_data.jaarwisseling.async_proef()
             if gelukt:
                 return self.async_create_entry(data=opties)
             errors["base"] = "bericht_mislukt"
@@ -407,11 +409,19 @@ class HaanOptionsFlow(OptionsFlow):
                     SelectOptionDict(value="geen", label="Niets"),
                     SelectOptionDict(value="vorst", label="Vorst"),
                     SelectOptionDict(value="storm", label="Storm"),
+                    SelectOptionDict(value="meterstanden", label="Meterstanden van nu"),
                 ],
                 mode=SelectSelectorMode.DROPDOWN,
             )
         )
-        return self.async_show_form(step_id="huis", data_schema=vol.Schema(velden), errors=errors)
+        return self.async_show_form(
+            step_id="huis",
+            data_schema=vol.Schema(velden),
+            errors=errors,
+            description_placeholders={
+                "opslag": self.config_entry.runtime_data.jaarwisseling.opslag_tekst()
+            },
+        )
 
     async def async_step_server(
         self, user_input: dict[str, Any] | None = None

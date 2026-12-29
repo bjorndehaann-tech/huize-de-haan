@@ -11,6 +11,7 @@ from .const import CONF_REFRESH_TOKEN
 from .coordinator import HaanConfigEntry, HaanCoordinator
 from .fotos import async_start_fotos
 from .huis import Huis
+from .jaarwisseling import Jaarwisseling
 from .meer import Meer
 from .nest import SIGNAL_NEST, async_gebruiker, async_start_nest
 from .parkeren import Parkeren
@@ -48,7 +49,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: HaanConfigEntry) -> bool
     coordinator.meer.parkeren = coordinator.parkeren
     await coordinator.parkeren.async_start()
     coordinator.huis = Huis(hass, coordinator, entry.options.get("huis", {}))
+    coordinator.jaarwisseling = Jaarwisseling(
+        hass, coordinator.thuis, coordinator.meer, coordinator.huis
+    )
+    coordinator.meer.jaarwisseling = coordinator.jaarwisseling
     await coordinator.huis.async_start()
+    await coordinator.jaarwisseling.async_start()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -64,6 +70,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: HaanConfigEntry) -> boo
         entry.runtime_data.meer.stop()
         entry.runtime_data.reis.stop()
         entry.runtime_data.parkeren.stop()
+        entry.runtime_data.jaarwisseling.stop()
         await entry.runtime_data.huis.async_einde()
         if (nest := entry.runtime_data.nest) is not None:
             hass.data.pop(SIGNAL_NEST, None)

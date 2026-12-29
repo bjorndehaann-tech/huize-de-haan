@@ -362,7 +362,12 @@ async def async_start(hass: HomeAssistant) -> Wekkers:
             if uit:
                 uit["dagen"] = per_maand(uit["dagen"])
             klusjes = await data.async_gedaan(begin.timestamp(), einde.timestamp())
-            return {"maand": keuze, "cijfers": uit, "klusjes": klusjes}
+            return {
+                "maand": keuze,
+                "cijfers": uit,
+                "klusjes": klusjes,
+                "standen": data.jaarwisseling.lijst(keuze),
+            }
         if uit and uit["met_gas"]:
             temp = await temperaturen(hass, begin.date(), (einde - timedelta(seconds=1)).date())
             for d in uit["dagen"]:
@@ -415,6 +420,11 @@ async def async_start(hass: HomeAssistant) -> Wekkers:
         data = koppeling().runtime_data
         status = (data.meer.instellingen.get("vaatwasser") or {}).get("status")
         return Vaatwasser(hass, data.prijzen, status)
+
+    async def knipperen(_: ServiceCall) -> None:
+        koppeling().runtime_data.jaarwisseling.knipper(proef=True)
+
+    hass.services.async_register(DOMAIN, "lampen_knipperen", knipperen, vol.Schema({}))
 
     async def auto_weg(_: ServiceCall) -> None:
         await koppeling().runtime_data.parkeren.async_weg()
@@ -504,3 +514,4 @@ def async_stop(hass: HomeAssistant, wekkers: Wekkers) -> None:
     hass.services.async_remove(DOMAIN, "vaatwasser_starten")
     hass.services.async_remove(DOMAIN, "vaatwasser_stoppen")
     hass.services.async_remove(DOMAIN, "auto_weg")
+    hass.services.async_remove(DOMAIN, "lampen_knipperen")
