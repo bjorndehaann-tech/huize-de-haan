@@ -81,6 +81,9 @@
       },
       "ik_ben_onderweg": {
         "name": "Ik ben onderweg"
+      },
+      "auto_staat_hier": {
+        "name": "Auto staat hier"
       }
     }
   },
@@ -187,7 +190,8 @@
           "container_voor": "Container is voor",
           "uitruimen_aan": "Klusje om de vaatwasser uit te ruimen",
           "verbruik_aan": "Opvallend veel stroom of gas verbruikt",
-          "warm_aan": "Server te warm"
+          "warm_aan": "Server te warm",
+          "panelen_aan": "Zonnepanelen leveren minder dan bij de zon past"
         }
       },
       "server": {
@@ -369,6 +373,10 @@
     "vaatwasser_stoppen": {
       "name": "Vaatwasser stoppen",
       "description": "Stopt het programma of haalt de uitgestelde start weg."
+    },
+    "auto_weg": {
+      "name": "Auto vergeten",
+      "description": "Vergeet waar de auto staat."
     }
   }
 }

@@ -81,6 +81,9 @@
       },
       "ik_ben_onderweg": {
         "name": "Ik ben onderweg"
+      },
+      "auto_staat_hier": {
+        "name": "Auto staat hier"
       }
     }
   },
@@ -187,7 +190,8 @@
           "container_voor": "Bin chore is for",
           "uitruimen_aan": "Chore to empty the dishwasher",
           "verbruik_aan": "Unusually high electricity or gas use",
-          "warm_aan": "Server too hot"
+          "warm_aan": "Server too hot",
+          "panelen_aan": "Solar panels deliver less than the sun allows"
         }
       },
       "server": {
@@ -369,6 +373,10 @@
     "vaatwasser_stoppen": {
       "name": "Stop dishwasher",
       "description": "Stops the program or cancels the delayed start."
+    },
+    "auto_weg": {
+      "name": "Forget car",
+      "description": "Forgets where the car is parked."
     }
   }
 }

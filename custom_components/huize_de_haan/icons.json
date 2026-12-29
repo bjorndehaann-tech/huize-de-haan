@@ -60,6 +60,9 @@
       },
       "ik_ben_onderweg": {
         "default": "mdi:car"
+      },
+      "auto_staat_hier": {
+        "default": "mdi:parking"
       }
     }
   },
@@ -108,6 +111,9 @@
     },
     "vaatwasser_stoppen": {
       "service": "mdi:dishwasher-off"
+    },
+    "auto_weg": {
+      "service": "mdi:car-off"
     }
   }
 }

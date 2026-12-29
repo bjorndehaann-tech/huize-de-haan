@@ -7,7 +7,7 @@ from collections.abc import Callable
 from datetime import date, datetime, time, timedelta
 import logging
 import random
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
 from aiohttp import ClientError, ClientTimeout
@@ -30,6 +30,9 @@ from .const import DOMAIN
 from .energie import cijfers
 from .scherm import bestanden_map, lees_instellingen
 from .thuis import Thuis
+
+if TYPE_CHECKING:
+    from .parkeren import Parkeren
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -138,6 +141,8 @@ def vakantieplan(
 
 class Meer:
     """Houdt de extra's bij en stuurt de vaste berichten."""
+
+    parkeren: Parkeren | None = None
 
     def __init__(self, hass: HomeAssistant, thuis: Thuis, opties: dict[str, Any]) -> None:
         """Onthoud de keuzes."""

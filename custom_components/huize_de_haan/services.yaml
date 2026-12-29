@@ -106,3 +106,4 @@ vaatwasser_starten:
       selector:
         datetime:
 vaatwasser_stoppen:
+auto_weg:

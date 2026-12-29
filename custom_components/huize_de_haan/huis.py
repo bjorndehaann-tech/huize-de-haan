@@ -32,6 +32,7 @@ from .const import DOMAIN
 from .energie import cijfers, opvallend
 from .meer import DRINGEND, nl
 from .thuis import opsomming
+from .weer import temperaturen, zonkracht
 
 if TYPE_CHECKING:
     from .coordinator import HaanCoordinator
@@ -49,6 +50,7 @@ STANDAARD_HUIS: dict[str, Any] = {
     "container_voor": "",
     "uitruimen_aan": True,
     "verbruik_aan": True,
+    "panelen_aan": True,
     "warm_aan": True,
 }
 ONBEKEND = (STATE_UNAVAILABLE, STATE_UNKNOWN)
@@ -61,6 +63,10 @@ MAANDELIJKS = ("Rookmelders testen", "Droger goed schoonmaken")
 CONTAINER = "Container buiten zetten"
 UITRUIMEN = "Vaatwasser uitruimen"
 WARM = 85
+PANEEL_DAGEN = 21
+PANEEL_MINDER = 0.8
+# Kilowattuur per m2 in drie weken. In de donkere maanden is er te weinig zon om te vergelijken.
+PANEEL_ZON = 35.0
 SIGNAL_SERVER = f"{DOMAIN}_server"
 OPDRACHT = """cat > /usr/local/bin/haan-warmte <<'EOF'
 #!/bin/sh
@@ -102,6 +108,15 @@ def storm(uren: list[dict[str, Any]]) -> tuple[datetime, float] | None:
         return None
     hardst, moment = max(stoten, key=lambda s: s[0])
     return (moment, hardst) if hardst >= STORM_KMH else None
+
+
+def rendement(dagen: list[dict[str, Any]], kracht: dict[str, float]) -> float | None:
+    """Opbrengst per kWh zon op het dak, over dagen waarvan beide bekend zijn."""
+    samen = [(d["zon"], kracht[d["dag"]]) for d in dagen if d["dag"] in kracht and d["zon"] > 0]
+    zon = sum(k for _, k in samen)
+    if len(samen) < PANEEL_DAGEN - 3 or zon < PANEEL_ZON:
+        return None
+    return sum(z for z, _ in samen) / zon
 
 
 def container(tekst: str, morgen: date) -> str | None:
@@ -230,6 +245,9 @@ class Huis:
         if o["verbruik_aan"] and self.meer.moet("verbruik", "08:15", nu, 4):
             await self.meer.klaar("verbruik", nu)
             await self._verbruik(nu.date() - timedelta(days=1))
+        if o["panelen_aan"] and self.meer.moet("panelen", "09:10", nu, 6):
+            await self.meer.klaar("panelen", nu)
+            await self._panelen(nu.date() - timedelta(days=1))
 
     # ---- klusjes ----
 
@@ -262,7 +280,8 @@ class Huis:
         begin = dt_util.start_of_local_day(gisteren - timedelta(days=15))
         einde = dt_util.start_of_local_day(gisteren + timedelta(days=1))
         c = await cijfers(self.hass, self.meer.instellingen, begin, einde)
-        if c is None or not (meer := opvallend(c["dagen"], gisteren)):
+        temp = await temperaturen(self.hass, begin.date(), gisteren) if c else {}
+        if c is None or not (meer := opvallend(c["dagen"], gisteren, temp)):
             return
         zinnen = []
         if "verbruik" in meer:
@@ -271,10 +290,46 @@ class Huis:
         if "gas" in meer:
             was, gewoon = meer["gas"]
             zinnen.append(
-                f"Gisteren {nl(was, 1)} m³ gas, normaal is dat {nl(gewoon, 1)} m³. "
-                "Was het veel kouder, dan is dat logisch."
+                f"Gisteren {nl(was, 1)} m³ gas, terwijl {nl(gewoon, 1)} m³ "
+                + ("bij die temperatuur hoort." if temp else "normaal is.")
             )
         await self.meer.aan_eerste("Opvallend veel verbruikt", " ".join(zinnen), "verbruik")
+
+    # ---- zonnepanelen ----
+
+    async def _panelen(self, gisteren: date) -> None:
+        """Leveren ze drie weken lang duidelijk minder dan eerder bij evenveel zon?"""
+        begin = gisteren - timedelta(days=PANEEL_DAGEN - 1)
+        zon = self.meer.instellingen.get("zon") or {}
+        c = await cijfers(
+            self.hass,
+            self.meer.instellingen,
+            dt_util.start_of_local_day(begin),
+            dt_util.start_of_local_day(gisteren + timedelta(days=1)),
+        )
+        if c is None:
+            return
+        kracht = await zonkracht(
+            self.hass, begin, gisteren, zon.get("richting", -90), zon.get("helling", 35)
+        )
+        deel = rendement(c["dagen"], kracht)
+        if deel is None:
+            return
+        beste = max(deel, self._data.get("panelen_beste", 0.0))
+        self._data["panelen_beste"] = beste
+        laatst = self._data.get("panelen_gemeld")
+        if deel < beste * PANEEL_MINDER and (
+            laatst is None or gisteren - date.fromisoformat(laatst) > timedelta(days=60)
+        ):
+            self._data["panelen_gemeld"] = gisteren.isoformat()
+            await self._klus("Zonnepanelen schoonmaken")
+            await self.meer.aan_eerste(
+                "Zonnepanelen vies?",
+                f"Ze leveren al drie weken ongeveer {round((1 - deel / beste) * 100)}% minder "
+                "dan eerder bij evenveel zon. Schoonmaken staat op de lijst.",
+                "panelen",
+            )
+        await self._hartslag()
 
     # ---- server ----
 

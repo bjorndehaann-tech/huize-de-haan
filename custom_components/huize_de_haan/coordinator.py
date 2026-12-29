@@ -17,6 +17,7 @@ from .const import DOMAIN, SCAN_INTERVAL
 from .huis import Huis
 from .meer import Meer
 from .nest import NestScherm
+from .parkeren import Parkeren
 from .prijzen import PrijsCoordinator
 from .reis import Reis
 from .scherm import Wekkers
@@ -52,6 +53,7 @@ class HaanCoordinator(DataUpdateCoordinator[HaanData]):
     meer: Meer
     huis: Huis
     reis: Reis
+    parkeren: Parkeren
 
     def __init__(self, hass: HomeAssistant, entry: HaanConfigEntry, api: HaanApi) -> None:
         """Stel het ritme in."""
@@ -97,6 +99,20 @@ class HaanCoordinator(DataUpdateCoordinator[HaanData]):
             await self.thuis.async_klusje(f"Klusje voor jou: {titel}", self.members[voor], None)
         elif not voor and wie:
             await self.thuis.async_klusje(f"Nieuw klusje: {titel}", None, user_id)
+
+    async def async_gedaan(self, begin: float, einde: float) -> dict[str, int]:
+        """Hoeveel klusjes ieder deed, op naam. Leeg als het niet lukt."""
+        try:
+            klusjes = await self.api.done_tasks()
+        except HaanError as err:
+            _LOGGER.debug("Gedane klusjes lezen lukt niet: %s", err)
+            return {}
+        uit: dict[str, int] = {}
+        for k in klusjes:
+            if begin <= (k.get("doneAt") or 0) / 1000 < einde:
+                naam = self.members.get(k.get("doneBy") or "") or "Samen"
+                uit[naam] = uit.get(naam, 0) + 1
+        return uit
 
     async def _async_update_data(self) -> HaanData:
         try:

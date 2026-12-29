@@ -34,9 +34,10 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
-from .energie import cijfers, maand
 from .const import DOMAIN
+from .energie import cijfers, maand, per_maand
 from .vaat import Vaatwasser
+from .weer import temperaturen
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -353,15 +354,26 @@ async def async_start(hass: HomeAssistant) -> Wekkers:
     )
 
     async def energie(call: ServiceCall) -> ServiceResponse:
-        begin, einde = maand(call.data.get("maand"))
-        uit = await cijfers(hass, koppeling().runtime_data.meer.instellingen, begin, einde)
+        data = koppeling().runtime_data
+        keuze = call.data.get("maand")
+        begin, einde = maand(keuze)
+        uit = await cijfers(hass, data.meer.instellingen, begin, einde)
+        if keuze and len(keuze) == 4:
+            if uit:
+                uit["dagen"] = per_maand(uit["dagen"])
+            klusjes = await data.async_gedaan(begin.timestamp(), einde.timestamp())
+            return {"maand": keuze, "cijfers": uit, "klusjes": klusjes}
+        if uit and uit["met_gas"]:
+            temp = await temperaturen(hass, begin.date(), (einde - timedelta(seconds=1)).date())
+            for d in uit["dagen"]:
+                d["temp"] = temp.get(d["dag"])
         return {"maand": f"{begin:%Y-%m}", "cijfers": uit}
 
     hass.services.async_register(
         DOMAIN,
         "energie",
         energie,
-        vol.Schema({vol.Optional("maand"): cv.matches_regex(r"^20\d\d-(0[1-9]|1[0-2])$")}),
+        vol.Schema({vol.Optional("maand"): cv.matches_regex(r"^20\d\d(-(0[1-9]|1[0-2]))?$")}),
         supports_response=SupportsResponse.ONLY,
     )
 
@@ -403,6 +415,11 @@ async def async_start(hass: HomeAssistant) -> Wekkers:
         data = koppeling().runtime_data
         status = (data.meer.instellingen.get("vaatwasser") or {}).get("status")
         return Vaatwasser(hass, data.prijzen, status)
+
+    async def auto_weg(_: ServiceCall) -> None:
+        await koppeling().runtime_data.parkeren.async_weg()
+
+    hass.services.async_register(DOMAIN, "auto_weg", auto_weg, vol.Schema({}))
 
     async def vaat_info(_: ServiceCall) -> ServiceResponse:
         return await vaatwasser().info()
@@ -486,3 +503,4 @@ def async_stop(hass: HomeAssistant, wekkers: Wekkers) -> None:
     hass.services.async_remove(DOMAIN, "vaatwasser")
     hass.services.async_remove(DOMAIN, "vaatwasser_starten")
     hass.services.async_remove(DOMAIN, "vaatwasser_stoppen")
+    hass.services.async_remove(DOMAIN, "auto_weg")

@@ -145,6 +145,22 @@ class HaanApi:
         )
         return sorted(tasks, key=lambda t: t.get("createdAt") or 0, reverse=True)
 
+    async def done_tasks(self) -> list[dict[str, Any]]:
+        """Klusjes die gedaan zijn."""
+        return await self._query(
+            {
+                "from": [{"collectionId": "tasks"}],
+                "where": {
+                    "fieldFilter": {
+                        "field": {"fieldPath": "status"},
+                        "op": "EQUAL",
+                        "value": encode("done"),
+                    }
+                },
+                "limit": 5000,
+            }
+        )
+
     async def groceries(self) -> list[dict[str, Any]]:
         """Boodschappen, oudste eerst."""
         return await self._query(
