@@ -32,6 +32,7 @@ from .scherm import bestanden_map, lees_instellingen
 from .thuis import Thuis
 
 if TYPE_CHECKING:
+    from .dag import Dag
     from .jaarwisseling import Jaarwisseling
     from .parkeren import Parkeren
 
@@ -145,6 +146,7 @@ class Meer:
 
     parkeren: Parkeren | None = None
     jaarwisseling: Jaarwisseling | None = None
+    dag: Dag | None = None
 
     def __init__(self, hass: HomeAssistant, thuis: Thuis, opties: dict[str, Any]) -> None:
         """Onthoud de keuzes."""
@@ -447,6 +449,8 @@ class Meer:
             return False
         if not proef:
             self._gedaan["glad_gemeld"] = dt_util.now().date().isoformat()
+            self._gedaan["glad_reden"] = reden
+            await self._bewaar()
         titel = "Pas op, het kan glad zijn"
         if proef:
             titel = "Proef: gladheid"
@@ -467,6 +471,10 @@ class Meer:
     def vandaag_glad(self, nu: datetime) -> bool:
         """Of er vandaag al voor gladheid is gewaarschuwd."""
         return self._gedaan.get("glad_gemeld") == nu.date().isoformat()
+
+    def glad_reden(self, nu: datetime) -> str:
+        """Waarom het vandaag glad kan zijn, of leeg."""
+        return self._gedaan.get("glad_reden", "") if self.vandaag_glad(nu) else ""
 
     def backup_fout(self) -> str | None:
         """Leeg als het goed is, een tekst als het fout ging, niets als het onbekend is."""

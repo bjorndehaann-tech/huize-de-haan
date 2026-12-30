@@ -9,6 +9,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .api import HaanApi
 from .const import CONF_REFRESH_TOKEN
 from .coordinator import HaanConfigEntry, HaanCoordinator
+from .dag import Dag
 from .fotos import async_start_fotos
 from .huis import Huis
 from .jaarwisseling import Jaarwisseling
@@ -19,6 +20,7 @@ from .prijzen import PrijsCoordinator
 from .scherm import async_start, async_stop
 from .reis import Reis
 from .seintjes import Seintjes
+from .siri import Siri
 from .thuis import Thuis
 
 PLATFORMS = [Platform.BUTTON, Platform.SENSOR, Platform.SWITCH, Platform.TODO]
@@ -55,6 +57,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: HaanConfigEntry) -> bool
     coordinator.meer.jaarwisseling = coordinator.jaarwisseling
     await coordinator.huis.async_start()
     await coordinator.jaarwisseling.async_start()
+    coordinator.dag = Dag(
+        hass, coordinator.thuis, coordinator.meer, entry.options.get("dag", {})
+    )
+    coordinator.meer.dag = coordinator.dag
+    coordinator.dag.start()
+    coordinator.siri = Siri(hass, coordinator.thuis, coordinator.meer)
+    coordinator.siri.start()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -71,6 +80,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: HaanConfigEntry) -> boo
         entry.runtime_data.reis.stop()
         entry.runtime_data.parkeren.stop()
         entry.runtime_data.jaarwisseling.stop()
+        entry.runtime_data.dag.stop()
+        entry.runtime_data.siri.stop()
         await entry.runtime_data.huis.async_einde()
         if (nest := entry.runtime_data.nest) is not None:
             hass.data.pop(SIGNAL_NEST, None)

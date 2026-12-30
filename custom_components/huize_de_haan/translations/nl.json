@@ -111,7 +111,8 @@
           "wifi": "Wifi voor gasten",
           "huis": "Berichten over huis en weer",
           "server": "Temperatuur van de server",
-          "reis": "Reistijd en file"
+          "reis": "Reistijd en file",
+          "dag": "Vandaag-kaartje en werkdagen"
         }
       },
       "scherm": {
@@ -210,7 +211,17 @@
           "sleutel": "Sleutel van TomTom",
           "file_aan": "Bericht als het drukker is dan normaal, 10 minuten voor je klaar bent",
           "klaar_om": "Klaar met werken om",
-          "proef": "Nu proberen"
+          "proef": "Nu proberen",
+          "kaart": "Proefrit op de kaart laten zien, op elk scherm met Ons huis (2 minuten)"
+        }
+      },
+      "dag": {
+        "title": "Vandaag-kaartje",
+        "description": "Elke ochtend staat bovenaan het dashboard wat er vandaag is: wie er werkt, of het glad kan zijn, de container, de afspraken en de goedkoopste stroom.\n\nKies hieronder de vaste werkdagen. Op een feestdag staat de naam van die dag er.",
+        "data": {
+          "aan": "Kaartje laten zien",
+          "van": "Vanaf",
+          "tot": "Tot"
         }
       }
     },
@@ -221,7 +232,8 @@
       "grenzen": "De grens voor goedkoop moet lager zijn dan die voor duur.",
       "sleutel_fout": "TomTom kent deze sleutel niet. Is hij helemaal gekopieerd?",
       "geen_werk": "Kies eerst wie er rijdt en waar het werk is, bij Vaste berichten en onderweg.",
-      "geen_route": "De reistijd ophalen lukt niet. Vul een sleutel in of probeer het straks nog eens."
+      "geen_route": "De reistijd ophalen lukt niet. Vul een sleutel in of probeer het straks nog eens.",
+      "al_onderweg": "Er is al iemand onderweg, dus de proefrit kan nu niet."
     }
   },
   "services": {

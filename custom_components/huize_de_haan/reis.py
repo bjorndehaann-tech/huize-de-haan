@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 import logging
 from typing import Any
@@ -13,13 +15,15 @@ from homeassistant.const import STATE_HOME
 from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 from homeassistant.util.location import distance
 
 from .const import DOMAIN
+from .kaart import Punt, rest, vereenvoudig
 from .meer import Meer
-from .thuis import Thuis
+from .thuis import SIGNAL_THUIS, Thuis
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -29,6 +33,20 @@ VOORAF = timedelta(minutes=10)
 DRUK = 5
 ELKE = timedelta(minutes=3)
 VERPLAATST = 500
+BIJ_WERK = 3000
+STAPJE = 100
+PROEF_STAPPEN = 40
+PROEF_WACHT = 3
+
+
+@dataclass
+class Route:
+    """Wat TomTom over de weg naar huis zegt."""
+
+    nu: int
+    gewoon: int
+    km: float
+    punten: list[Punt]
 
 
 class SleutelFout(HomeAssistantError):
@@ -41,6 +59,23 @@ def plek(staat: State | None) -> tuple[float, float] | None:
         return None
     lat, lon = staat.attributes.get("latitude"), staat.attributes.get("longitude")
     return None if lat is None or lon is None else (float(lat), float(lon))
+
+
+def _verdeel(punten: list[Punt], stappen: int) -> list[Punt]:
+    """Punten op gelijke afstand langs de lijn."""
+    delen = [distance(*a, *b) or 0 for a, b in zip(punten, punten[1:], strict=False)]
+    totaal = sum(delen) or 1
+    uit = [punten[0]]
+    af, i = 0.0, 0
+    for stap in range(1, stappen):
+        doel = totaal * stap / stappen
+        while i < len(delen) - 1 and af + delen[i] < doel:
+            af += delen[i]
+            i += 1
+        t = min(1.0, (doel - af) / delen[i]) if delen[i] else 0.0
+        (a, b), (c, d) = punten[i], punten[i + 1]
+        uit.append((round(a + (c - a) * t, 5), round(b + (d - b) * t, 5)))
+    return [*uit, punten[-1]]
 
 
 class Reis:
@@ -57,6 +92,9 @@ class Reis:
         self._stop: Callable[[], None] | None = None
         # Per persoon de plek en het moment van de laatste berekening.
         self._laatst: dict[str, tuple[tuple[float, float], datetime]] = {}
+        # Het kaartje op het dashboard, alleen bij een rit van het werk naar huis.
+        self._rit: dict[str, Any] | None = None
+        self._proef: asyncio.Task[None] | None = None
 
     def start(self) -> None:
         """Begin met kijken."""
@@ -67,6 +105,7 @@ class Reis:
         if self._stop:
             self._stop()
             self._stop = None
+        self._stop_proef()
 
     def kies(self, opties: dict[str, Any]) -> None:
         """Neem nieuwe keuzes over."""
@@ -74,6 +113,11 @@ class Reis:
 
     async def naar_huis(self, van: tuple[float, float] | None) -> tuple[int, int] | None:
         """Minuten naar huis: nu, en zoals gewoonlijk op dit moment. Niets als het niet lukt."""
+        route = await self.route(van, False)
+        return None if route is None else (route.nu, route.gewoon)
+
+    async def route(self, van: tuple[float, float] | None, met_lijn: bool) -> Route | None:
+        """Vraag de route naar huis op, met of zonder de lijn voor op de kaart."""
         huis = plek(self.hass.states.get("zone.home"))
         if not self.opties["sleutel"] or van is None or huis is None:
             return None
@@ -87,7 +131,7 @@ class Reis:
                     "traffic": "true",
                     "travelMode": "car",
                     "computeTravelTimeFor": "all",
-                    "routeRepresentation": "summaryOnly",
+                    "routeRepresentation": "polyline" if met_lijn else "summaryOnly",
                 },
                 timeout=ClientTimeout(total=15),
             ) as antwoord:
@@ -96,36 +140,156 @@ class Reis:
                 if antwoord.status != 200:
                     _LOGGER.warning("Reistijd opvragen lukt niet: code %s", antwoord.status)
                     return None
-                som = (await antwoord.json())["routes"][0]["summary"]
+                deel = (await antwoord.json())["routes"][0]
+                som = deel["summary"]
+                lijn = [
+                    (float(p["latitude"]), float(p["longitude"]))
+                    for been in (deel["legs"] if met_lijn else [])
+                    for p in been["points"]
+                ]
+                nu = som["travelTimeInSeconds"]
+                gewoon = som.get("historicTrafficTravelTimeInSeconds", nu)
+                meter = som.get("lengthInMeters", 0)
         except (ClientError, TimeoutError, ValueError, LookupError, TypeError) as err:
             _LOGGER.warning("Reistijd opvragen lukt niet: %s", type(err).__name__)
             return None
-        nu = som["travelTimeInSeconds"]
-        gewoon = som.get("historicTrafficTravelTimeInSeconds", nu)
-        return max(1, round(nu / 60)), max(1, round(gewoon / 60))
+        return Route(
+            max(1, round(nu / 60)), max(1, round(gewoon / 60)), meter / 1000, vereenvoudig(lijn)
+        )
 
-    async def minuten(self, user_id: str | None) -> int | None:
-        """Hoe lang iemand nog onderweg is vanaf waar die nu is."""
+    async def _vanaf_hier(self, user_id: str | None, met_lijn: bool) -> Route | None:
+        """De route van iemand vanaf waar die nu is."""
         persoon = self.thuis.persoon(user_id)
         van = plek(persoon)
         if persoon is None or persoon.state == STATE_HOME:
             return None
         try:
-            tijd = await self.naar_huis(van)
+            route = await self.route(van, met_lijn)
         except SleutelFout as err:
             _LOGGER.warning("%s", err)
             return None
-        if tijd is None:
-            return None
-        self._laatst[user_id] = (van, dt_util.utcnow())
-        return tijd[0]
+        if route is not None:
+            self._laatst[user_id] = (van, dt_util.utcnow())
+        return route
 
     async def async_vertrek(self, user_id: str | None, vanzelf: bool = False) -> None:
         """Iemand rijdt nu weg. Zonder echte reistijd geldt de vaste."""
-        minuten = await self.minuten(user_id)
-        await self.thuis.async_kom_thuis(
-            user_id, minuten or int(self.meer.opties["onderweg_minuten"]), vanzelf
+        persoon = self.thuis.persoon(user_id)
+        van = plek(persoon)
+        werk = plek(self.hass.states.get(self.meer.opties["onderweg_zone"]))
+        van_werk = (
+            persoon is not None
+            and persoon.entity_id == self.meer.opties["onderweg_wie"]
+            and van is not None
+            and werk is not None
+            and (vanzelf or (distance(*van, *werk) or 0) < BIJ_WERK)
         )
+        route = await self._vanaf_hier(user_id, van_werk)
+        await self.thuis.async_kom_thuis(
+            user_id, route.nu if route else int(self.meer.opties["onderweg_minuten"]), vanzelf
+        )
+        if van_werk and route is not None and len(route.punten) > 1:
+            self._stop_proef()
+            self._zet_rit(user_id, persoon.name, van, route)
+
+    # ---- het kaartje ----
+
+    def kaartje(self) -> dict[str, Any] | None:
+        """De rit voor op het dashboard, of niets als er niemand van het werk komt."""
+        if self._rit is None:
+            return None
+        if self._rit["proef"]:
+            return self._rit
+        if (o := self.thuis.onderweg.get(self._rit["wie"])) is None:
+            return None
+        return self._rit | {"aankomst": o["aankomst"].isoformat()}
+
+    def _zet_rit(
+        self, user_id: str, naam: str, hier: Punt, route: Route, proef: bool = False
+    ) -> None:
+        self._rit = {
+            "wie": user_id,
+            "naam": naam,
+            "proef": proef,
+            "aankomst": (dt_util.utcnow() + timedelta(minutes=route.nu)).isoformat(),
+            "hier": hier,
+            "gereden": [hier],
+            "punten": rest(route.punten, hier),
+            "km": round(route.km, 1),
+            "totaal": round(route.km, 1),
+        }
+        async_dispatcher_send(self.hass, SIGNAL_THUIS)
+
+    def _verplaats(self, hier: Punt, route: Route | None = None) -> None:
+        """De telefoon gaf een nieuwe plek door. Een nieuwe route vervangt de oude."""
+        rit = self._rit
+        if rit is None:
+            return
+        meter = distance(*rit["hier"], *hier) or 0
+        if route is None and meter < STAPJE:
+            return
+        km = route.km if route else max(0.1, rit["km"] - meter / 1000)
+        punten = route.punten if route and len(route.punten) > 1 else rit["punten"]
+        self._rit = rit | {
+            "hier": hier,
+            "gereden": rit["gereden"]
+            if tuple(rit["gereden"][-1]) == tuple(hier)
+            else [*rit["gereden"], hier],
+            "punten": rest(punten, hier),
+            "km": round(km, 1),
+            "totaal": max(rit["totaal"], round(km, 1)),
+        }
+        async_dispatcher_send(self.hass, SIGNAL_THUIS)
+
+    def _stop_proef(self) -> None:
+        if self._proef:
+            self._proef.cancel()
+            self._proef = None
+        if self._rit and self._rit["proef"]:
+            self._rit = None
+            async_dispatcher_send(self.hass, SIGNAL_THUIS)
+
+    async def async_proefrit(self) -> str | None:
+        """Laat de rit van het werk naar huis in twee minuten zien. Geeft de fout terug, of niets."""
+        persoon = self.hass.states.get(self.meer.opties["onderweg_wie"])
+        werk = plek(self.hass.states.get(self.meer.opties["onderweg_zone"]))
+        if persoon is None or werk is None:
+            return "geen_werk"
+        if self.kaartje() and not self._rit["proef"]:
+            return "al_onderweg"
+        try:
+            route = await self.route(werk, True)
+        except SleutelFout:
+            return "sleutel_fout"
+        if route is None or len(route.punten) < 2:
+            return "geen_route"
+        self._stop_proef()
+        self._zet_rit(persoon.attributes.get("user_id") or "", persoon.name, werk, route, True)
+
+        async def rijden() -> None:
+            langs = _verdeel(route.punten, PROEF_STAPPEN)
+            try:
+                for i, hier in enumerate(langs[1:], 1):
+                    await asyncio.sleep(PROEF_WACHT)
+                    over = 1 - i / PROEF_STAPPEN
+                    self._rit = self._rit | {
+                        "hier": hier,
+                        "gereden": langs[: i + 1],
+                        "punten": rest(route.punten, hier),
+                        "km": round(route.km * over, 1),
+                        "aankomst": (
+                            dt_util.utcnow() + timedelta(minutes=route.nu * over)
+                        ).isoformat(),
+                    }
+                    async_dispatcher_send(self.hass, SIGNAL_THUIS)
+                await asyncio.sleep(PROEF_WACHT)
+            finally:
+                if self._proef is asyncio.current_task():
+                    self._proef = self._rit = None
+                    async_dispatcher_send(self.hass, SIGNAL_THUIS)
+
+        self._proef = self.hass.async_create_background_task(rijden(), f"{DOMAIN}_proefrit")
+        return None
 
     async def _tik(self, _: datetime) -> None:
         try:
@@ -139,6 +303,8 @@ class Reis:
         nu = dt_util.utcnow()
         for user_id in [u for u in self._laatst if u not in self.thuis.onderweg]:
             del self._laatst[user_id]
+        if self._rit and not self._rit["proef"] and self._rit["wie"] not in self.thuis.onderweg:
+            self._rit = None
         for user_id in list(self.thuis.onderweg):
             persoon = self.thuis.persoon(user_id)
             hier = plek(persoon)
@@ -148,12 +314,17 @@ class Reis:
                 # Net gemeld, misschien nog niet vertrokken. Pas rekenen als die echt rijdt.
                 self._laatst[user_id] = (hier, nu)
                 continue
+            rijdt = bool(self._rit and not self._rit["proef"] and self._rit["wie"] == user_id)
+            if rijdt:
+                self._verplaats(hier)
             daar, wanneer = self._laatst[user_id]
             if nu - wanneer < ELKE or (distance(*daar, *hier) or 0) < VERPLAATST:
                 continue
             self._laatst[user_id] = (hier, nu)
-            if (tijd := await self.naar_huis(hier)) is not None:
-                aankomst = persoon.last_updated + timedelta(minutes=tijd[0])
+            if (route := await self.route(hier, rijdt)) is not None:
+                if rijdt:
+                    self._verplaats(hier, route)
+                aankomst = persoon.last_updated + timedelta(minutes=route.nu)
                 await self.thuis.async_bijstellen(user_id, max(aankomst, nu))
 
     async def _file(self) -> None:

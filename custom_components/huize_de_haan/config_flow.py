@@ -39,6 +39,7 @@ from homeassistant.helpers.selector import (
 
 from .api import HaanApi, HaanAuthError, HaanError
 from .const import CONF_REFRESH_TOKEN, DOMAIN
+from .dag import DAGEN, STANDAARD_DAG
 from .fotos import async_fotos, async_link
 from .huis import STANDAARD_HUIS, netjes
 from .meer import SIGNAL_MEER, STANDAARD_BERICHTEN, zones
@@ -120,7 +121,7 @@ class HaanOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Kies wat je wilt instellen."""
-        return self.async_show_menu(step_id="init", menu_options=["berichten", "reis", "huis", "server", "wifi", "weg", "seintjes", "fotos", "scherm", "bestanden"])
+        return self.async_show_menu(step_id="init", menu_options=["berichten", "dag", "reis", "huis", "server", "wifi", "weg", "seintjes", "fotos", "scherm", "bestanden"])
 
     async def async_step_scherm(
         self, user_input: dict[str, Any] | None = None
@@ -328,6 +329,47 @@ class HaanOptionsFlow(OptionsFlow):
             errors=errors,
         )
 
+    async def async_step_dag(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Het vandaag-kaartje en wie er op welke dag werkt."""
+        dag = self.config_entry.runtime_data.dag
+        opties = dict(self.config_entry.options)
+        nu = STANDAARD_DAG | opties.get("dag", {})
+        # De naam staat in het veld zelf, want een vertaling kan geen namen kennen.
+        velden = {f"{naam} werkt op": wie for wie, naam in dag.bewoners().items()}
+        if user_input is not None:
+            opties["dag"] = {
+                "aan": user_input["aan"],
+                "van": user_input["van"],
+                "tot": user_input["tot"],
+                "werk": nu["werk"]
+                | {wie: user_input.get(veld, []) for veld, wie in velden.items()},
+            }
+            dag.kies(opties["dag"])
+            return self.async_create_entry(data=opties)
+        dagen = SelectSelector(
+            SelectSelectorConfig(
+                options=[SelectOptionDict(value=d, label=d.capitalize()) for d in DAGEN],
+                multiple=True,
+                mode=SelectSelectorMode.LIST,
+            )
+        )
+        return self.async_show_form(
+            step_id="dag",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("aan", default=nu["aan"]): bool,
+                    vol.Required("van", default=nu["van"]): TimeSelector(),
+                    vol.Required("tot", default=nu["tot"]): TimeSelector(),
+                }
+                | {
+                    vol.Optional(veld, default=nu["werk"].get(wie, [])): dagen
+                    for veld, wie in velden.items()
+                }
+            ),
+        )
+
     async def async_step_reis(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -338,9 +380,12 @@ class HaanOptionsFlow(OptionsFlow):
         nu = STANDAARD_REIS | opties.get("reis", {}) | (user_input or {})
         if user_input is not None:
             proef = user_input.pop("proef", False)
+            kaart = user_input.pop("kaart", False)
             opties["reis"] = {**user_input, "sleutel": user_input.get("sleutel", "").strip()}
             reis.kies(opties["reis"])
             fout = await reis.async_proef() if proef else None
+            if fout is None and kaart:
+                fout = await reis.async_proefrit()
             if fout is None:
                 return self.async_create_entry(data=opties)
             errors["base"] = fout
@@ -353,7 +398,8 @@ class HaanOptionsFlow(OptionsFlow):
                     ): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
                     vol.Required("file_aan", default=nu["file_aan"]): bool,
                     vol.Required("klaar_om", default=nu["klaar_om"]): TimeSelector(),
-                    vol.Required("proef", default=True): bool,
+                    vol.Required("proef", default=not nu["sleutel"]): bool,
+                    vol.Required("kaart", default=False): bool,
                 }
             ),
             description_placeholders={"link": "https://my.tomtom.com"},

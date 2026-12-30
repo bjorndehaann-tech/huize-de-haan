@@ -111,7 +111,8 @@
           "wifi": "Guest wifi",
           "huis": "House and weather messages",
           "server": "Server temperature",
-          "reis": "Travel time and traffic"
+          "reis": "Travel time and traffic",
+          "dag": "Today card and working days"
         }
       },
       "scherm": {
@@ -210,7 +211,17 @@
           "sleutel": "TomTom key",
           "file_aan": "Message when it is busier than usual, 10 minutes before you finish",
           "klaar_om": "Finished with work at",
-          "proef": "Try now"
+          "proef": "Try now",
+          "kaart": "Show a test drive on the map, on every screen with Ons huis (2 minutes)"
+        }
+      },
+      "dag": {
+        "title": "Today card",
+        "description": "Every morning the dashboard shows what is on today: who works, whether roads may be slippery, the waste collection, appointments and the cheapest electricity.\n\nChoose the regular working days below. On a public holiday its name is shown.",
+        "data": {
+          "aan": "Show the card",
+          "van": "From",
+          "tot": "Until"
         }
       }
     },
@@ -221,7 +232,8 @@
       "grenzen": "The cheap limit must be lower than the expensive one.",
       "sleutel_fout": "TomTom does not know this key.",
       "geen_werk": "First choose who drives and where work is.",
-      "geen_route": "Could not get the travel time. Enter a key or try again later."
+      "geen_route": "Could not get the travel time. Enter a key or try again later.",
+      "al_onderweg": "Someone is already on the way, so the test drive is not possible now."
     }
   },
   "services": {

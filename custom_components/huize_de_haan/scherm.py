@@ -36,6 +36,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .energie import cijfers, maand, per_maand
+from .kaart import KaartView
 from .vaat import Vaatwasser
 from .weer import temperaturen
 
@@ -268,6 +269,7 @@ async def async_start(hass: HomeAssistant) -> Wekkers:
     if not hass.data.get(f"{DOMAIN}_http"):
         hass.data[f"{DOMAIN}_http"] = True
         hass.http.register_view(BestandView())
+        hass.http.register_view(KaartView())
         await hass.http.async_register_static_paths(
             [StaticPathConfig(STATIC_URL, str(Path(__file__).parent / "frontend"), True)]
         )

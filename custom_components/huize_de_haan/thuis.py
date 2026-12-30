@@ -325,7 +325,7 @@ class Thuis:
 
     # ---- lampen uit ----
 
-    def _lampen_aan(self) -> list[State]:
+    def lampen_aan(self) -> list[State]:
         """Lampen van het dashboard en van de Hue Bridge die nu branden."""
         register = er.async_get(self.hass)
         eigen = {lamp["id"] for lamp in self._instellingen.get("lampen") or []}
@@ -339,6 +339,23 @@ class Thuis:
             ):
                 uit.append(lamp)
         return uit
+
+    async def async_alles_uit(self) -> list[str]:
+        """Zet nu alles uit wat brandt. Geeft de namen terug."""
+        lampen = self.lampen_aan()
+        if lampen:
+            await self.hass.services.async_call(
+                "light",
+                "turn_off",
+                {"entity_id": [lamp.entity_id for lamp in lampen]},
+                blocking=True,
+            )
+        return self.lampnamen(lampen)
+
+    def lampnamen(self, lampen: list[State]) -> list[str]:
+        """De namen zoals ze op het dashboard staan."""
+        eigen = {lamp["id"]: lamp.get("naam") for lamp in self._instellingen.get("lampen") or []}
+        return [eigen.get(lamp.entity_id) or lamp.name for lamp in lampen]
 
     async def zet_oppas(self, aan: bool) -> None:
         """Met oppas blijven de lampen aan."""
@@ -392,7 +409,7 @@ class Thuis:
 
     async def async_lampen_uit(self, proef: bool = False) -> bool:
         """Zet uit wat er brandt en vertel het."""
-        lampen = self._lampen_aan()
+        lampen = self.lampen_aan()
         if not lampen and not proef:
             return True
         if lampen:

@@ -152,6 +152,7 @@ class Onderweg(SensorEntity):
     _attr_has_entity_name = True
     _attr_should_poll = False
     _attr_translation_key = "onderweg"
+    _unrecorded_attributes = frozenset({"rit"})
 
     def __init__(self, entry: HaanConfigEntry, thuis: Thuis) -> None:
         """Koppel aan het apparaat Huize de Haan."""
@@ -179,6 +180,7 @@ class Onderweg(SensorEntity):
                 for u, o in self._thuis.onderweg.items()
             ],
             "antwoorden": list(ANTWOORDEN),
+            "rit": self._thuis.reis.kaartje(),
         }
 
 
@@ -218,6 +220,7 @@ class Aftellen(SensorEntity):
             "regen_bekend": self._meer.regen_bekend,
             "oudnieuw": bool(self._meer.jaarwisseling and self._meer.jaarwisseling.aan),
             "auto": self._meer.parkeren.plek if self._meer.parkeren else None,
+            "vandaag": self._meer.dag.stand() if self._meer.dag else None,
         }
 
 
