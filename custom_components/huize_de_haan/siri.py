@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import datetime
 import logging
+import re
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.conversation import get_agent_manager
@@ -25,6 +26,8 @@ UIT = [
     "[doe|zet] [alle|de] lampen thuis uit",
     "[doe|zet] thuis [alle|de] lampen uit",
 ]
+AUTO = ["[de] auto staat op {plek}"]
+GETAL = re.compile(r"-?\d{1,3}[.,]\d+")
 ONBEKEND = (STATE_UNKNOWN, STATE_UNAVAILABLE)
 
 
@@ -57,7 +60,14 @@ class Siri:
         async def uit(_: Any, __: Any) -> str:
             return await self.uit()
 
-        self._stop = [beheer.register_trigger(HOE, hoe), beheer.register_trigger(UIT, uit)]
+        async def auto(vraag: Any, _: Any) -> str:
+            return await self.auto(vraag.text, vraag.context.user_id)
+
+        self._stop = [
+            beheer.register_trigger(HOE, hoe),
+            beheer.register_trigger(UIT, uit),
+            beheer.register_trigger(AUTO, auto),
+        ]
 
     def stop(self) -> None:
         """Meld de zinnen weer af."""
@@ -119,6 +129,22 @@ class Siri:
             "actionrequired": "De vaatwasser vraagt aandacht.",
             "error": "De vaatwasser heeft een storing.",
         }.get(staat.state, "De vaatwasser staat uit.")
+
+    async def auto(self, tekst: str, user_id: str | None) -> str:
+        """De opdracht op de iPhone stuurt breedte en lengte mee, met een punt of een komma."""
+        getallen = [float(g.replace(",", ".")) for g in GETAL.findall(tekst)]
+        if (
+            self.meer.parkeren is None
+            or len(getallen) != 2
+            or abs(getallen[0]) > 90
+            or abs(getallen[1]) > 180
+        ):
+            return "Ik kan de plek van de auto niet lezen."
+        try:
+            thuis = await self.meer.parkeren.async_exact(user_id, (getallen[0], getallen[1]))
+        except HomeAssistantError as err:
+            return str(err)
+        return "De auto staat thuis." if thuis else "De plek van de auto is bewaard."
 
     async def uit(self) -> str:
         """Alle lampen uit, en zeg welke dat waren."""

@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
-from datetime import timedelta
+from datetime import datetime, timedelta
 import logging
 from typing import Any
 
 from homeassistant.const import EVENT_STATE_CHANGED, STATE_HOME, STATE_UNAVAILABLE, STATE_UNKNOWN
-from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -26,6 +26,10 @@ _LOGGER = logging.getLogger(__name__)
 GELUID = "_iphone-audio-output"
 ADRES = "_geocoded_location"
 WACHT = 25
+KIJK = 1
+NAUWKEURIG = 50
+# Zo lang gaat een plek van de opdracht op de iPhone voor op wat de geluidsensor later nog meldt.
+EXACT = timedelta(hours=12)
 THUIS_METER = 150
 
 
@@ -41,6 +45,7 @@ class Parkeren:
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}_parkeren")
         self._stop: Callable[[], None] | None = None
         self._taak: asyncio.Task[None] | None = None
+        self._exact: datetime | None = None
 
     async def async_start(self) -> None:
         """Lees de laatste plek en luister naar de telefoons."""
@@ -85,7 +90,8 @@ class Parkeren:
             return
         if is_:
             await self._zet(None)
-        else:
+        elif self._exact is None or dt_util.utcnow() - self._exact > EXACT:
+            # De app slaapt vaak en meldt dit soms pas later. Daarom is deze plek bij benadering.
             self._begin(user_id)
 
     def _begin(self, user_id: str) -> None:
@@ -99,31 +105,80 @@ class Parkeren:
             raise HomeAssistantError("Dit werkt alleen vanaf je eigen telefoon.")
         self._begin(user_id)
 
+    async def async_exact(self, user_id: str | None, hier: tuple[float, float]) -> bool:
+        """De plek die de iPhone zelf mat toen CarPlay stopte. Geeft terug of de auto thuis staat."""
+        if self.thuis.persoon(user_id) is None:
+            raise HomeAssistantError("Dit werkt alleen vanaf je eigen telefoon.")
+        if self._taak:
+            self._taak.cancel()
+        self._exact = dt_util.utcnow()
+        thuis = self._bij_huis(hier)
+        await self._zet(None if thuis else self._als_plek(user_id, hier, "", False))
+        return thuis
+
+    def _bij_huis(self, hier: tuple[float, float]) -> bool:
+        thuis = plek(self.hass.states.get("zone.home"))
+        return thuis is not None and (distance(*hier, *thuis) or 0) < THUIS_METER
+
+    def _als_plek(
+        self, user_id: str | None, hier: tuple[float, float], adres: str, ongeveer: bool
+    ) -> dict[str, Any]:
+        return {
+            "lat": hier[0],
+            "lon": hier[1],
+            "sinds": dt_util.utcnow().isoformat(),
+            "adres": adres,
+            "wie": self.thuis.naam(user_id) or "",
+            "ongeveer": ongeveer,
+        }
+
+    def _telefoon(self, user_id: str) -> State | None:
+        """De telefoon zelf, want een persoon kan ook een andere bron volgen."""
+        return next(
+            (
+                staat
+                for regel in er.async_get(self.hass).entities.values()
+                if regel.platform == "mobile_app"
+                and regel.domain == "device_tracker"
+                and self._eigenaar(regel.entity_id) == user_id
+                and (staat := self.hass.states.get(regel.entity_id)) is not None
+            ),
+            None,
+        )
+
+    async def _verse_plek(self, user_id: str) -> tuple[float, float] | None:
+        """Vraag de plek op en wacht tot de telefoon echt antwoordt. Liever geen plek dan een oude."""
+        beste: tuple[float, tuple[float, float]] | None = None
+        for _ in range(2):
+            begin = dt_util.utcnow()
+            for telefoon, van in self.thuis.telefoons().items():
+                if van == user_id:
+                    await self.thuis.stuur(telefoon, "", "request_location_update", {})
+            while dt_util.utcnow() - begin < timedelta(seconds=WACHT):
+                await asyncio.sleep(KIJK)
+                staat = self._telefoon(user_id)
+                hier = plek(staat)
+                if staat is None or hier is None or staat.last_reported <= begin:
+                    continue
+                marge = float(staat.attributes.get("gps_accuracy") or 0)
+                if beste is None or marge <= beste[0]:
+                    beste = (marge, hier)
+                break
+            if beste and beste[0] <= NAUWKEURIG:
+                break
+        return beste[1] if beste else None
+
     async def _bewaar(self, user_id: str) -> None:
         """Vraag de telefoon om een verse plek en bewaar die."""
-        for telefoon, van in self.thuis.telefoons().items():
-            if van == user_id:
-                await self.thuis.stuur(telefoon, "", "request_location_update", {})
-        await asyncio.sleep(WACHT)
-        persoon = self.thuis.persoon(user_id)
-        hier = plek(persoon)
-        thuis = plek(self.hass.states.get("zone.home"))
+        hier = await self._verse_plek(user_id)
         if hier is None:
+            _LOGGER.warning("De telefoon gaf geen verse plek door, dus de auto is niet bewaard")
             return
-        if persoon.state == STATE_HOME or (
-            thuis and (distance(*hier, *thuis) or 0) < THUIS_METER
-        ):
+        persoon = self.thuis.persoon(user_id)
+        if self._bij_huis(hier) or (persoon is not None and persoon.state == STATE_HOME):
             await self._zet(None)
             return
-        await self._zet(
-            {
-                "lat": hier[0],
-                "lon": hier[1],
-                "sinds": dt_util.utcnow().isoformat(),
-                "adres": self._adres(user_id),
-                "wie": self.thuis.naam(user_id) or "",
-            }
-        )
+        await self._zet(self._als_plek(user_id, hier, self._adres(user_id), True))
 
     def _adres(self, user_id: str) -> str:
         """De straat, als de telefoon die net ook heeft doorgegeven."""
