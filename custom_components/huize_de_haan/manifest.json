@@ -16,6 +16,7 @@
   ],
   "config_flow": true,
   "dependencies": [
+    "automation",
     "conversation",
     "file_upload",
     "frontend",
@@ -33,5 +34,5 @@
     "PyChromecast>=14.0.0",
     "segno==1.6.6"
   ],
-  "version": "1.25.3"
+  "version": "1.26.0"
 }

@@ -38,6 +38,7 @@ from homeassistant.helpers.selector import (
 )
 
 from .api import HaanApi, HaanAuthError, HaanError
+from .avond import STANDAARD_AVOND
 from .const import CONF_REFRESH_TOKEN, DOMAIN
 from .dag import DAGEN, STANDAARD_DAG
 from .fotos import async_fotos, async_link
@@ -121,7 +122,7 @@ class HaanOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Kies wat je wilt instellen."""
-        return self.async_show_menu(step_id="init", menu_options=["berichten", "dag", "reis", "huis", "server", "wifi", "weg", "seintjes", "fotos", "scherm", "bestanden"])
+        return self.async_show_menu(step_id="init", menu_options=["berichten", "dag", "avond", "reis", "huis", "server", "wifi", "weg", "seintjes", "fotos", "scherm", "bestanden"])
 
     async def async_step_scherm(
         self, user_input: dict[str, Any] | None = None
@@ -368,6 +369,39 @@ class HaanOptionsFlow(OptionsFlow):
                     for veld, wie in velden.items()
                 }
             ),
+        )
+
+    async def async_step_avond(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """De woonkamerlamp 's avonds uit, maar niet tijdens een film."""
+        avond = self.config_entry.runtime_data.avond
+        opties = dict(self.config_entry.options)
+        nu = STANDAARD_AVOND | opties.get("avond", {})
+        if user_input is not None:
+            opties["avond"] = user_input
+            avond.kies(user_input)
+            if user_input["aan"]:
+                await avond.async_oude_uit()
+            return self.async_create_entry(data=opties)
+        return self.async_show_form(
+            step_id="avond",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("aan", default=nu["aan"]): bool,
+                    vol.Required("tijd", default=nu["tijd"]): TimeSelector(),
+                    vol.Required("na", default=nu["na"]): NumberSelector(
+                        NumberSelectorConfig(
+                            min=10,
+                            max=60,
+                            step=5,
+                            unit_of_measurement="min",
+                            mode=NumberSelectorMode.BOX,
+                        )
+                    ),
+                }
+            ),
+            description_placeholders={"overzicht": avond.overzicht()},
         )
 
     async def async_step_reis(

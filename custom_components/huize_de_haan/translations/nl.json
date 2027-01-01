@@ -112,7 +112,8 @@
           "huis": "Berichten over huis en weer",
           "server": "Temperatuur van de server",
           "reis": "Reistijd en file",
-          "dag": "Vandaag-kaartje en werkdagen"
+          "dag": "Vandaag-kaartje en werkdagen",
+          "avond": "Lamp 's avonds uit, niet tijdens een film"
         }
       },
       "scherm": {
@@ -222,6 +223,15 @@
           "aan": "Kaartje laten zien",
           "van": "Vanaf",
           "tot": "Tot"
+        }
+      },
+      "avond": {
+        "title": "Lamp 's avonds uit, niet tijdens een film",
+        "description": "{overzicht}\n\nOp de gekozen tijd gaat de woonkamerlamp uit. Kijken jullie dan nog via de Chromecast, dan blijft hij aan tot een tijdje na de film. De foto's op de tv tellen niet als kijken. Met Oppas aan blijft de lamp ook branden.",
+        "data": {
+          "aan": "Woonkamerlamp vanzelf uitzetten",
+          "tijd": "Hoe laat",
+          "na": "Hoelang na de film"
         }
       }
     },

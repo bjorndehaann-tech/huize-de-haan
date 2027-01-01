@@ -61,6 +61,8 @@ NAT = {"rainy", "pouring", "snowy", "snowy-rainy", "hail", "lightning-rainy", "f
 SNEEUW = {"snowy", "snowy-rainy", "hail"}
 BACKUP_UUR = 9
 FIETS_GELDIG = timedelta(minutes=10)
+# De telefoon stuurt eerst de plek en dan pas of je fietste of reed.
+AANKOMST_WACHT = 5
 TUIN_MINUTEN = 10
 DRINGEND = {"push": {"interruption-level": "time-sensitive"}}
 
@@ -590,6 +592,39 @@ class Meer:
             elif staat.lower() in ("automotive", "in_vehicle"):
                 self._auto[user_id] = dt_util.utcnow()
 
+    def _net(self, lijst: dict[str, datetime], user_id: str) -> bool:
+        return user_id in lijst and dt_util.utcnow() - lijst[user_id] <= FIETS_GELDIG
+
+    def _met_auto(self, user_id: str) -> bool:
+        """Of iemand net nog reed. Wie daarna nog fietste, kwam op de fiets."""
+        if not self._net(self._auto, user_id):
+            return False
+        return not (
+            self._net(self._fiets, user_id) and self._fiets[user_id] > self._auto[user_id]
+        )
+
+    async def _aankomst(self, persoon: Any) -> None:
+        """Iemand is thuis: kijk welke lampen daarbij horen en onthoud waarom."""
+        await asyncio.sleep(AANKOMST_WACHT)
+        user_id = persoon.attributes.get("user_id") or ""
+        self._kijk_fiets()
+        telefoon = self._activiteiten().get(user_id, "niets")
+        zon = self.hass.states.get("sun.sun")
+        if zon is None or zon.state != "below_horizon":
+            uitkomst = "het was nog licht"
+        elif self._met_auto(user_id):
+            await self._voor(persoon)
+            uitkomst = "met de auto, dus buiten bleef het licht uit"
+        elif await self._tuin():
+            uitkomst = "buitenlampen aangezet"
+        else:
+            uitkomst = "buitenlampen waren al aan of niet bereikbaar"
+        self._gedaan[f"aankomst_{user_id}"] = (
+            f"{persoon.name} kwam {dt_util.now():%d-%m om %H:%M} thuis: {uitkomst} "
+            f"(telefoon meldde: {telefoon})."
+        )
+        await self._bewaar()
+
     def _activiteiten(self) -> dict[str, str]:
         van = {
             e.entry_id: e.data.get("user_id")
@@ -613,12 +648,17 @@ class Meer:
         zonder = [
             self.thuis.naam(u) or "?" for u in self.thuis.telefoons().values() if u not in bekend
         ]
+        laatst = "".join(
+            f"\n\n{self._gedaan[k]}"
+            for u in self.thuis.telefoons().values()
+            if (k := f"aankomst_{u}") in self._gedaan
+        )
         if zonder:
             return (
-                "Fietsen herkennen werkt nog niet bij " + " en ".join(zonder) + ". "
-                "Zet in de app bij Sensoren de sensor Activity aan."
+                "Of iemand met de auto of de fiets komt, is nog niet te zien bij " + " en ".join(zonder) + ". "
+                "Zet in de app bij Sensoren de sensor Activity aan." + laatst
             )
-        return "Fietsen herkennen werkt bij jullie allebei."
+        return "Fiets en auto herkennen werkt bij jullie allebei." + laatst
 
     async def _persoon(self, event: Event) -> None:
         """Iemand komt thuis, of gaat weg van het werk."""
@@ -634,20 +674,12 @@ class Meer:
                 await self.aan_eerste(
                     "Welkom thuis", "De vakantiestand is weer uitgezet.", "vakantie"
                 )
-            await self._tuin(nieuw.attributes.get("user_id"))
-            await self._voor(nieuw)
+            self._taak(self._aankomst(nieuw))
             return
         await self._van_werk(oud.state, nieuw)
 
-    async def _tuin(self, user_id: str | None) -> None:
-        """In het donker op de fiets thuis: even licht achter het huis."""
-        zon = self.hass.states.get("sun.sun")
-        if zon is None or zon.state != "below_horizon":
-            return
-        self._kijk_fiets()
-        gefietst = self._fiets.get(user_id or "")
-        if gefietst is None or dt_util.utcnow() - gefietst > FIETS_GELDIG:
-            return
+    async def _tuin(self) -> bool:
+        """In het donker thuis, niet met de auto: even licht achter het huis."""
         lampen = [
             lamp["id"]
             for lamp in self.instellingen.get("lampen") or []
@@ -656,7 +688,7 @@ class Meer:
             and staat.state == "off"
         ]
         if not lampen:
-            return
+            return False
         await self._lampen(lampen, True)
 
         async def weer_uit() -> None:
@@ -665,17 +697,11 @@ class Meer:
             await self._lampen(aan, False)
 
         self._taak(weer_uit())
+        return True
 
     async def _voor(self, persoon: Any) -> None:
         """In het donker met de auto in een leeg huis: licht in de woonkamer."""
-        zon = self.hass.states.get("sun.sun")
-        if zon is None or zon.state != "below_horizon" or not self.opties["auto_aan"]:
-            return
-        if self.thuis.anderen_thuis(persoon) is not False:
-            return
-        self._kijk_fiets()
-        gereden = self._auto.get(persoon.attributes.get("user_id") or "")
-        if gereden is None or dt_util.utcnow() - gereden > FIETS_GELDIG:
+        if not self.opties["auto_aan"] or self.thuis.anderen_thuis(persoon) is not False:
             return
         lampen = [
             lamp["id"]
