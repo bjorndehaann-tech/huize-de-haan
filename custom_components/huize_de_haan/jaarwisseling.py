@@ -164,6 +164,11 @@ class Jaarwisseling:
             uit.append(lamp["id"])
         return uit
 
+    @property
+    def bezig(self) -> bool:
+        """Of de lampen nu knipperen."""
+        return self._knipperen is not None and not self._knipperen.done()
+
     def knipper(self, proef: bool = False) -> None:
         """Begin met knipperen."""
         if self._knipperen and not self._knipperen.done():

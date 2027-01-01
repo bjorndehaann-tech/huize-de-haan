@@ -331,7 +331,7 @@ ${D.length?`<div class="gl g-c">${D.map(d=>`<div class="g-r">${dagnaam(new Date(
  // De laatste helderheid per lamp, zodat hij na uit en aan hetzelfde brandt.
  get helder(){if(!this._helder){try{this._helder=JSON.parse(localStorage.getItem('ons-huis-helder'))||{}}catch(e){this._helder={}}}return this._helder}
  bewaar(id,b){if(!b||this.helder[id]===b)return;this.helder[id]=b;try{localStorage.setItem('ons-huis-helder',JSON.stringify(this.helder))}catch(e){}}
- lampKlik(l){if(!l?.er)return;if(l.on)this.bewaar(l.id,l.b);this.lampZet(l,l.on?0:this.helder[l.id]||100);this.cache['g-pan']=this.cache.pan=null;this._straks()}
+ lampKlik(l){if(!l?.er)return;if(l.on)this.bewaar(l.id,l.b);this.lampZet(l,l.on?0:this.extra?.licht?.[l.id]||this.helder[l.id]||100);this.cache['g-pan']=this.cache.pan=null;this._straks()}
  lampen(){return[...this.C.lampen,...this.nieuweLampen()].map((l,i)=>{const s=this.st(l.id),e=this.even[l.id];let on=s?.state==='on',b=on?Math.max(1,Math.round((s.attributes.brightness??255)/2.55)):0;if(e&&e.tot>Date.now()){on=e.b>0;b=e.b}if(on&&!(e&&e.tot>Date.now()))this.bewaar(l.id,b);return{...l,i,er:!!s&&s.state!=='unavailable',on,b}})}
  cijfers(){const C=this.C,z=this.num(C.zon.vermogen),n=this.num(C.net.vermogen);return{zon:z,net:n,huis:n==null||(z==null&&(n<0||!this.avond))?null:Math.max(0,n+(z||0))}}
  waarden(){const C=this.C,d=this.cijfers(),w=x=>x==null?'–':nl(Math.round(x))+'\u00a0W',k=(x,u,p=1)=>x==null?'–':nl(x,p)+'\u00a0'+u,s=this.stat?.som||{},we=this.st(C.weer),va=this.vaat();
@@ -504,8 +504,11 @@ ${this.komThuis()}<div class="p-lamp">${this.lampen().slice(0,8).map(l=>`<button
    return T.id=a.speler}finally{T.bezig=null}})()}
  // Tikken op de andere speler neemt de muziek mee.
  kiesUit(u){const S=this.S,van=this.kies,M=this.C.muziek;S.uit=u;try{localStorage.setItem('ons-huis-uit',u)}catch(e){}if(van===u||!this.hasAttribute('tablet'))return;const speelt=e=>['playing','buffering'].includes(e?.state);
-  if(u==='nest'){if(!speelt(this.bar))return;if(S.barz!=null){this.zender(S.barz);return}this.neemMee(M.speler,()=>this.tabKoppel())}
-  else if(S.radio!=null)this.zender(S.radio);else if(speelt(this.tab))this.neemMee(haanSpeler.id,async()=>M.speler)}
+  if(u==='nest'){if(!speelt(this.bar))return;if(S.barz!=null){this.zender(S.barz);return}this.zachtTab();this.neemMee(M.speler,()=>this.tabKoppel())}
+  else if(S.radio!=null)this.zender(S.radio);else if(speelt(this.tab))this.neemMee(haanSpeler.id,async()=>{await this.zachtBar();return M.speler})}
+ // Muziek begint zacht. Wat al speelt houdt zijn volume.
+ zachtTab(){if(this.S.radio!=null||['playing','buffering'].includes(this.tab?.state))return;const x=this.S.vol=this.extra?.muziek??10;window.haanSpeler?.p?.setVolume(x)}
+ async zachtBar(){if(['playing','buffering'].includes(this.bar?.state))return;try{await this.doe('huize_de_haan','muziek_zacht',{})}catch(e){}}
  neemMee(van,naar){const S=this.S,n=this.st(van)?.attributes.media_title||'Muziek';this.bezig(n,async()=>{const e=await naar();await this._h.callService('music_assistant','transfer_queue',{source_player:van,auto_play:true},{entity_id:e})},()=>'Overzetten lukte niet')}
  bezig(naam,doe,fout){const S=this.S;S.mfout='';S.mbezig=naam;clearTimeout(this.mt);const klaar=f=>{if(S.mbezig!==naam)return;S.mbezig='';S.mfout=f||'';clearTimeout(this.mt);if(f)this.mt=setTimeout(()=>{S.mfout='';this._rt()},9000);this._rt()};this.mt=setTimeout(()=>klaar(),25000);doe().then(()=>setTimeout(()=>klaar(),4000),e=>klaar(e instanceof Error&&e.message||fout()));this._rt()}
  // Wat er nu speelt: de radio op de tablet zelf, of Music Assistant op de tablet of de soundbar.
@@ -526,8 +529,8 @@ ${this.komThuis()}<div class="p-lamp">${this.lampen().slice(0,8).map(l=>`<button
 ${nest&&M?`<div class="gl g-uit"><button data-uit="nest" aria-pressed="${u==='nest'}">${this.hierN}</button><button data-uit="bar" aria-pressed="${u==='bar'}">${esc(M.naam)}</button></div>`:''}<div class="gl g-c g-vul" style="justify-content:start"><div class="g-zen">${ZENDERS.map((z,i)=>`<button data-mz="${i}" aria-pressed="${p.aan&&(p.waar==='nest'?S.radio===i:S.barz===i)}">${z[0]}</button>`).join('')}</div>${M?`<div class="g-pls">${lijst}</div>`:''}</div>
 <div class="gl g-vol" style="flex:none;padding:calc(.9*var(--u)) calc(1.8*var(--u))">${this.gsl('vol',vol,'Volume','vol')}</div>`}
  async haalMuziek(){const S=this.S;if(!this.C.muziek||S.biebT>Date.now()-6e5)return;S.biebT=Date.now();try{const r=await this._h.callWS({type:'call_service',domain:'huize_de_haan',service:'muziek',service_data:{},return_response:true});S.bieb=r.response}catch(e){S.biebT=0;S.bieb??={playlist:[],album:[],radio:[]}}this._straks()}
- speelBar(naam,uri,soort,z=null){const S=this.S,tb=this.opTab&&z==null;if(S.radio!=null)this.radioDoe('stop');S.barz=tb?null:z;
-  this.bezig(naam,async()=>{const e=tb?await this.tabKoppel():this.C.muziek.speler;await this._h.callService('music_assistant','play_media',{media_id:uri,media_type:soort,enqueue:'replace'},{entity_id:e})},()=>{S.barz=null;return soort==='radio'?'Zender is niet bereikbaar':'Spotify gaf dit niet door'})}
+ speelBar(naam,uri,soort,z=null){const S=this.S,tb=this.opTab&&z==null;if(tb)this.zachtTab();if(S.radio!=null)this.radioDoe('stop');S.barz=tb?null:z;
+  this.bezig(naam,async()=>{const e=tb?await this.tabKoppel():this.C.muziek.speler;if(!tb)await this.zachtBar();await this._h.callService('music_assistant','play_media',{media_id:uri,media_type:soort,enqueue:'replace'},{entity_id:e})},()=>{S.barz=null;return soort==='radio'?'Zender is niet bereikbaar':'Spotify gaf dit niet door'})}
  zender(i){const S=this.S;if(this.kies==='nest'){if(['playing','buffering'].includes(this.bar?.state)&&S.barz!=null)this.doe('media_player','media_stop',{},this.C.muziek.speler);S.barz=null;S.mfout='';this.radioDoe(String(i));return}
   S.zender=i;const n=ZENDERS[i][0],f=S.bieb?.radio?.find(r=>r.naam.toLowerCase().replace(/[^a-z]/g,'')===n.toLowerCase());this.speelBar(n,f?.uri||ZENDERS[i][1],'radio',i)}
  gpan(){const S=this.S,L=this.lampen(),aan=L.filter(l=>l.on),gem=aan.length?Math.round(aan.reduce((a,l)=>a+l.b,0)/aan.length):0,K=this.lijst.klusjes,B=this.lijst.boodschappen,nest=this.hier,rij=(i,n,x)=>`<div class="g-r">${gic(i)}${n}<small>${x}</small></div>`;
@@ -595,7 +598,7 @@ ${vol?'':`<div class="gl g-c">${dk?'':rij('bak','Container',this.afvalT())}<butt
   return S.radioKies?ZENDERS.map((z,i)=>`<button class="ra" data-mz="${i}">${z[0]}</button>`).join('')+`<button class="ra" data-ra="dicht" aria-label="Sluiten">×</button>`:`<button class="ra" data-ra="kies">${ic('radio')}Radio</button>`}
  _rt(){this._tik();this._straks()}
  radioDoe(x){const S=this.S;clearTimeout(this.rk);S.radioKies=x==='kies';if(S.radioKies){this.rk=setTimeout(()=>{S.radioKies=false;this._rt()},15000);return}if(x==='dicht')return;
-  this.ra?.pause();this.ra?.removeAttribute('src');this.ra=null;clearTimeout(this.rt);S.radioFout=false;S.radio=x==='stop'?null:+x;if(S.radio!=null){S.zender=S.radio;S.mbezig='';S.mfout='';if(['playing','buffering'].includes(this.tab?.state))this.doe('media_player','media_stop',{},haanSpeler.id)?.catch?.(()=>{});this.radioStart()}}
+  if(x!=='stop')this.zachtTab();this.ra?.pause();this.ra?.removeAttribute('src');this.ra=null;clearTimeout(this.rt);S.radioFout=false;S.radio=x==='stop'?null:+x;if(S.radio!=null){S.zender=S.radio;S.mbezig='';S.mfout='';if(['playing','buffering'].includes(this.tab?.state))this.doe('media_player','media_stop',{},haanSpeler.id)?.catch?.(()=>{});this.radioStart()}}
  radioStart(){const S=this.S,a=new Audio();a.volume=(S.vol??100)/100;this.ra=a;S.radioFout=true;const weer=()=>{if(this.ra!==a)return;this.ra=null;a.removeAttribute('src');S.radioFout=true;this.rt=setTimeout(()=>{if(S.radio!=null)this.radioStart()},5000);this._rt()};
   a.onplaying=()=>{if(this.ra===a){S.radioFout=false;this._rt()}};a.onerror=weer;a.onended=weer;let t=-1;const kijk=setInterval(()=>{if(this.ra!==a){clearInterval(kijk);return}if(a.currentTime===t){clearInterval(kijk);weer()}t=a.currentTime},20000);
   a.src=ZENDERS[S.radio][1]+'?t='+Date.now();a.play().catch(()=>{})}

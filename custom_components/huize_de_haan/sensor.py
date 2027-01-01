@@ -220,6 +220,8 @@ class Aftellen(SensorEntity):
             "regen_bekend": self._meer.regen_bekend,
             "oudnieuw": bool(self._meer.jaarwisseling and self._meer.jaarwisseling.aan),
             "auto": self._meer.parkeren.plek if self._meer.parkeren else None,
+            "licht": self._meer.avond.licht() if self._meer.avond else {},
+            "muziek": self._meer.avond.opties["muziek"] if self._meer.avond else 10,
             "vandaag": self._meer.dag.stand() if self._meer.dag else None,
         }
 

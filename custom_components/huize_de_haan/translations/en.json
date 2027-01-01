@@ -113,7 +113,7 @@
           "server": "Server temperature",
           "reis": "Travel time and traffic",
           "dag": "Today card and working days",
-          "avond": "Lamp off at night, not during a film"
+          "avond": "Living room lamp and music volume"
         }
       },
       "scherm": {
@@ -226,9 +226,14 @@
         }
       },
       "avond": {
-        "title": "Lamp off at night, not during a film",
+        "title": "Living room lamp and music volume",
         "description": "{overzicht}\n\nThe living room lamp turns off at the chosen time. If you are still watching through the Chromecast, it stays on until a while after the film. Photos on the TV do not count as watching. It also stays on in babysitter mode.",
         "data": {
+          "helder_aan": "Start the lamp at a fixed level",
+          "helder": "During the day the lamp starts at",
+          "zacht": "In the evening the lamp starts at",
+          "zacht_vanaf": "Evening from (until 06:00)",
+          "muziek": "Radio and Spotify start at",
           "aan": "Turn off the living room lamp",
           "tijd": "What time",
           "na": "How long after the film"
@@ -408,6 +413,10 @@
     "lampen_knipperen": {
       "name": "Blink lights",
       "description": "Blinks the lights briefly, as a test for New Year."
+    },
+    "muziek_zacht": {
+      "name": "Start music softly",
+      "description": "Lowers the soundbar before music starts. The old volume returns when the music stops."
     }
   }
 }

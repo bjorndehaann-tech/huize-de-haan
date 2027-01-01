@@ -21,6 +21,7 @@ kookwekker_stoppen:
       selector:
         text:
 muziek:
+muziek_zacht:
 tablet_speler:
   fields:
     client_id:

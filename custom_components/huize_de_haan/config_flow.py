@@ -388,6 +388,35 @@ class HaanOptionsFlow(OptionsFlow):
             step_id="avond",
             data_schema=vol.Schema(
                 {
+                    vol.Required("helder_aan", default=nu["helder_aan"]): bool,
+                    vol.Required("helder", default=nu["helder"]): NumberSelector(
+                        NumberSelectorConfig(
+                            min=5,
+                            max=100,
+                            step=5,
+                            unit_of_measurement="%",
+                            mode=NumberSelectorMode.SLIDER,
+                        )
+                    ),
+                    vol.Required("zacht", default=nu["zacht"]): NumberSelector(
+                        NumberSelectorConfig(
+                            min=5,
+                            max=100,
+                            step=5,
+                            unit_of_measurement="%",
+                            mode=NumberSelectorMode.SLIDER,
+                        )
+                    ),
+                    vol.Required("zacht_vanaf", default=nu["zacht_vanaf"]): TimeSelector(),
+                    vol.Required("muziek", default=nu["muziek"]): NumberSelector(
+                        NumberSelectorConfig(
+                            min=5,
+                            max=100,
+                            step=5,
+                            unit_of_measurement="%",
+                            mode=NumberSelectorMode.SLIDER,
+                        )
+                    ),
                     vol.Required("aan", default=nu["aan"]): bool,
                     vol.Required("tijd", default=nu["tijd"]): TimeSelector(),
                     vol.Required("na", default=nu["na"]): NumberSelector(

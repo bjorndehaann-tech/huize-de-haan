@@ -428,6 +428,11 @@ async def async_start(hass: HomeAssistant) -> Wekkers:
 
     hass.services.async_register(DOMAIN, "lampen_knipperen", knipperen, vol.Schema({}))
 
+    async def muziek_zacht(_: ServiceCall) -> None:
+        await koppeling().runtime_data.avond.async_muziek_zacht()
+
+    hass.services.async_register(DOMAIN, "muziek_zacht", muziek_zacht, vol.Schema({}))
+
     async def auto_weg(_: ServiceCall) -> None:
         await koppeling().runtime_data.parkeren.async_weg()
 

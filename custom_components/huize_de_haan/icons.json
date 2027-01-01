@@ -120,6 +120,9 @@
     },
     "lampen_knipperen": {
       "service": "mdi:lightbulb-on-outline"
+    },
+    "muziek_zacht": {
+      "service": "mdi:volume-low"
     }
   }
 }

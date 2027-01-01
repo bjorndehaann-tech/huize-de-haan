@@ -1,4 +1,4 @@
-"""De woonkamerlamp gaat 's avonds uit, maar niet midden in een film."""
+"""De woonkamerlamp: hoe fel hij begint en wanneer hij uitgaat. En hoe hard de muziek begint."""
 
 from __future__ import annotations
 
@@ -8,20 +8,35 @@ import logging
 from typing import Any
 
 from homeassistant.components.automation import DATA_COMPONENT
-from homeassistant.const import STATE_ON
-from homeassistant.core import HomeAssistant, State
+from homeassistant.const import EVENT_CALL_SERVICE, STATE_OFF, STATE_ON
+from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from .jaarwisseling import NIET
-from .meer import Meer
+from .meer import SIGNAL_MEER, Meer
 from .thuis import Thuis
 
 _LOGGER = logging.getLogger(__name__)
 
-STANDAARD_AVOND: dict[str, Any] = {"aan": True, "tijd": "23:00:00", "na": 10}
+STANDAARD_AVOND: dict[str, Any] = {
+    "aan": True,
+    "tijd": "23:00:00",
+    "na": 10,
+    "helder_aan": True,
+    "helder": 65,
+    "zacht": 30,
+    "zacht_vanaf": "19:00:00",
+    "muziek": 10,
+}
+OCHTEND = time(6)
+# Wie zelf een stand kiest, houdt die. Zo lang telt een opdracht met een stand nog mee.
+ZELF = timedelta(seconds=6)
+STIL = 10
+STIL_PAUZE = 600
 SPEELT = ("playing", "paused", "buffering")
 # De afstandsbediening-koppeling weet alleen welke app open is. Dit is geen kijken.
 GEEN_FILM = ("launcher", "backdrop", "dream", "screensaver", "immich", "settings", "tvsettings")
@@ -44,23 +59,170 @@ class Avond:
         self._gekeken: datetime | None = None
         self._begin: datetime | None = None
         self._vorige = dt_util.now()
-        self._stop: Callable[[], None] | None = None
+        self._stop: list[Callable[[], None]] = []
+        self._zelf: dict[str, datetime] = {}
+        self._deel: bool | None = None
+        # Het volume van de soundbar van voor de muziek, zodat een film daarna niet te zacht is.
+        self._volume: float | None = None
+        self._straks: Callable[[], None] | None = None
 
     def start(self) -> None:
         """Kijk elke minuut."""
-        self._stop = async_track_time_interval(self.hass, self._tik, timedelta(minutes=1))
+        self._deel = self.is_zacht()
+        self._stop = [
+            async_track_time_interval(self.hass, self._tik, timedelta(minutes=1)),
+            self.hass.bus.async_listen(EVENT_CALL_SERVICE, self._opdracht),
+            self.hass.bus.async_listen("state_changed", self._veranderd, self._is_van_ons),
+        ]
 
     def stop(self) -> None:
         """Stop met kijken."""
-        if self._stop:
-            self._stop()
-            self._stop = None
+        while self._stop:
+            self._stop.pop()()
+        if self._straks:
+            self._straks()
+            self._straks = None
 
     def kies(self, opties: dict[str, Any]) -> None:
         """Neem nieuwe keuzes over."""
         self.opties = STANDAARD_AVOND | opties
         if not self.opties["aan"]:
             self._begin = None
+        self._deel = self.is_zacht()
+        async_dispatcher_send(self.hass, SIGNAL_MEER)
+
+    # ---- hoe fel ----
+
+    def is_zacht(self) -> bool:
+        """Of het avond is. Dat duurt tot zes uur 's ochtends."""
+        nu = dt_util.now().time()
+        return nu >= time.fromisoformat(self.opties["zacht_vanaf"]) or nu < OCHTEND
+
+    def stand(self) -> int:
+        """Hoe fel de lamp nu begint."""
+        return int(self.opties["zacht" if self.is_zacht() else "helder"])
+
+    def licht(self) -> dict[str, int]:
+        """Voor het dashboard."""
+        return dict.fromkeys(self.lampen(), self.stand()) if self.opties["helder_aan"] else {}
+
+    @callback
+    def _opdracht(self, event: Event) -> None:
+        """Iemand koos zelf een stand, of de lampen knipperen."""
+        if event.data.get("domain") != "light" or event.data.get("service") != "turn_on":
+            return
+        data = event.data.get("service_data") or {}
+        if not any(k.startswith("brightness") for k in data):
+            return
+        knippert = self.meer.jaarwisseling is not None and self.meer.jaarwisseling.bezig
+        if event.context.user_id is None and not knippert:
+            return
+        ids = data.get("entity_id") or []
+        for i in [ids] if isinstance(ids, str) else ids:
+            self._zelf[i] = dt_util.utcnow()
+
+    @callback
+    def _is_van_ons(self, data: dict[str, Any]) -> bool:
+        i = data["entity_id"]
+        return i in self.lampen() or (self._volume is not None and i == self._speler())
+
+    async def _veranderd(self, event: Event) -> None:
+        oud, nieuw = event.data["old_state"], event.data["new_state"]
+        if oud is None or nieuw is None:
+            return
+        if nieuw.domain == "media_player":
+            self._muziek(nieuw)
+            return
+        if oud.state != STATE_OFF or nieuw.state != STATE_ON or not self.opties["helder_aan"]:
+            return
+        zelf = self._zelf.get(nieuw.entity_id)
+        if zelf is None or dt_util.utcnow() - zelf > ZELF:
+            await self._zet(nieuw, self.stand())
+
+    async def _zet(self, lamp: State, stand: int) -> None:
+        nu = lamp.attributes.get("brightness")
+        if nu is not None and abs(nu / 2.55 - stand) < 1.5:
+            return
+        try:
+            await self.hass.services.async_call(
+                "light",
+                "turn_on",
+                {"entity_id": lamp.entity_id, "brightness_pct": stand, "transition": 1},
+            )
+        except HomeAssistantError as err:
+            _LOGGER.warning("De lamp dimmen lukt niet: %s", err)
+
+    async def _wissel(self) -> None:
+        """Het is avond geworden: wat feller brandt, gaat omlaag. Of het is weer ochtend."""
+        if (zacht := self.is_zacht()) == self._deel:
+            return
+        self._deel = zacht
+        async_dispatcher_send(self.hass, SIGNAL_MEER)
+        if not zacht or not self.opties["helder_aan"]:
+            return
+        for i in self.lampen():
+            lamp = self.hass.states.get(i)
+            if (
+                lamp is not None
+                and lamp.state == STATE_ON
+                and (lamp.attributes.get("brightness") or 255) / 2.55 > self.stand()
+            ):
+                await self._zet(lamp, self.stand())
+
+    # ---- hoe hard ----
+
+    def _speler(self) -> str | None:
+        return (self.meer.instellingen.get("muziek") or {}).get("speler")
+
+    async def async_muziek_zacht(self) -> None:
+        """De soundbar begint zacht. Het oude volume komt terug als de muziek stopt."""
+        speler = self._speler()
+        staat = self.hass.states.get(speler or "")
+        if staat is None:
+            return
+        if self._straks:
+            self._straks()
+            self._straks = None
+        if self._volume is None:
+            self._volume = staat.attributes.get("volume_level")
+        # Begint er niets te spelen, dan komt het oude volume ook terug. Eerst de klok zetten,
+        # want het zachter zetten geeft zelf ook een wijziging door.
+        self._muziek(staat, 60)
+        await self._hard(speler, self.opties["muziek"] / 100)
+
+    async def _hard(self, speler: str | None, volume: float) -> None:
+        await self.hass.services.async_call(
+            "media_player", "volume_set", {"entity_id": speler, "volume_level": volume}, blocking=True
+        )
+
+    @callback
+    def _muziek(self, staat: State, na: int | None = None) -> None:
+        if staat.state in ("playing", "buffering"):
+            if self._straks:
+                self._straks()
+                self._straks = None
+            return
+        if self._straks:
+            return
+
+        async def terug(_: datetime) -> None:
+            self._straks = None
+            volume, self._volume = self._volume, None
+            film = any(
+                p == "cast" and s.state in ("playing", "buffering") for p, s in self._spelers()
+            )
+            # Nooit ineens harder terwijl er alweer iets speelt.
+            if volume is None or film:
+                return
+            try:
+                await self._hard(self._speler(), volume)
+            except HomeAssistantError as err:
+                _LOGGER.warning("Het volume terugzetten lukt niet: %s", err)
+
+        wacht = na or (STIL_PAUZE if staat.state == "paused" else STIL)
+        self._straks = async_call_later(self.hass, wacht, terug)
+
+    # ---- uit ----
 
     def lampen(self) -> list[str]:
         """De lampen voor in huis, zonder de overloop."""
@@ -101,6 +263,7 @@ class Avond:
     async def _tik(self, _: datetime) -> None:
         nu = dt_util.now()
         vorige, self._vorige = self._vorige, nu
+        await self._wissel()
         if self.kijkt(nu):
             self._gekeken = nu
         if not self.opties["aan"] or self.meer.vakantie:

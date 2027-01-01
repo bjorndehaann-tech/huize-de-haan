@@ -32,6 +32,7 @@ from .scherm import bestanden_map, lees_instellingen
 from .thuis import Thuis
 
 if TYPE_CHECKING:
+    from .avond import Avond
     from .dag import Dag
     from .jaarwisseling import Jaarwisseling
     from .parkeren import Parkeren
@@ -149,6 +150,7 @@ class Meer:
     parkeren: Parkeren | None = None
     jaarwisseling: Jaarwisseling | None = None
     dag: Dag | None = None
+    avond: Avond | None = None
 
     def __init__(self, hass: HomeAssistant, thuis: Thuis, opties: dict[str, Any]) -> None:
         """Onthoud de keuzes."""

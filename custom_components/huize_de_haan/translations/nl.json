@@ -113,7 +113,7 @@
           "server": "Temperatuur van de server",
           "reis": "Reistijd en file",
           "dag": "Vandaag-kaartje en werkdagen",
-          "avond": "Lamp 's avonds uit, niet tijdens een film"
+          "avond": "Woonkamerlamp en volume van muziek"
         }
       },
       "scherm": {
@@ -226,9 +226,14 @@
         }
       },
       "avond": {
-        "title": "Lamp 's avonds uit, niet tijdens een film",
+        "title": "Woonkamerlamp en volume van muziek",
         "description": "{overzicht}\n\nOp de gekozen tijd gaat de woonkamerlamp uit. Kijken jullie dan nog via de Chromecast, dan blijft hij aan tot een tijdje na de film. De foto's op de tv tellen niet als kijken. Met Oppas aan blijft de lamp ook branden.",
         "data": {
+          "helder_aan": "Lamp op een vaste stand laten beginnen",
+          "helder": "Overdag begint de lamp op",
+          "zacht": "'s Avonds begint de lamp op",
+          "zacht_vanaf": "Avond vanaf (tot 06:00)",
+          "muziek": "Radio en Spotify beginnen op",
           "aan": "Woonkamerlamp vanzelf uitzetten",
           "tijd": "Hoe laat",
           "na": "Hoelang na de film"
@@ -408,6 +413,10 @@
     "lampen_knipperen": {
       "name": "Lampen knipperen",
       "description": "Laat de lampen kort knipperen, als proef voor oud en nieuw."
+    },
+    "muziek_zacht": {
+      "name": "Muziek zacht beginnen",
+      "description": "Zet de soundbar zacht voordat de muziek begint. Het oude volume komt terug als de muziek stopt."
     }
   }
 }
